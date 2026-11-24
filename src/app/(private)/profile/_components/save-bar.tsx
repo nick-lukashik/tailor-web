@@ -105,16 +105,18 @@ export function SaveBar({
                         size="sm"
                         // Before the first save an empty profile can be saved as it is.
                         disabled={(base !== null && !dirty) || saving}
+                        aria-busy={saving || undefined}
+                        title={t('save.shortcut')}
                         onClick={onSave}
                         className="h-11 min-w-36"
                     >
                         {saving && (
                             <Loader2Icon
                                 aria-hidden="true"
-                                className="animate-spin"
+                                className="animate-spin motion-reduce:animate-none"
                             />
                         )}
-                        {saving ? t('save.saving') : t('save.save')}
+                        {t('save.save')}
                     </Button>
                 </div>
             </div>

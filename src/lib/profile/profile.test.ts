@@ -599,3 +599,125 @@ describe('issues of a save', () => {
         ])
     })
 })
+
+describe('the words of an issue', () => {
+    test.for([
+        [
+            'Invalid email address',
+            'email',
+            {},
+        ],
+        [
+            'Too small: expected string to have >=1 characters',
+            'empty',
+            {},
+        ],
+        [
+            'Too big: expected string to have <=200 characters',
+            'maxLength',
+            {
+                count: 200,
+            },
+        ],
+        [
+            'Too small: expected number to be >=1950',
+            'minNumber',
+            {
+                value: 1950,
+            },
+        ],
+        [
+            'Invalid input: expected number, received string',
+            'type',
+            {},
+        ],
+        [
+            'Invalid input: expected string, received undefined',
+            'required',
+            {},
+        ],
+        [
+            'Invalid option: expected one of "a"|"b"',
+            'option',
+            {},
+        ],
+        [
+            'a month as YYYY-MM',
+            'month',
+            {},
+        ],
+        [
+            'duplicate id "c1"',
+            'duplicateId',
+            {
+                id: 'c1',
+            },
+        ],
+        [
+            'no project "p" in employment "acme"',
+            'noProject',
+            {
+                id: 'p',
+                employment: 'acme',
+            },
+        ],
+        [
+            'Unrecognized key: "zzz"',
+            'unknownKey',
+            {
+                keys: '"zzz"',
+            },
+        ],
+    ] as const)('%s is %s', async ([message, kind, values]) => {
+        const { issueText } = await import('./issue-text')
+        expect(issueText(message)).toEqual({
+            kind,
+            values,
+        })
+    })
+
+    it('leaves a sentence it does not know to the backend', async () => {
+        const { issueText } = await import('./issue-text')
+        expect(issueText('Something new')).toBeNull()
+    })
+
+    it('names in both catalogs every kind it can recognize, and every case category', () => {
+        for (const catalog of [
+            en,
+            ru,
+        ]) {
+            for (const kind of [
+                'empty',
+                'required',
+                'type',
+                'integer',
+                'email',
+                'url',
+                'date',
+                'option',
+                'minLength',
+                'maxLength',
+                'minNumber',
+                'maxNumber',
+                'minItems',
+                'maxItems',
+                'unknownKey',
+                'duplicateId',
+                'noEmployment',
+                'noProject',
+                'slug',
+                'month',
+                'e164',
+                'telegram',
+                'languageCode',
+                'countryCode',
+                'currencyCode',
+                'questionClass',
+                'pattern',
+            ])
+                expect(getIn(catalog, `profile.issues.${kind}`), kind).toBeTypeOf('string')
+            for (const category of CASE_CATEGORIES)
+                expect(getIn(catalog, `profile.categories.${category}`), category).toBeTypeOf('string')
+        }
+    })
+})

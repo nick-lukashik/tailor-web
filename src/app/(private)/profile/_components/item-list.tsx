@@ -5,6 +5,7 @@ import { Textarea } from '@nick-lukashik/ui/textarea'
 import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, PlusIcon, TriangleAlertIcon, XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type ReactNode } from 'react'
+import { toast } from 'sonner'
 import { type FieldSpec } from '@/lib/profile/form-spec'
 import { hasIssueUnder, messagesAt } from '@/lib/profile/issues'
 import { asText, getIn, joinPath, removal, swap } from '@/lib/profile/paths'
@@ -34,6 +35,9 @@ function focusLater(...ids: string[]) {
     }, 0)
 }
 
+/** 36px for a mouse, 44px under a finger. */
+const control = 'pointer-coarse:size-11'
+
 /** Move up, move down, remove: the controls of one item of a list. */
 export function ItemControls({
     listPath,
@@ -56,7 +60,36 @@ export function ItemControls({
 }) {
     const { dispatch, readOnly } = useForm()
     const t = useTranslations('profile.controls')
+    const undo = useTranslations('profile.undo')
     const itemId = fieldId(joinPath(listPath, index))
+    const remove = () => {
+        const removed = items[index]
+        dispatch({
+            type: 'list',
+            path: listPath,
+            value: items.filter((_, at) => at !== index),
+            map: removal(index),
+        })
+        // Nothing is asked before a removal; it can be taken back for a while instead.
+        toast(
+            undo('removed', {
+                name,
+            }),
+            {
+                duration: 10_000,
+                action: {
+                    label: undo('action'),
+                    onClick: () =>
+                        dispatch({
+                            type: 'insert',
+                            path: listPath,
+                            index,
+                            value: removed,
+                        }),
+                },
+            },
+        )
+    }
     const move = (direction: -1 | 1) => {
         if (onMove) return onMove(direction)
         const target = index + direction
@@ -83,6 +116,7 @@ export function ItemControls({
                 variant="ghost"
                 size="icon-sm"
                 disabled={!canMoveUp}
+                className={control}
                 onClick={() => move(-1)}
                 aria-label={t('moveUpItem', {
                     name,
@@ -97,6 +131,7 @@ export function ItemControls({
                 variant="ghost"
                 size="icon-sm"
                 disabled={!canMoveDown}
+                className={control}
                 onClick={() => move(1)}
                 aria-label={t('moveDownItem', {
                     name,
@@ -109,19 +144,12 @@ export function ItemControls({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                onClick={() =>
-                    dispatch({
-                        type: 'list',
-                        path: listPath,
-                        value: items.filter((_, at) => at !== index),
-                        map: removal(index),
-                    })
-                }
+                onClick={remove}
                 aria-label={t('removeItem', {
                     name,
                 })}
                 title={t('remove')}
-                className="hover:text-destructive"
+                className={cn(control, 'hover:text-destructive')}
             >
                 <XIcon aria-hidden="true" />
             </Button>
@@ -408,7 +436,7 @@ export function ItemList({
                                 key={index}
                                 id={fieldId(itemPath)}
                                 tabIndex={-1}
-                                className="flex items-start gap-2 border border-line p-3 md:border-0 md:p-0 md:py-1.5"
+                                className="flex flex-col gap-2 border border-line p-3 md:flex-row md:items-start md:border-0 md:p-0 md:py-1.5"
                             >
                                 <Fields
                                     specs={spec.fields}
@@ -417,9 +445,14 @@ export function ItemList({
                                     value={item}
                                     quiet={index > 0}
                                     row
-                                    className="min-w-0 flex-1 gap-y-3 md:gap-y-2"
+                                    className="w-full min-w-0 flex-1 gap-y-3 md:w-auto md:gap-y-2"
                                 />
-                                <div className={cn('md:pt-0.5', index === 0 && 'md:pt-7')}>
+                                <div
+                                    className={cn(
+                                        'order-first self-end md:order-none md:self-auto md:pt-0.5',
+                                        index === 0 && 'md:pt-7',
+                                    )}
+                                >
                                     <ItemControls
                                         listPath={path}
                                         items={value}

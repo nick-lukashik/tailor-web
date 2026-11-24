@@ -63,6 +63,7 @@ export function MasterCvButton({ disabled, unsaved }: { disabled: boolean; unsav
             variant="outline"
             size="sm"
             disabled={disabled || build.isPending}
+            aria-busy={build.isPending || undefined}
             onClick={() => build.mutate()}
             title={unsaved ? t('unsavedHint') : t('hint')}
             className="h-11"
@@ -70,12 +71,13 @@ export function MasterCvButton({ disabled, unsaved }: { disabled: boolean; unsav
             {build.isPending ? (
                 <Loader2Icon
                     aria-hidden="true"
-                    className="animate-spin"
+                    className="animate-spin motion-reduce:animate-none"
                 />
             ) : (
                 <DownloadIcon aria-hidden="true" />
             )}
-            {build.isPending ? t('building') : t('button')}
+            {t('button')}
+            {build.isPending && <span className="sr-only">{t('building')}</span>}
         </Button>
     )
 }

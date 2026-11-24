@@ -12,16 +12,17 @@ import {
 import { Skeleton } from '@nick-lukashik/ui/skeleton'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useFormatter, useTranslations } from 'next-intl'
-import { useEffect, useReducer, useState, useSyncExternalStore } from 'react'
+import { useEffect, useEffectEvent, useReducer, useState, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 import { browserApi } from '@/lib/api/browser'
 import { isApiError } from '@/lib/api/errors'
 import { profileApi, profileKeys, profileQueries } from '@/lib/api/profile'
 import { type Profile, type ProfileDocument, type ProfileVersion } from '@/lib/api/types'
 import { changedSections } from '@/lib/profile/diff'
-import { blankDocument, type Section } from '@/lib/profile/document'
+import { blankDocument, isSection, type Section } from '@/lib/profile/document'
 import { downloadDocument } from '@/lib/profile/download'
-import { countBySection, documentIssues } from '@/lib/profile/issues'
+import { issueText } from '@/lib/profile/issue-text'
+import { countBySection, documentIssues, sectionOf } from '@/lib/profile/issues'
 import { editorReducer, fieldId, initialState } from './editor-state'
 import { DocumentProvider, FormProvider } from './form-context'
 import { ImportDialog } from './import-dialog'
@@ -33,6 +34,20 @@ import { SectionNav } from './section-nav'
 import { VersionsSheet } from './versions-sheet'
 
 const noop = () => () => {}
+
+/** The section lives in the address (`?section=cases`): a reload, Back and a shared link keep it. */
+const SECTION_PARAM = 'section'
+function sectionInAddress(): Section {
+    const value = new URLSearchParams(window.location.search).get(SECTION_PARAM)
+    return isSection(value) ? value : 'person'
+}
+function writeSection(section: Section, how: 'push' | 'replace') {
+    const url = new URL(window.location.href)
+    if (url.searchParams.get(SECTION_PARAM) === section) return
+    url.searchParams.set(SECTION_PARAM, section)
+    if (how === 'push') window.history.pushState(null, '', url)
+    else window.history.replaceState(null, '', url)
+}
 
 /**
  * The Profile screen. The profile comes from the server render through the query
@@ -92,14 +107,22 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
     const t = useTranslations('profile')
     const format = useFormatter()
     const queryClient = useQueryClient()
-    const [state, dispatch] = useReducer(editorReducer, initial, initialState)
+    const [state, dispatch] = useReducer(editorReducer, initial, base =>
+        initialState({
+            base,
+            section: sectionInAddress(),
+        }),
+    )
     /** A saved version on show instead of the form's document. */
     const [viewing, setViewing] = useState<ProfileVersion | null>(null)
     const [opening, setOpening] = useState<number | null>(null)
     const [versionsOpen, setVersionsOpen] = useState(false)
     const [importOpen, setImportOpen] = useState(false)
     const [discardOpen, setDiscardOpen] = useState(false)
-    const [conflict, setConflict] = useState(false)
+    /** The version the backend holds now, when a save was refused because of it. */
+    const [conflict, setConflict] = useState<{
+        current: number | null
+    } | null>(null)
 
     const { base, draft, issues } = state
     const saved = base?.document ?? null
@@ -116,6 +139,17 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
     }, [
         dirty,
     ])
+
+    // Back and Forward walk the sections.
+    useEffect(() => {
+        const follow = () =>
+            dispatch({
+                type: 'section',
+                section: sectionInAddress(),
+            })
+        window.addEventListener('popstate', follow)
+        return () => window.removeEventListener('popstate', follow)
+    }, [])
 
     // A field asked for (the first refused one, or one picked from the list of problems):
     // its section and the items around it are open by now.
@@ -139,6 +173,21 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
     }, [
         focus,
     ])
+
+    /** A message of the backend in the reader's language, where its shape is known; else as it came. */
+    const say = (message: string) => {
+        const known = issueText(message)
+        return known ? t(`issues.${known.kind}`, known.values as never) : message
+    }
+    /** Opens the way to a field and focuses it; the address follows its section. */
+    const show = (path: string) => {
+        dispatch({
+            type: 'reveal',
+            path,
+        })
+        const section = sectionOf(path)
+        if (section) writeSection(section, 'replace')
+    }
 
     const save = useMutation({
         mutationKey: [
@@ -185,7 +234,16 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
                 return
             }
             if (error.status === 409) {
-                setConflict(true)
+                const current = (
+                    error.body as
+                        | {
+                              currentVersion?: unknown
+                          }
+                        | undefined
+                )?.currentVersion
+                setConflict({
+                    current: typeof current === 'number' ? current : null,
+                })
                 return
             }
             if (error.status === 413) {
@@ -197,24 +255,25 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
                 return
             }
             if (error.code === 'VALIDATION_FAILED') {
-                const refused = error.details.length
-                    ? documentIssues(error.details)
-                    : [
-                          {
-                              path: '',
-                              message: error.message,
-                          },
-                      ]
+                const refused = (
+                    error.details.length
+                        ? documentIssues(error.details)
+                        : [
+                              {
+                                  path: '',
+                                  message: error.message,
+                              },
+                          ]
+                ).map(issue => ({
+                    ...issue,
+                    message: say(issue.message),
+                }))
                 dispatch({
                     type: 'issues',
                     issues: refused,
                 })
                 const first = refused.find(issue => issue.path !== '')
-                if (first)
-                    dispatch({
-                        type: 'reveal',
-                        path: first.path,
-                    })
+                if (first) show(first.path)
                 toast.error(
                     t('save.problems', {
                         count: refused.length,
@@ -242,10 +301,26 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
                 type: 'reset',
                 base: next,
             })
-            setConflict(false)
+            setConflict(null)
         },
         onError: () => toast.error(t('conflict.reloadFailed')),
     })
+
+    // Ctrl+S / ⌘S saves from anywhere in the form, as in an editor.
+    const canSave = !viewing && !save.isPending && (dirty || base === null)
+    const saveNow = useEffectEvent(() => {
+        if (canSave) save.mutate(draft)
+    })
+    useEffect(() => {
+        const onKey = (event: KeyboardEvent) => {
+            if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 's') {
+                event.preventDefault()
+                saveNow()
+            }
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [])
 
     const openVersion = async (version: number) => {
         setOpening(version)
@@ -277,6 +352,7 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
             type: 'section',
             section,
         })
+        writeSection(section, 'push')
         window.scrollTo({
             top: 0,
         })
@@ -411,12 +487,7 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
                             <Problems
                                 issues={issues}
                                 section={state.section}
-                                onShow={path =>
-                                    dispatch({
-                                        type: 'reveal',
-                                        path,
-                                    })
-                                }
+                                onShow={show}
                                 onSection={choose}
                             />
                         )}
@@ -519,24 +590,34 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
             </Dialog>
 
             <Dialog
-                open={conflict}
-                onOpenChange={setConflict}
+                open={conflict !== null}
+                onOpenChange={open => {
+                    if (!open) setConflict(null)
+                }}
             >
                 <DialogContent
                     showCloseButton={false}
-                    className="sm:max-w-xl"
+                    className="sm:max-w-3xl"
                 >
                     <DialogHeader>
                         <DialogTitle>{t('conflict.title')}</DialogTitle>
                         <DialogDescription>{t('conflict.body')}</DialogDescription>
                     </DialogHeader>
+                    {conflict?.current != null && base && (
+                        <p className="text-sm font-bold">
+                            {t('conflict.versions', {
+                                current: conflict.current,
+                                base: base.version,
+                            })}
+                        </p>
+                    )}
                     <p className="text-xs text-warn">{t('conflict.reloadHint')}</p>
-                    <DialogFooter className="sm:flex-wrap">
+                    <DialogFooter>
                         <Button
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={() => setConflict(false)}
+                            onClick={() => setConflict(null)}
                             className={action}
                         >
                             {t('conflict.close')}

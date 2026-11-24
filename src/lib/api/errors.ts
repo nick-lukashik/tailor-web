@@ -50,6 +50,8 @@ export class ApiError extends Error {
         message: string,
         readonly details: ApiIssue[] = [],
         readonly requestId?: string,
+        /** The answer's body as it came, for what the contract adds to an error (a 409's `currentVersion`). */
+        readonly body?: unknown,
     ) {
         super(message)
     }
@@ -112,7 +114,7 @@ export function toApiError(status: number, body: unknown, requestId?: string): A
             path: pathOf(issue.path),
             message: issue.message,
         }))
-        return new ApiError(status, body.code, body.message, details, body.requestId || requestId)
+        return new ApiError(status, body.code, body.message, details, body.requestId || requestId, body)
     }
     return new ApiError(status, codeForStatus(status), `HTTP ${status}`, [], requestId)
 }

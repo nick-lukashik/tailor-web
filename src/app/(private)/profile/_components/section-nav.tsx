@@ -9,7 +9,8 @@ import { cn } from '@/lib/utils'
 /**
  * The sections of the document: how much each holds, whether the backend found
  * problems in it and whether it has unsaved changes. A list on a wide screen, a
- * select on a narrow one (the same choice, so only one of them is shown).
+ * select on a narrow one (the same choice, so only one of them is shown). The
+ * sections are links (`?section=cases`): they open in a new tab, and Back returns.
  */
 export function SectionNav({
     document,
@@ -79,10 +80,22 @@ export function SectionNav({
                             key={section}
                             className="border-t border-line first:border-t-0"
                         >
-                            <button
-                                type="button"
+                            <a
+                                href={`?section=${section}`}
                                 aria-current={active ? 'true' : undefined}
-                                onClick={() => onChoose(section)}
+                                onClick={event => {
+                                    // New tab, new window and the like keep the plain link.
+                                    if (
+                                        event.button !== 0
+                                        || event.metaKey
+                                        || event.ctrlKey
+                                        || event.shiftKey
+                                        || event.altKey
+                                    )
+                                        return
+                                    event.preventDefault()
+                                    onChoose(section)
+                                }}
                                 className={cn(
                                     'flex h-11 w-full items-center gap-2.5 px-4 text-left text-[0.8125rem] outline-none hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
                                     active && 'bg-foreground font-bold text-background hover:bg-foreground',
@@ -130,7 +143,7 @@ export function SectionNav({
                                         </span>
                                     </span>
                                 )}
-                            </button>
+                            </a>
                         </li>
                     )
                 })}

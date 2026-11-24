@@ -23,6 +23,25 @@
     --page-width: 1400px;
 }
 
+/*
+ * The save bar stays at the bottom of the window: a field brought into view (by Tab
+ * or by a refused save) stops above it, as it stops below the header at the top.
+ */
+html {
+    scroll-padding-bottom: 7rem;
+}
+
+/* No double-tap zoom on controls, and no grey flash under a finger: the controls show their own state. */
+a,
+button,
+input,
+select,
+textarea,
+label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
 /* A native select lists its options on the system's surface: keep them readable on black. */
 select option,
 select optgroup {

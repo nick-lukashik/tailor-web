@@ -36,7 +36,7 @@ const selectClass =
     'w-full [&_select]:h-11 [&_select]:truncate [&_select]:pr-9 [&_select]:pl-3.5 [&_select]:text-base md:[&_select]:text-sm'
 
 /** The strongest categories of a case, as `FE 5`. */
-function topRatings(item: Record<string, unknown>): string[] {
+function topRatings(item: Record<string, unknown>) {
     const ratings = asRecord(item.categoryRatings)
     return CASE_CATEGORIES.map(category => ({
         category,
@@ -45,7 +45,10 @@ function topRatings(item: Record<string, unknown>): string[] {
         .filter(entry => entry.rating > 0)
         .sort((a, b) => b.rating - a.rating)
         .slice(0, 3)
-        .map(entry => `${entry.category} ${entry.rating}`)
+        .map(entry => ({
+            category: entry.category,
+            label: `${entry.category} ${entry.rating}`,
+        }))
 }
 
 /**
@@ -204,10 +207,11 @@ export function CasesSection({ value }: { value: unknown[] }) {
                                             )}
                                             {topRatings(item).map(rating => (
                                                 <Badge
-                                                    key={rating}
+                                                    key={rating.category}
                                                     variant="outline"
+                                                    title={t(`categories.${rating.category}`)}
                                                 >
-                                                    {rating}
+                                                    {rating.label}
                                                 </Badge>
                                             ))}
                                         </>
@@ -305,7 +309,7 @@ export function CasesSection({ value }: { value: unknown[] }) {
                                 key={item}
                                 value={item}
                             >
-                                {item}
+                                {item} · {t(`categories.${item}`)}
                             </NativeSelectOption>
                         ))}
                     </NativeSelect>

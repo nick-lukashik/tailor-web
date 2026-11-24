@@ -31,11 +31,13 @@ export function Providers({ children, nonce, toastLabels }: ProvidersProps) {
         <QueryClientProvider client={queryClient}>
             {children}
             <Toaster
-                // Clear of the sticky header above and the save bar below.
-                position="top-right"
+                // Above the save bar, clear of the header and its actions.
+                position="bottom-center"
                 offset={{
-                    top: 84,
-                    right: 24,
+                    bottom: 96,
+                }}
+                mobileOffset={{
+                    bottom: 150,
                 }}
                 containerAriaLabel={toastLabels.region}
                 closeButton
@@ -43,6 +45,9 @@ export function Providers({ children, nonce, toastLabels }: ProvidersProps) {
                     closeButtonAriaLabel: toastLabels.close,
                     classNames: {
                         toast: 'cn-toast font-sans',
+                        // The kit's button, in Sonner's slot: square, caps, inverted.
+                        actionButton:
+                            'label h-8! rounded-none! bg-foreground! px-3! font-bold! text-background! focus-visible:outline-2 focus-visible:outline-ring',
                     },
                 }}
             />

@@ -1,7 +1,7 @@
 import { type Profile, type ProfileDocument } from '@/lib/api/types'
 import { blankDocument, type Section } from '@/lib/profile/document'
 import { type Issue, itemsOnPath, remapIssues, sectionOf, withoutIssuesAt } from '@/lib/profile/issues'
-import { type IndexMap, remapPath, setIn, splitPath } from '@/lib/profile/paths'
+import { getIn, type IndexMap, remapPath, setIn, splitPath } from '@/lib/profile/paths'
 import { followEmploymentId, followProjectId } from '@/lib/profile/refs'
 
 /**
@@ -38,6 +38,14 @@ export type EditorAction =
           map?: IndexMap
           /** An item to open (a new one). */
           open?: string
+      }
+    | {
+          /** An item put (back) into a list at `index`: a new one, or a removed one on Undo. */
+          type: 'insert'
+          path: string
+          index: number
+          value: unknown
+          open?: boolean
       }
     | {
           type: 'toggle'
@@ -78,13 +86,13 @@ export type EditorAction =
           keepView?: boolean
       }
 
-export function initialState(base: Profile | null): EditorState {
+export function initialState({ base, section }: { base: Profile | null; section: Section }): EditorState {
     return {
         base,
         draft: base?.document ?? blankDocument(),
         issues: [],
         open: [],
-        section: 'person',
+        section,
         focus: null,
     }
 }
@@ -130,6 +138,28 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
                     ? [
                           ...open,
                           action.open,
+                      ]
+                    : open,
+            }
+        }
+        case 'insert': {
+            const current = getIn(state.draft, action.path)
+            const list = Array.isArray(current) ? current : []
+            const at = Math.min(Math.max(action.index, 0), list.length)
+            const shift: IndexMap = index => (index >= at ? index + 1 : index)
+            const open = remapOpen(state.open, action.path, shift)
+            return {
+                ...state,
+                draft: setIn(state.draft, action.path, [
+                    ...list.slice(0, at),
+                    action.value,
+                    ...list.slice(at),
+                ]),
+                issues: remapIssues(state.issues, action.path, shift),
+                open: action.open
+                    ? [
+                          ...open,
+                          `${action.path}.${at}`,
                       ]
                     : open,
             }

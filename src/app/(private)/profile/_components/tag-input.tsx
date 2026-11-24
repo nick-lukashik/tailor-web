@@ -90,7 +90,7 @@ export function TagInput({
                     {value.map(tag => (
                         <li
                             key={tag}
-                            className="inline-flex h-7 max-w-full items-center border border-line text-xs text-soft"
+                            className="inline-flex h-7 max-w-full items-center border border-line text-xs text-soft pointer-coarse:h-11"
                         >
                             <span className="truncate px-2">{tag}</span>
                             <button
@@ -100,7 +100,7 @@ export function TagInput({
                                 aria-label={t('tagRemove', {
                                     tag,
                                 })}
-                                className="grid size-7 shrink-0 place-items-center border-l border-line text-muted-foreground hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-ring"
+                                className="grid size-7 shrink-0 place-items-center pointer-coarse:size-11 border-l border-line text-muted-foreground hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-ring"
                             >
                                 <XIcon
                                     aria-hidden="true"
@@ -113,6 +113,7 @@ export function TagInput({
             )}
             <input
                 id={id}
+                name={id}
                 type="text"
                 value={text}
                 disabled={disabled || full}
@@ -127,7 +128,7 @@ export function TagInput({
                 onBlur={() => {
                     if (add(text)) setText('')
                 }}
-                className="h-7 min-w-32 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+                className="h-7 min-w-32 flex-1 bg-transparent px-1 text-base outline-none md:text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed"
             />
         </div>
     )

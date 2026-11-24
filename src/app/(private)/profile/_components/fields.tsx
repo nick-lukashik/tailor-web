@@ -154,7 +154,7 @@ function Shell({
             {help && (
                 <p
                     id={`${id}-help`}
-                    className={cn('text-xs leading-normal text-muted-foreground', quiet && 'md:sr-only')}
+                    className={cn('text-xs leading-normal text-muted-foreground', quiet && 'sr-only')}
                 >
                     {help}
                 </p>
@@ -204,12 +204,21 @@ function Field({ spec, base, textBase, value, quiet, row }: FieldProps) {
                     {aria => (
                         <Input
                             id={id}
+                            name={path}
                             type={spec.input ?? 'text'}
+                            inputMode={spec.input}
                             value={asText(value)}
                             maxLength={spec.maxLength}
                             placeholder={spec.placeholder}
                             autoComplete="off"
-                            spellCheck={spec.code ? false : undefined}
+                            spellCheck={spec.code || spec.input ? false : undefined}
+                            translate={spec.code ? 'no' : undefined}
+                            onBlur={event => {
+                                // Spaces at the ends are never meant, and the backend would refuse some of them.
+                                const trimmed = event.target.value.trim()
+                                if (trimmed !== event.target.value)
+                                    set(spec.optional && trimmed === '' ? undefined : trimmed)
+                            }}
                             aria-invalid={aria.invalid || undefined}
                             aria-describedby={aria.describedBy}
                             onChange={event =>
@@ -225,6 +234,7 @@ function Field({ spec, base, textBase, value, quiet, row }: FieldProps) {
                     {aria => (
                         <Textarea
                             id={id}
+                            name={path}
                             value={asText(value)}
                             rows={spec.rows ?? 3}
                             maxLength={spec.maxLength}
@@ -242,6 +252,7 @@ function Field({ spec, base, textBase, value, quiet, row }: FieldProps) {
                     {aria => (
                         <Input
                             id={id}
+                            name={path}
                             type="number"
                             inputMode="numeric"
                             min={spec.min}
@@ -267,6 +278,7 @@ function Field({ spec, base, textBase, value, quiet, row }: FieldProps) {
                     {aria => (
                         <Input
                             id={id}
+                            name={path}
                             type={spec.kind}
                             value={asText(value)}
                             aria-invalid={aria.invalid || undefined}
@@ -428,7 +440,7 @@ function Field({ spec, base, textBase, value, quiet, row }: FieldProps) {
                             tabIndex={-1}
                             aria-labelledby={`${id}-label`}
                             aria-describedby={aria.describedBy}
-                            className="grid min-w-0 grid-cols-3 gap-px border border-line bg-line sm:grid-cols-6 lg:grid-cols-12"
+                            className="grid min-w-0 grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2 xl:grid-cols-3"
                         >
                             {spec.categories.map(category => (
                                 <RatingCell
@@ -529,35 +541,35 @@ function Field({ spec, base, textBase, value, quiet, row }: FieldProps) {
 
 function RatingCell({ path, category, value }: { path: string; category: string; value: unknown }) {
     const { dispatch, issues } = useForm()
-    const t = useTranslations('profile.controls')
+    const t = useTranslations('profile')
     const id = fieldId(path)
     const invalid = messagesAt(issues, path).length > 0
     const rating = typeof value === 'number' ? value : 0
+    const name = t.has(`categories.${category}` as never) ? t(`categories.${category}` as never) : category
     return (
         <label
             htmlFor={id}
             className={cn(
-                'flex items-center justify-between gap-2 bg-background py-1 pr-1 pl-2.5',
+                'flex min-h-11 items-center gap-2.5 bg-background py-1 pr-1 pl-3',
                 rating === 0 && 'text-muted-foreground',
             )}
         >
             <span
-                aria-hidden="true"
-                className="label"
+                translate="no"
+                className="label w-6 shrink-0"
             >
                 {category}
             </span>
+            <span className="min-w-0 flex-1 text-xs leading-tight">{name}</span>
             <input
                 id={id}
+                name={path}
                 type="number"
                 inputMode="numeric"
                 min={0}
                 max={5}
                 step={1}
                 value={typeof value === 'number' ? value : ''}
-                aria-label={t('rating', {
-                    category,
-                })}
                 aria-invalid={invalid || undefined}
                 onChange={event =>
                     dispatch({
@@ -567,7 +579,7 @@ function RatingCell({ path, category, value }: { path: string; category: string;
                     })
                 }
                 className={cn(
-                    'h-8 w-11 border border-transparent bg-transparent text-center text-sm font-bold text-foreground outline-none hover:border-line focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring aria-invalid:border-destructive',
+                    'h-9 w-12 shrink-0 border border-line bg-transparent text-center text-base font-bold text-foreground outline-none hover:border-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring aria-invalid:border-destructive md:text-sm pointer-coarse:h-11',
                     rating === 0 && 'font-normal text-muted-foreground',
                 )}
             />

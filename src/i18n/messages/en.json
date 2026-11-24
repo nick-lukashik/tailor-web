@@ -217,7 +217,7 @@
                 },
                 "careerStartYear": {
                     "_": "Career start year",
-                    "_help": "Experience counts from this year: the CV says \"6+ years\"."
+                    "_help": "Experience counts from this year: the CV says “6+ years”."
                 },
                 "targetRoles": {
                     "_": "Target roles",
@@ -388,7 +388,7 @@
                 },
                 "categoryRatings": {
                     "_": "Category ratings",
-                    "_help": "How strongly the case shows each of the 12 categories, 0 to 5."
+                    "_help": "How strongly the case shows each category, from 0 (not at all) to 5."
                 },
                 "technologies": {
                     "_": "Technologies"
@@ -494,11 +494,11 @@
                 },
                 "level": {
                     "_": "Level",
-                    "_help": "\"Do not speak\" is for forms that ask."
+                    "_help": "“Do not speak” is for forms that ask."
                 },
                 "note": {
                     "_": "As printed",
-                    "_help": "For example \"C1, full professional proficiency\"."
+                    "_help": "For example “C1, full professional proficiency”."
                 }
             },
             "summary": {
@@ -619,7 +619,7 @@
                 },
                 "eeo": {
                     "_": "EEO questions",
-                    "_help": "Always declined: \"prefer not to say\"."
+                    "_help": "Always declined: “prefer not to say”."
                 }
             },
             "answers": {
@@ -812,7 +812,7 @@
             "item": "Entry {number}",
             "listEmpty": "Nothing here yet.",
             "limit": "{count} of {max}",
-            "tagAdd": "Type and press Enter",
+            "tagAdd": "Type and press Enter…",
             "tagRemove": "Remove {tag}",
             "tagList": "{label}: chosen",
             "specified": "Specified",
@@ -821,11 +821,11 @@
             "close": "Close",
             "line": "{label} {number}",
             "monthHint": "YYYY-MM",
-            "rating": "{category}: rating from 0 to 5"
+            "rating": "{category}, rating from 0 to 5"
         },
         "cases": {
             "search": "Search",
-            "searchPlaceholder": "Title, id or technology",
+            "searchPlaceholder": "Title, id or technology…",
             "category": "Category",
             "anyCategory": "Any category",
             "technology": "Technology",
@@ -864,7 +864,8 @@
             "problems": "{count, plural, one {Not saved: # problem} other {Not saved: # problems}}",
             "failed": "Could not save. Your changes are still here: try again.",
             "tooLarge": "The profile is larger than 1 MB and cannot be saved.",
-            "signedOut": "Your session has ended. Sign in again in another tab, then save."
+            "signedOut": "Your session has ended. Sign in again in another tab, then save.",
+            "shortcut": "Ctrl+S or ⌘S saves"
         },
         "problems": {
             "title": "The profile was not saved",
@@ -881,7 +882,8 @@
             "reloadHint": "Your unsaved changes here will be lost. Export them first if you need them.",
             "export": "Export my changes",
             "close": "Back to the form",
-            "reloadFailed": "Could not load the newer version. Try again."
+            "reloadFailed": "Could not load the newer version. Try again.",
+            "versions": "Version {current} is saved now; this form started from version {base}."
         },
         "versions": {
             "open": "Versions",
@@ -944,6 +946,53 @@
             "unprocessable": "This profile does not make a CV yet: something it needs is missing, or it does not fit its pages.",
             "failed": "Could not build the PDF. Try again.",
             "done": "Downloaded {name}"
+        },
+        "issues": {
+            "empty": "Fill this in.",
+            "required": "This is required.",
+            "type": "The value has the wrong type.",
+            "integer": "A whole number is needed.",
+            "email": "This is not an email address.",
+            "url": "This is not a link: start with https://",
+            "date": "This is not a date.",
+            "option": "Choose one of the options.",
+            "minLength": "{count, plural, one {At least # character.} other {At least # characters.}}",
+            "maxLength": "{count, plural, one {At most # character.} other {At most # characters.}}",
+            "minNumber": "Not less than {value}.",
+            "maxNumber": "Not more than {value}.",
+            "minItems": "{count, plural, one {At least # entry.} other {At least # entries.}}",
+            "maxItems": "{count, plural, one {At most # entry.} other {At most # entries.}}",
+            "unknownKey": "The profile has no such field: {keys}.",
+            "duplicateId": "The id “{id}” is used twice: ids must differ.",
+            "noEmployment": "There is no employment “{id}” in Experience.",
+            "noProject": "The employment “{employment}” has no project “{id}”.",
+            "slug": "Letters, digits and _ . : - only, starting with a letter or a digit.",
+            "month": "A month as YYYY-MM.",
+            "e164": "A plus and 7 to 15 digits, for example +15550100000.",
+            "telegram": "A Telegram username without @: 5 to 32 letters, digits or _.",
+            "languageCode": "An ISO 639 code in lowercase: en, ru.",
+            "countryCode": "An ISO 3166 code in capitals: US, DE.",
+            "currencyCode": "An ISO 4217 code in capitals: USD, EUR.",
+            "questionClass": "Lowercase words joined by dots: motivation.company.",
+            "pattern": "The value has the wrong format."
+        },
+        "categories": {
+            "FE": "Frontend",
+            "BE": "Backend",
+            "AR": "Architecture",
+            "RE": "Reliability",
+            "PF": "Performance",
+            "QA": "Testing and quality",
+            "SE": "Security",
+            "OW": "Ownership",
+            "EE": "Delivery across frontend and backend",
+            "CO": "Collaboration",
+            "UX": "Interaction and accessibility",
+            "AI": "AI product capabilities"
+        },
+        "undo": {
+            "removed": "Removed: {name}",
+            "action": "Undo"
         }
     }
 }

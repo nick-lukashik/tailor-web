@@ -25,7 +25,7 @@ const openSection = (page: Page, section: Section, catalog = en) =>
         .getByRole('navigation', {
             name: catalog.profile.nav.label,
         })
-        .getByRole('button', {
+        .getByRole('link', {
             name: new RegExp(`^${catalog.profile.sections[section].title}`),
         })
         .click()
@@ -69,14 +69,14 @@ test.describe('profile: the form', () => {
                 name: text.heading,
             }),
         ).toBeVisible()
-        await expect(nav(page).getByRole('button')).toHaveCount(SECTIONS.length)
+        await expect(nav(page).getByRole('link')).toHaveCount(SECTIONS.length)
         await expect(
-            nav(page).getByRole('button', {
+            nav(page).getByRole('link', {
                 name: /^Experience/,
             }),
         ).toContainText('2')
         await expect(
-            nav(page).getByRole('button', {
+            nav(page).getByRole('link', {
                 name: /^Cases/,
             }),
         ).toContainText('5')
@@ -247,6 +247,86 @@ test.describe('profile: the form', () => {
     })
 })
 
+test.describe('profile: forgiving controls', () => {
+    test('a removed item can be taken back from the toast', async ({ page }) => {
+        await page.goto('/profile?lang=en')
+        await openSection(page, 'cases')
+        await button(page, 'Remove Split the order service out of the monolith').click()
+        await expect(card(page, 'Split the order service')).toBeHidden()
+        const toast = page.getByRole('listitem').filter({
+            hasText: 'Removed: Split the order service out of the monolith',
+        })
+        await expect(toast).toBeVisible()
+        expect(await axe(page)).toEqual([])
+        await button(toast, text.undo.action).click()
+        // Back at its place, and nothing differs from the saved profile.
+        await expect(card(page, 'Split the order service')).toBeVisible()
+        await expect(saveBar(page)).toContainText(text.save.clean)
+    })
+
+    test('the section is in the address: a reload and Back keep it', async ({ page }) => {
+        await page.goto('/profile?lang=en')
+        await openSection(page, 'skills')
+        await expect(page).toHaveURL(/[?&]section=skills/)
+        await openSection(page, 'voice')
+        await page.goBack()
+        await expect(
+            page.getByRole('heading', {
+                level: 2,
+                name: text.sections.skills.title,
+            }),
+        ).toBeVisible()
+        await page.reload()
+        await expect(
+            page.getByRole('heading', {
+                level: 2,
+                name: text.sections.skills.title,
+            }),
+        ).toBeVisible()
+    })
+
+    test('Ctrl+S saves; a text field drops the spaces around what was typed', async ({ page }) => {
+        await page.goto('/profile?lang=en&section=career')
+        const headline = field(page, text.fields.career.headline._)
+        await headline.fill('  Staff Engineer  ')
+        await headline.blur()
+        await expect(headline).toHaveValue('Staff Engineer')
+        await headline.press('Control+s')
+        await expect(savedToast(page, 4)).toBeVisible()
+        expect((await mockApi.profile()).document.career.headline).toBe('Staff Engineer')
+    })
+
+    test('what the backend refuses is said in Russian on a Russian page', async ({ page }) => {
+        await page.goto('/profile?lang=ru')
+        const email = field(page, ru.profile.fields.person.email._)
+        await email.fill('not-an-email')
+        await button(
+            saveBar(page).or(
+                page.getByRole('region', {
+                    name: ru.profile.save.region,
+                }),
+            ),
+            ru.profile.save.save,
+        ).click()
+        await expect(email).toHaveAccessibleDescription(ru.profile.issues.email)
+    })
+
+    test('a case names its categories: the code and what it stands for', async ({ page }) => {
+        await page.goto('/profile?lang=en&section=cases')
+        await card(page, 'Rebuilt the checkout on React').click()
+        await expect(
+            page.getByRole('spinbutton', {
+                name: `FE ${text.categories.FE}`,
+            }),
+        ).toHaveValue('5')
+        await expect(
+            page.getByRole('combobox', {
+                name: text.cases.category,
+            }),
+        ).toContainText(`AR · ${text.categories.AR}`)
+    })
+})
+
 test.describe('profile: cases', () => {
     test('are grouped by employment and narrowed by technology, category and text', async ({ page }) => {
         await page.goto('/profile?lang=en')
@@ -364,9 +444,10 @@ test.describe('profile: what the backend refuses', () => {
         await expect(page.getByText('Not saved: 1 problem')).toBeVisible()
         await expect(email).toHaveAttribute('aria-invalid', 'true')
         await expect(email).toBeFocused()
-        await expect(email).toHaveAccessibleDescription(/Invalid email address/)
+        // Said in the reader's language, not in the backend's words.
+        await expect(email).toHaveAccessibleDescription(text.issues.email)
         await expect(
-            nav(page).getByRole('button', {
+            nav(page).getByRole('link', {
                 name: /^Person/,
             }),
         ).toContainText('1 problem')
@@ -422,6 +503,7 @@ test.describe('profile: what the backend refuses', () => {
             name: text.conflict.title,
         })
         await expect(dialog).toBeVisible()
+        await expect(dialog).toContainText('Version 4 is saved now; this form started from version 3.')
         expect(await axe(page)).toEqual([])
         // Back to the form: the edit is still there, nothing was overwritten.
         await button(dialog, text.conflict.close).click()
@@ -603,6 +685,25 @@ test.describe('profile: the master CV', () => {
         const response = await page.request.get('/api/profile/cv.pdf')
         expect(response.status()).toBe(503)
         expect(response.headers()['retry-after']).toBe('5')
+    })
+})
+
+test.describe('profile: a profile that makes no CV', () => {
+    test('the 422 of the master CV says so and nothing is downloaded', async ({ page }) => {
+        await mockApi.pdf('unprocessable')
+        await page.goto('/profile?lang=en')
+        let downloads = 0
+        page.on('download', () => {
+            downloads += 1
+        })
+        await button(page, text.masterCv.button).click()
+        await expect(page.getByText(text.masterCv.unprocessable)).toBeVisible()
+        expect(downloads).toBe(0)
+        const response = await page.request.get('/api/profile/cv.pdf')
+        expect(response.status()).toBe(422)
+        expect(await response.json()).toMatchObject({
+            code: 'UNPROCESSABLE',
+        })
     })
 })
 

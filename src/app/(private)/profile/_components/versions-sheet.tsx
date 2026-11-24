@@ -56,7 +56,7 @@ export function VersionsSheet({
                 >
                     <XIcon aria-hidden="true" />
                 </Button>
-                <div className="min-h-0 flex-1 overflow-y-auto">
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                     {versions.isPending ? (
                         <p
                             role="status"

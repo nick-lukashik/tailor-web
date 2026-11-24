@@ -129,7 +129,7 @@ export function ImportDialog({
         >
             <DialogContent
                 showCloseButton={false}
-                className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto sm:max-w-2xl"
+                className="max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto overscroll-contain sm:max-w-2xl"
             >
                 <DialogHeader className="pr-10">
                     <DialogTitle>{t('import.title')}</DialogTitle>
@@ -188,7 +188,7 @@ export function ImportDialog({
                             setFileName(null)
                             setChecked(null)
                         }}
-                        className="max-h-48 min-h-32 px-3.5 font-mono text-xs"
+                        className="max-h-48 min-h-32 px-3.5 font-mono text-base md:text-xs"
                     />
                 </div>
                 <div
