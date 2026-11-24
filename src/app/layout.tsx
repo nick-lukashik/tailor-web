@@ -13,6 +13,7 @@ import { NONCE_HEADER } from '@/lib/security/csp'
 import { CANONICAL_HEADER, languageAlternates, localizedPath, PATHNAME_HEADER } from '@/lib/seo/alternates'
 import { baseOpenGraph } from '@/lib/seo/metadata'
 import { ACCOUNT_HEADER, accountFromHeader, accounts } from '@/lib/session/session'
+import { fontVariables } from './fonts'
 import { Providers } from './providers'
 import './globals.css'
 
@@ -62,10 +63,10 @@ export async function generateMetadata(): Promise<Metadata> {
     }
 }
 
-// One light theme: --background in globals.css.
+// One dark theme (Mono Brutal): --background in the kit's tokens.
 export const viewport: Viewport = {
-    colorScheme: 'light',
-    themeColor: '#ffffff',
+    colorScheme: 'dark',
+    themeColor: '#000000',
 }
 
 /** Each language's name in that language (`meta.languageName` of its own catalog). */
@@ -98,11 +99,14 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
     const account = accounts ? accountFromHeader(requestHeaders.get(ACCOUNT_HEADER)) : undefined
 
     return (
-        <html lang={locale}>
+        <html
+            lang={locale}
+            className={fontVariables}
+        >
             <body className="flex min-h-dvh flex-col">
                 <a
                     href="#main"
-                    className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:shadow"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-background focus:px-4 focus:py-2 focus:outline-2 focus:outline-ring"
                 >
                     {t('nav.skip')}
                 </a>
@@ -121,7 +125,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
                         />
                         <main
                             id="main"
-                            className="mx-auto w-full max-w-5xl flex-1 px-4 py-10"
+                            className="flex flex-1 flex-col"
                         >
                             {children}
                         </main>

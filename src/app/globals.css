@@ -1,82 +1,31 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import "@nick-lukashik/ui/styles.css";
+/*
+ * Tailwind makes CSS for the classes it finds in these files: this site's
+ * src/ and only the kit's files it renders. Automatic detection is off: with
+ * it, a file inside node_modules pulls in its whole folder (every kit component).
+ */
+@source "..";
+@source "../../node_modules/@nick-lukashik/ui/dist/{components/{badge,button,checkbox,dialog,field,input,label,native-select,section,separator,sheet,skeleton,sonner,switch,textarea},brand/*}.js";
 
 /*
- * One light palette: the shadcn/ui neutral tokens (components.json). Use them
- * through the utilities below (bg-background, text-muted-foreground,
- * border-input, text-destructive, ...). Text on these backgrounds passes WCAG AA;
- * axe checks it in e2e.
+ * Mono Brutal comes from @nick-lukashik/ui: tokens, the Tailwind theme and the
+ * shared utilities (wrap, display, label, live-dot). What is left here is
+ * Tailwind's own: the fonts through next/font (src/app/fonts.ts) and the width
+ * of a work screen.
  */
+
 :root {
-    color-scheme: light;
-    --radius: 0.625rem;
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    /* Darker than shadcn's default so focus rings stay visible (3:1 against white at /50). */
-    --ring: oklch(0.205 0 0);
+    --font-sans: var(--font-mono-latin), var(--font-mono-cyrillic), ui-monospace, monospace;
+    --font-display: var(--font-condensed-latin), var(--font-condensed-cyrillic), "Arial Narrow", sans-serif;
+    /* A form with a navigation next to it needs more room than a page of text. */
+    --page-width: 1400px;
 }
 
-@theme inline {
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --color-card: var(--card);
-    --color-card-foreground: var(--card-foreground);
-    --color-popover: var(--popover);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-secondary: var(--secondary);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-destructive: var(--destructive);
-    --color-border: var(--border);
-    --color-input: var(--input);
-    --color-ring: var(--ring);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
-    /* System fonts: nothing to download at build time, Cyrillic included. */
-    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-heading: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-@layer base {
-    * {
-        @apply border-border outline-ring/50;
-    }
-    html {
-        -webkit-text-size-adjust: 100%;
-        @apply font-sans;
-    }
-    body {
-        @apply bg-background text-foreground antialiased;
-    }
-    /* Plain links and other elements without their own focus style. */
-    :focus-visible {
-        @apply outline-2 outline-offset-2 outline-ring;
-    }
+/* A native select lists its options on the system's surface: keep them readable on black. */
+select option,
+select optgroup {
+    background: var(--background);
+    color: var(--foreground);
 }

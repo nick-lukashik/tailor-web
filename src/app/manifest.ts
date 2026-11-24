@@ -6,9 +6,9 @@ export default function manifest(): MetadataRoute.Manifest {
         short_name: 'Tailor',
         start_url: '/',
         display: 'standalone',
-        // The light palette in globals.css (--background).
-        background_color: '#ffffff',
-        theme_color: '#ffffff',
+        // Mono Brutal (the kit's --background).
+        background_color: '#000000',
+        theme_color: '#000000',
         icons: [
             {
                 src: '/icon',

@@ -1,21 +1,23 @@
 import { getTranslations } from 'next-intl/server'
 import { serverEnv } from '@/lib/env/server'
 
+const link = 'label hover:text-foreground'
+
 export async function SiteFooter() {
     const t = await getTranslations('footer')
     return (
-        <footer className="mt-16 border-t">
-            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-muted-foreground">
-                <p>
+        <footer className="border-t border-line bg-background">
+            <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-6 text-muted-foreground">
+                <p className="label">
                     {t('version', {
                         version: serverEnv.APP_VERSION,
                     })}
                 </p>
                 <nav aria-label={t('links')}>
-                    <ul className="flex flex-wrap gap-4">
+                    <ul className="flex flex-wrap gap-5">
                         <li>
                             <a
-                                className="underline-offset-4 hover:underline"
+                                className={link}
                                 href="/robots.txt"
                             >
                                 robots.txt
@@ -23,7 +25,7 @@ export async function SiteFooter() {
                         </li>
                         <li>
                             <a
-                                className="underline-offset-4 hover:underline"
+                                className={link}
                                 href="/health/ready"
                             >
                                 /health/ready

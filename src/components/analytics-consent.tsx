@@ -1,8 +1,8 @@
 'use client'
 
+import { Button } from '@nick-lukashik/ui/button'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { startTagManager } from '@/lib/analytics/tag-manager'
 
 type AnalyticsConsentProps = {
@@ -39,10 +39,10 @@ export function AnalyticsConsent({ id, pressed, privacyUrl }: AnalyticsConsentPr
     return (
         <section
             aria-label={t('label')}
-            className="fixed inset-x-0 bottom-0 z-40 border-t bg-background shadow-lg"
+            className="consent fixed inset-x-0 bottom-0 z-40 border-t border-foreground bg-background"
         >
-            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-                <p className="max-w-2xl text-sm">
+            <div className="wrap flex flex-wrap items-center justify-between gap-4 py-4">
+                <p className="max-w-2xl text-sm text-soft">
                     {t('text')}
                     {privacyUrl ? (
                         <>

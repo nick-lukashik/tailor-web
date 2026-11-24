@@ -25,6 +25,8 @@ const ANALYTICS_HOSTS = [
  * element empty, then adds the text. So the empty stylesheet and Sonner's exact
  * stylesheet are allowed instead of 'unsafe-inline'. csp.test.ts recomputes
  * the second hash from node_modules/sonner and fails when an update changes it.
+ * (The scroll lock of the kit's dialogs injects a <style> too; that one takes the
+ * page's nonce, see src/app/providers.tsx.)
  */
 export const STYLE_HASHES = [
     // "" (the empty <style> before Sonner fills it)
