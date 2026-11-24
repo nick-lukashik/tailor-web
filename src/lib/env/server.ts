@@ -14,7 +14,7 @@ const building = process.env.NEXT_PHASE === 'phase-production-build'
 const schema = z
     .object({
         /** Backend base URL; the browser never sees it (it calls /api on this origin). */
-        API_URL: unsetIfBlank(z.url().default('http://localhost:4000')),
+        PROFILE_API_URL: unsetIfBlank(z.url().default('http://localhost:4000')),
         /**
          * The account. Public origin of id-web (https://id.nick-lukashik.com),
          * id-api inside the cluster, and the key of the session cookie every site
@@ -51,7 +51,7 @@ const schema = z
         ),
         /** Budget of every backend call: server-side requests and the /api proxy's upstream call. */
         API_REQUEST_TIMEOUT_MS: unsetIfBlank(z.coerce.number().int().positive().default(10_000)),
-        /** Budget of the /api proxy's call for a PDF that tailor-api builds (the master CV): above its own 65 s. */
+        /** Budget of the /api proxy's call for a PDF that tailor-api-profile builds (the master CV): above its own 65 s. */
         API_RENDER_TIMEOUT_MS: unsetIfBlank(z.coerce.number().int().positive().default(70_000)),
         /** Budget for reading a request body the /api proxy forwards. */
         API_BODY_TIMEOUT_MS: unsetIfBlank(z.coerce.number().int().positive().default(10_000)),
@@ -65,7 +65,7 @@ const schema = z
     })
     .transform(env => ({
         ...env,
-        API_URL: env.API_URL.replace(/\/+$/, ''),
+        PROFILE_API_URL: env.PROFILE_API_URL.replace(/\/+$/, ''),
         SITE_URL: env.SITE_URL.replace(/\/+$/, ''),
         ID_URL: env.ID_URL?.replace(/\/+$/, ''),
         ID_API_URL: env.ID_API_URL?.replace(/\/+$/, ''),

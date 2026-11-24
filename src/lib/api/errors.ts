@@ -8,13 +8,21 @@ export const contractErrorCodes = [
     'NOT_FOUND',
     /** Conflicts with the current state, e.g. a CV is already being made. */
     'CONFLICT',
+    /** The body is over 1 MiB. */
+    'PAYLOAD_TOO_LARGE',
+    /** Valid, but cannot be done: a profile that does not make a CV. */
+    'UNPROCESSABLE',
     'RATE_LIMITED',
     'INTERNAL',
+    /** A dependency is busy or down: retry later. */
+    'UNAVAILABLE',
+    /** The backend ran out of its own time. */
+    'TIMEOUT',
 ] as const
 export type ContractErrorCode = (typeof contractErrorCodes)[number]
 
-/** Contract codes plus UNAVAILABLE: no answer (network, timeout, gateway). */
-export type ApiErrorCode = ContractErrorCode | 'UNAVAILABLE'
+/** Contract codes; UNAVAILABLE also stands for no answer at all (network, timeout, gateway). */
+export type ApiErrorCode = ContractErrorCode
 
 export type ApiIssue = {
     path: string

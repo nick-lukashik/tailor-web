@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 /**
  * Every page needs a signed-in person whose token carries the `tailor` role. src/proxy.ts
  * sends anyone else to the platform's landing before rendering; this catches what only
- * tailor-api can tell (a token it refuses, a session ended elsewhere) the same way, with
- * no message. tailor-api checks the same on every call, so this is what the person sees,
+ * tailor-api-profile can tell (a token it refuses, a session ended elsewhere) the same way, with
+ * no message. tailor-api-profile checks the same on every call, so this is what the person sees,
  * not the lock.
  */
 export default async function PrivateLayout({ children }: { children: ReactNode }) {

@@ -1,4 +1,5 @@
 import { type NextRequest } from 'next/server'
+import { UPSTREAM_PREFIX } from '@/lib/api/client'
 import { type ApiErrorBody } from '@/lib/api/errors'
 import { serverEnv } from '@/lib/env/server'
 import { BodyTooLargeError, declaredLength, discardBody, MAX_BODY_BYTES, readBody } from '@/lib/http/body-limit'
@@ -19,11 +20,12 @@ import {
 } from '@/lib/session/session'
 
 /**
- * Same-origin proxy: /api/:path* → ${API_URL}/api/:path*. A route handler
- * rather than a rewrite because API_URL is read at runtime (rewrites are
+ * Same-origin proxy: /api/:path* → ${PROFILE_API_URL}/api/v1/:path* (tailor-api-profile,
+ * the one backend of this step; only `UPSTREAM_ROUTES`). A route handler
+ * rather than a rewrite because PROFILE_API_URL is read at runtime (rewrites are
  * fixed at build time), and so every call carries the request id, the
  * service contract's limits (1 MiB body, 10 s to read it, 10 s for the
- * API; longer for the PDFs tailor-api builds, `RENDER_ROUTES`), an access
+ * API; longer for the PDF the backend builds, `RENDER_ROUTES`), an access
  * log line and a contract error when the API is down.
  *
  * Identity (docs/auth.md): the person's access token from the session cookie
@@ -92,9 +94,15 @@ async function identify(request: NextRequest): Promise<Identity> {
     }
 }
 
-/** GETs that wait for tailor-tex (a PDF build, up to 65 s in tailor-api): API_RENDER_TIMEOUT_MS. */
+/** What of the backend is exposed, by the first segment of its path: nothing else of it. */
+const UPSTREAM_ROUTES = new Set([
+    'me',
+    'profile',
+])
+
+/** GETs that wait for tailor-tex (a PDF build, up to 65 s in the backend): API_RENDER_TIMEOUT_MS. */
 const RENDER_ROUTES = new Set([
-    '/api/v1/profile/cv.pdf',
+    '/api/profile/cv.pdf',
 ])
 
 const RESPONSE_HEADERS = [
@@ -154,8 +162,7 @@ async function forward(request: NextRequest, { params }: RouteContext<'/api/[...
     }
 
     const { path } = await params
-    // Only the versioned API is exposed; nothing else of the backend.
-    if (path[0] !== 'v1') return reject(404, 'NOT_FOUND', 'Not found')
+    if (!UPSTREAM_ROUTES.has(path[0] ?? '')) return reject(404, 'NOT_FOUND', 'Not found')
     const write = WRITES.has(request.method)
     const identity = await identify(request)
     // Without the person Tailor is for, there is nothing here.
@@ -188,7 +195,7 @@ async function forward(request: NextRequest, { params }: RouteContext<'/api/[...
         }
     }
 
-    const target = `${serverEnv.API_URL}/api/${path.map(encodeURIComponent).join('/')}${request.nextUrl.search}`
+    const target = `${serverEnv.PROFILE_API_URL}${UPSTREAM_PREFIX}/${path.map(encodeURIComponent).join('/')}${request.nextUrl.search}`
     const upstreamHeaders = proxiedRequestHeaders(request.headers, requestId)
     if (identity.session) upstreamHeaders.set('authorization', `Bearer ${identity.session.accessToken}`)
     let upstream: Response

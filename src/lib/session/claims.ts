@@ -5,7 +5,7 @@ export const TAILOR_ROLE = 'tailor'
  * The `roles` claim of an access token, read without checking its signature: the token
  * comes out of the session cookie, which only id-web can seal (AES-256-GCM under
  * SESSION_SECRET), so it is the one id-api issued. This only decides what the site
- * shows; tailor-api verifies the token itself on every call (docs/auth.md).
+ * shows; tailor-api-profile verifies the token itself on every call (docs/auth.md).
  * Anything that is not a JWT with a string array there reads as no roles.
  */
 export function tokenRoles(accessToken: string): string[] {

@@ -1,6 +1,9 @@
 import { REQUEST_ID_HEADER } from '@/lib/request-id'
 import { ApiError, toApiError } from './errors'
 
+/** Where the backend keeps its routes: `GET ${PROFILE_API_URL}/api/v1/profile`. */
+export const UPSTREAM_PREFIX = '/api/v1'
+
 export type ApiCall = {
     method: string
     path: string
@@ -10,8 +13,10 @@ export type ApiCall = {
 }
 
 export type ApiClientOptions = {
-    /** "" in the browser (same-origin /api proxy), API_URL on the server. */
+    /** "" in the browser (same-origin /api proxy), PROFILE_API_URL on the server. */
     baseUrl: string
+    /** Path prefix of the backend's routes: "/api" in the browser (the proxy), `UPSTREAM_PREFIX` on the server. */
+    prefix?: string
     /** Extra headers per call, e.g. the request id on the server. */
     headers?: () => Record<string, string> | Promise<Record<string, string>>
     /** Default 12 s: above the /api proxy's 10 s budget, so its 504 arrives first. */
@@ -29,6 +34,8 @@ export type RequestOptions = {
 }
 
 export type ApiClient = {
+    /** Goes before a backend route: `${api.prefix}/profile`. */
+    prefix: string
     request<T>(path: string, options?: RequestOptions): Promise<T>
 }
 
@@ -58,6 +65,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     const timeoutMs = options.timeoutMs ?? 12_000
 
     return {
+        prefix: options.prefix ?? '',
         async request<T>(path: string, { method = 'GET', query, body, signal }: RequestOptions = {}) {
             const url = `${options.baseUrl}${path}${search(query)}`
             const started = performance.now()
