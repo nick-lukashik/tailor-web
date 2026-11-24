@@ -8,273 +8,16 @@
     "nav": {
         "skip": "Skip to content",
         "label": "Main",
-        "applications": "Applications",
         "language": "Language",
         "profile": "Profile",
         "account": "Account",
         "signOut": "Sign out",
-        "signedInAs": "Signed in as {name}"
+        "signedInAs": "Signed in as {name}",
+        "menu": "Menu"
     },
     "footer": {
         "version": "Version {version}",
         "links": "Service links"
-    },
-    "applications": {
-        "meta": {
-            "title": "Applications",
-            "description": "Applications and what was sent to each vacancy."
-        },
-        "heading": "Applications",
-        "lead": "Every vacancy and what was sent to it, newest first.",
-        "list": {
-            "title": "Latest applications",
-            "loading": "Loading applications…",
-            "empty": "No applications yet.",
-            "loadMore": "Load more",
-            "loadingMore": "Loading…",
-            "end": "That's all the applications.",
-            "error": "Could not load the applications.",
-            "retry": "Try again"
-        },
-        "status": {
-            "new": "New",
-            "sent": "Sent",
-            "interview": "Interview",
-            "offer": "Offer",
-            "rejected": "Rejected"
-        },
-        "detail": {
-            "back": "All applications",
-            "createdAt": "Added <time>{date}</time>",
-            "vacancyLink": "Open vacancy",
-            "emptyVacancyText": "No vacancy text.",
-            "originalText": "Original text",
-            "model": "Read by {model}"
-        },
-        "vacancy": {
-            "title": "Vacancy",
-            "pending": "Reading the vacancy…",
-            "noText": "No vacancy text yet: paste it to read the vacancy.",
-            "failed": "Couldn't read the vacancy.",
-            "readAgain": "Read again",
-            "reading": "Starting…",
-            "readAgainFailed": "Couldn't start. Try again.",
-            "facts": "Key facts",
-            "remote": {
-                "remote": "Remote",
-                "hybrid": "Hybrid",
-                "onsite": "On site"
-            },
-            "location": "Location",
-            "regions": "Regions",
-            "seniority": "Level",
-            "employment": "Employment",
-            "salary": "Salary",
-            "language": "Language",
-            "format": "Format",
-            "employmentType": {
-                "full-time": "Full time",
-                "part-time": "Part time",
-                "contract": "Contract",
-                "freelance": "Freelance",
-                "internship": "Internship",
-                "temporary": "Temporary"
-            },
-            "salaryBound": {
-                "range": "{amount}",
-                "exact": "{amount}",
-                "from": "from {amount}",
-                "upTo": "up to {amount}"
-            },
-            "salaryPeriod": "{amount} {period, select, hour {an hour} day {a day} week {a week} month {a month} year {a year} other {}}",
-            "skills": "Skills",
-            "requiredSkill": "required",
-            "requiredHint": "Required ones are in bold.",
-            "requirements": "Requirements",
-            "responsibilities": "Responsibilities",
-            "niceToHave": "Nice to have",
-            "apply": "How to apply",
-            "channel": {
-                "form": "Form",
-                "email": "Email",
-                "telegram": "Telegram",
-                "link": "Link",
-                "other": "Other"
-            },
-            "fetching": "Reading the vacancy page…",
-            "fetchFailed": "Couldn't read the vacancy page.",
-            "fetchAgain": "Read page again",
-            "fetchStarted": "Reading the page again…"
-        },
-        "cv": {
-            "title": "CV",
-            "waiting": "CV will be generated after the vacancy is read.",
-            "noVacancy": "A CV is made from a vacancy, and this application has none.",
-            "generate": "Generate CV",
-            "generating": "Generating CV…",
-            "starting": "Starting…",
-            "startFailed": "Couldn't start. Try again.",
-            "open": "Open CV",
-            "version": "Version {version}",
-            "pages": "{pages, plural, one {# page} other {# pages}}",
-            "model": "Made by {model}",
-            "again": "Generate again",
-            "retry": "Try again",
-            "problem": {
-                "notConfigured": "CV generation isn't set up yet.",
-                "model": "The model couldn't finish.",
-                "noProfile": "Fill in your profile first.",
-                "doesNotFit": "The CV didn't fit its pages.",
-                "failed": "Generation failed."
-            },
-            "badge": {
-                "ready": "CV ready",
-                "generating": "Generating CV",
-                "failed": "CV failed"
-            }
-        },
-        "untitled": "Untitled vacancy",
-        "parse": {
-            "pending": "Processing",
-            "failed": "Couldn't read"
-        },
-        "intake": {
-            "title": "Add vacancy",
-            "url": "Vacancy link",
-            "text": "Vacancy text",
-            "textHint": "Paste it as is, no formatting needed. A link, the text or both.",
-            "links": "Links, one per line",
-            "linksHint": "Up to {max} links at a time.",
-            "toBatch": "Several links",
-            "toSingle": "One vacancy",
-            "submit": "Add",
-            "submitting": "Adding…",
-            "added": "Added.",
-            "existing": "Already in your list.",
-            "batchResult": "{created} added, {existing} already in your list.",
-            "emptySingle": "Add a link or the vacancy text.",
-            "emptyBatch": "Add at least one link.",
-            "tooMany": "{count} links: at most {max} at a time.",
-            "rejected": "Not added:",
-            "itemIssue": "Link {number}: {message}",
-            "tooLarge": "Too much text at once.",
-            "failed": "Could not add it. Try again.",
-            "import": "Import file",
-            "importFile": "Vacancy file (JSON)",
-            "importing": "Importing… {done} of {total}",
-            "importProblem": {
-                "tooLarge": "The file is too large.",
-                "notJson": "The file isn't valid JSON.",
-                "shape": "The file needs an \"items\" list.",
-                "empty": "The file has no vacancies.",
-                "items": "Nothing was sent. {count, plural, one {# vacancy has a problem} other {# vacancies have problems}}: {list}.",
-                "more": "{count} more"
-            },
-            "importIssue": {
-                "notObject": "item {number} is not an object",
-                "url": "item {number} has an invalid link",
-                "text": "item {number} has a text over 100,000 characters",
-                "empty": "item {number} has no link or text",
-                "unknownKey": "item {number} has fields other than url and text"
-            },
-            "importChunkFailed": "Items {from}–{to} were not added: {reason}",
-            "importChunkFailedPlain": "Items {from}–{to} were not added. Try again."
-        },
-        "stage": {
-            "reading": "Reading",
-            "generating": "Generating",
-            "ready": "Ready to send",
-            "sent": "Sent",
-            "interview": "Interview",
-            "offer": "Offer",
-            "rejected": "Rejected",
-            "failed": "Failed",
-            "incomplete": "Incomplete"
-        },
-        "filters": {
-            "label": "Stage",
-            "all": "All",
-            "search": "Search by company or role",
-            "partial": "{count, plural, one {Counts cover the # loaded application.} other {Counts cover the # loaded applications.}} Load more to include the rest.",
-            "noMatch": "Nothing matches “{query}”.",
-            "showAll": "Show all",
-            "empty": {
-                "all": "No applications yet.",
-                "reading": "Nothing is being read.",
-                "generating": "Nothing is being generated.",
-                "ready": "Nothing is ready to send.",
-                "sent": "Nothing sent yet.",
-                "interview": "No interviews yet.",
-                "offer": "No offers yet.",
-                "rejected": "No rejections.",
-                "failed": "Nothing has failed."
-            }
-        },
-        "workspace": {
-            "cvLink": "CV link",
-            "status": "Status",
-            "markSent": "Mark as sent",
-            "markedSent": "Marked as sent",
-            "statusChanged": "Status: {status}",
-            "statusFailed": "Couldn't change the status."
-        },
-        "copy": {
-            "copy": "Copy",
-            "done": "{name} copied",
-            "failed": "Couldn't copy. Select the text and copy it by hand.",
-            "named": "Copy {name}"
-        },
-        "messages": {
-            "title": "Messages",
-            "tabs": "Message type",
-            "email": "Email",
-            "subject": "Subject",
-            "body": "Body",
-            "telegram": "Telegram",
-            "linkedin": "LinkedIn note",
-            "coverLetter": "Cover letter",
-            "whyMe": "Why me",
-            "length": "{count} / {max}",
-            "lengthLabel": "{count} of {max} characters",
-            "writeEmail": "Write email",
-            "generate": "Write messages",
-            "regenerate": "Regenerate",
-            "starting": "Starting…",
-            "started": "Writing new messages…",
-            "startFailed": "Couldn't start. Try again.",
-            "generating": "Writing messages…",
-            "generatingNewer": "Writing a new version. The current one stays until it is ready.",
-            "none": "No messages yet.",
-            "waitingCv": "Messages are written once the CV is ready.",
-            "noVacancy": "Messages are written from a vacancy, and this application has none.",
-            "version": "Version {version}",
-            "retry": "Try again",
-            "problem": {
-                "noProfile": "Fill in your profile first.",
-                "model": "The model couldn't finish.",
-                "failed": "Couldn't write the messages."
-            }
-        },
-        "form": {
-            "title": "Application form",
-            "answers": "Answers",
-            "copyAll": "Copy all answers",
-            "required": "Required",
-            "options": "Options",
-            "attachCv": "Attach your CV.",
-            "noAnswer": "No answer yet.",
-            "fillIn": "Fill this in yourself.",
-            "type": {
-                "text": "Short text",
-                "textarea": "Long text",
-                "select": "One option",
-                "multiselect": "Several options",
-                "boolean": "Yes or no",
-                "file": "File",
-                "other": "Other"
-            }
-        },
-        "error": "Something went wrong. Try again."
     },
     "error": {
         "title": "Something went wrong",
@@ -286,8 +29,7 @@
     "notFound": {
         "title": "Page not found",
         "body": "There is no page at this address. It may have moved or never existed.",
-        "home": "Go to the home page",
-        "applications": "Open applications"
+        "home": "Go to the home page"
     },
     "toast": {
         "region": "Notifications",
@@ -299,34 +41,909 @@
         "more": "Privacy policy",
         "ok": "OK"
     },
-    "profileEditor": {
+    "authError": {
+        "title": "Sign-out did not work",
+        "body": "The account site is not answering right now, so you are still signed in. Try again in a minute.",
+        "back": "Back to the main page"
+    },
+    "profile": {
         "meta": {
             "title": "Profile",
             "description": "The data your CVs, letters and answers are built from."
         },
         "heading": "Profile",
-        "lead": "Everything your CVs, letters and answers are built from, as one JSON document. Edit it here, or upload a file, and save.",
-        "label": "Profile (JSON)",
-        "empty": "No profile yet. Upload a JSON file, or save '{}' to start from empty sections.",
-        "version": "Version {version}",
-        "save": "Save",
-        "saving": "Saving…",
-        "saved": "Saved: version {version}",
-        "upload": "Upload JSON file",
-        "download": "Download JSON",
-        "masterCv": "Download master CV (PDF)",
-        "masterCvHint": "A PDF of the saved profile, without a vacancy, in a new tab. It can take up to a minute.",
-        "loaded": "Loaded {name}. Save to keep it.",
-        "invalidJson": "This is not valid JSON: {message}",
-        "rejected": "The profile was not saved. Fix these and save again:",
-        "documentPath": "(document)",
-        "tooLarge": "The profile is larger than 1 MiB.",
-        "failed": "The profile could not be saved. Try again in a minute.",
-        "loadFailed": "The profile could not be loaded. Reload the page to try again."
-    },
-    "authError": {
-        "title": "Sign-out did not work",
-        "body": "The account site is not answering right now, so you are still signed in. Try again in a minute.",
-        "back": "Back to the main page"
+        "lead": "Every CV and every answer on a form is built from it.",
+        "loadFailed": {
+            "title": "The profile did not load",
+            "body": "The profile service is not answering. Nothing is lost: try again in a moment.",
+            "retry": "Try again"
+        },
+        "loading": "Loading the profile…",
+        "empty": {
+            "title": "No profile yet",
+            "body": "Fill in the sections and save, or import a JSON file you already have."
+        },
+        "nav": {
+            "label": "Profile sections",
+            "choose": "Section",
+            "count": "{count, plural, one {# entry} other {# entries}}",
+            "problems": "{count, plural, one {# problem} other {# problems}}",
+            "changed": "unsaved changes"
+        },
+        "sections": {
+            "person": {
+                "title": "Person",
+                "lead": "Name, contacts and links: the header of every CV."
+            },
+            "career": {
+                "title": "Career",
+                "lead": "The headline, target roles and the stack line under it."
+            },
+            "employments": {
+                "title": "Experience",
+                "lead": "Jobs in the order of the CV, with their projects and bullet quotas."
+            },
+            "cases": {
+                "title": "Cases",
+                "lead": "The achievement bank: every bullet of a CV is written from a case."
+            },
+            "skills": {
+                "title": "Skills",
+                "lead": "Skill rows of the CV, each a group of technologies."
+            },
+            "education": {
+                "title": "Education",
+                "lead": "Degrees and certificates."
+            },
+            "languages": {
+                "title": "Languages",
+                "lead": "The languages you speak, and those you do not, for forms that ask."
+            },
+            "summary": {
+                "title": "Summary",
+                "lead": "Paragraphs of the summary at the top of the CV, each at two lengths."
+            },
+            "story": {
+                "title": "Story",
+                "lead": "About you in your own words: letters and answers take facts from here."
+            },
+            "applicationFacts": {
+                "title": "Application facts",
+                "lead": "What forms ask again and again: work permits, relocation, salary, notice period."
+            },
+            "answers": {
+                "title": "Answers",
+                "lead": "Ready answers to typical questions, by class and language."
+            },
+            "voice": {
+                "title": "Voice",
+                "lead": "How your texts sound: rules, phrases to avoid, templates and samples."
+            },
+            "settings": {
+                "title": "Settings",
+                "lead": "How the CV is built: pages, template, what the header shows."
+            }
+        },
+        "fields": {
+            "person": {
+                "names": {
+                    "_": "Names",
+                    "_help": "The name in each language you write in.",
+                    "_add": "Add name",
+                    "locale": {
+                        "_": "Language"
+                    },
+                    "firstName": {
+                        "_": "First name"
+                    },
+                    "lastName": {
+                        "_": "Last name"
+                    }
+                },
+                "email": {
+                    "_": "Email"
+                },
+                "telegram": {
+                    "_": "Telegram",
+                    "_help": "The username without @."
+                },
+                "phone": {
+                    "_": "Phone",
+                    "display": {
+                        "_": "As printed",
+                        "_help": "For example +1 555 010 0000."
+                    },
+                    "e164": {
+                        "_": "For links and forms",
+                        "_help": "Digits with the country code: +15550100000."
+                    }
+                },
+                "location": {
+                    "_": "Location",
+                    "city": {
+                        "_": "City"
+                    },
+                    "country": {
+                        "_": "Country"
+                    },
+                    "timezone": {
+                        "_": "Time zone",
+                        "_help": "UTC+4 or an IANA name."
+                    }
+                },
+                "links": {
+                    "_": "Links",
+                    "_add": "Add link",
+                    "kind": {
+                        "_": "Kind"
+                    },
+                    "url": {
+                        "_": "Address"
+                    },
+                    "label": {
+                        "_": "Shown as",
+                        "_help": "As shown on the CV, for example github.com/example."
+                    }
+                },
+                "citizenship": {
+                    "_": "Citizenship"
+                },
+                "residence": {
+                    "_": "Residence"
+                },
+                "signatures": {
+                    "_": "Signatures",
+                    "_help": "How letters and messages are signed, per language.",
+                    "_add": "Add signature",
+                    "locale": {
+                        "_": "Language"
+                    },
+                    "text": {
+                        "_": "Signature"
+                    }
+                }
+            },
+            "career": {
+                "headline": {
+                    "_": "Headline",
+                    "_help": "Used when no target role fits better."
+                },
+                "seniority": {
+                    "_": "Level"
+                },
+                "stackLine": {
+                    "_": "Stack line",
+                    "_help": "The line under the headline."
+                },
+                "careerStartYear": {
+                    "_": "Career start year",
+                    "_help": "Experience counts from this year: the CV says \"6+ years\"."
+                },
+                "targetRoles": {
+                    "_": "Target roles",
+                    "_help": "The roles you look for; each has its own CV headline.",
+                    "_add": "Add role",
+                    "role": {
+                        "_": "Role"
+                    },
+                    "headline": {
+                        "_": "Headline"
+                    }
+                }
+            },
+            "employments": {
+                "_": "Experience",
+                "_add": "Add employment",
+                "id": {
+                    "_": "Id",
+                    "_help": "Cases refer to it. Letters, digits and _ . : -"
+                },
+                "title": {
+                    "_": "Job title",
+                    "_help": "As the CV prints it."
+                },
+                "company": {
+                    "_": "Company",
+                    "name": {
+                        "_": "Name"
+                    },
+                    "website": {
+                        "_": "Website"
+                    },
+                    "domain": {
+                        "_": "Domain"
+                    },
+                    "industry": {
+                        "_": "Industry"
+                    },
+                    "size": {
+                        "_": "Size"
+                    },
+                    "description": {
+                        "_": "Description",
+                        "_help": "One line, under the company name."
+                    }
+                },
+                "start": {
+                    "_": "Start"
+                },
+                "end": {
+                    "_": "End",
+                    "_help": "Empty: until now."
+                },
+                "location": {
+                    "_": "Location"
+                },
+                "kind": {
+                    "_": "Kind",
+                    "_help": "Side projects: the container of independent work, shown as one entry."
+                },
+                "format": {
+                    "_": "Format"
+                },
+                "order": {
+                    "_": "Order on the CV",
+                    "_help": "Smaller first."
+                },
+                "aiOnly": {
+                    "_": "Only for AI vacancies",
+                    "_help": "Shown on the CV only when the vacancy is an AI role."
+                },
+                "quota": {
+                    "_": "Bullet quota",
+                    "_help": "How many bullets this job gets: for AI vacancies and for the rest.",
+                    "general": {
+                        "_": "Other vacancies",
+                        "min": {
+                            "_": "Minimum"
+                        },
+                        "target": {
+                            "_": "Target"
+                        }
+                    },
+                    "ai": {
+                        "_": "AI vacancies",
+                        "min": {
+                            "_": "Minimum"
+                        },
+                        "target": {
+                            "_": "Target"
+                        }
+                    }
+                },
+                "fixedBullets": {
+                    "_": "Fixed bullets",
+                    "_help": "Printed as written, whatever the vacancy.",
+                    "_add": "Add bullet"
+                },
+                "projects": {
+                    "_": "Projects",
+                    "_add": "Add project",
+                    "id": {
+                        "_": "Id"
+                    },
+                    "name": {
+                        "_": "Name"
+                    },
+                    "description": {
+                        "_": "Description",
+                        "_help": "One line about the product."
+                    }
+                }
+            },
+            "cases": {
+                "_": "Cases",
+                "_add": "Add case",
+                "id": {
+                    "_": "Id"
+                },
+                "title": {
+                    "_": "Title"
+                },
+                "employmentId": {
+                    "_": "Employment"
+                },
+                "projectId": {
+                    "_": "Project",
+                    "_help": "A project of that employment, or none."
+                },
+                "active": {
+                    "_": "Used in matching",
+                    "_help": "Off: the case stays in the bank but no CV takes it."
+                },
+                "variants": {
+                    "_": "Bullet text",
+                    "_help": "The case at three lengths.",
+                    "full": {
+                        "_": "Full"
+                    },
+                    "compact": {
+                        "_": "Compact"
+                    },
+                    "minimal": {
+                        "_": "Minimal"
+                    }
+                },
+                "keyClaims": {
+                    "_": "Key claims",
+                    "_help": "What the case must not lose when shortened.",
+                    "_add": "Add claim",
+                    "id": {
+                        "_": "Id"
+                    },
+                    "text": {
+                        "_": "Claim"
+                    }
+                },
+                "metricClaims": {
+                    "_": "Figures",
+                    "_help": "The only figures a CV may print.",
+                    "_add": "Add figure",
+                    "id": {
+                        "_": "Id"
+                    },
+                    "text": {
+                        "_": "Figure"
+                    }
+                },
+                "categoryRatings": {
+                    "_": "Category ratings",
+                    "_help": "How strongly the case shows each of the 12 categories, 0 to 5."
+                },
+                "technologies": {
+                    "_": "Technologies"
+                },
+                "primaryTheme": {
+                    "_": "Primary theme"
+                },
+                "achievementGroup": {
+                    "_": "Achievement group",
+                    "_help": "Cases of one group make one bullet at most."
+                },
+                "secondaryThemes": {
+                    "_": "Secondary themes"
+                },
+                "whenVacancyMentions": {
+                    "_": "When the vacancy mentions",
+                    "_help": "Words in a vacancy that make this case a candidate. Empty: always."
+                },
+                "capabilities": {
+                    "_": "Capabilities",
+                    "_add": "Add capability",
+                    "id": {
+                        "_": "Id"
+                    },
+                    "name": {
+                        "_": "Name"
+                    }
+                }
+            },
+            "skills": {
+                "_": "Skills",
+                "_add": "Add group",
+                "label": {
+                    "_": "Group",
+                    "_help": "For example Frontend, AI and LLM."
+                },
+                "aiOnly": {
+                    "_": "Only in AI CVs",
+                    "_help": "The base CV leaves the row out."
+                },
+                "items": {
+                    "_": "Skills",
+                    "_add": "Add skill",
+                    "name": {
+                        "_": "Name"
+                    },
+                    "aliases": {
+                        "_": "Other spellings",
+                        "_help": "Like React.js; the CV uses the vacancy's spelling."
+                    },
+                    "core": {
+                        "_": "Core",
+                        "_help": "The core of the stack never drops off the CV."
+                    }
+                }
+            },
+            "education": {
+                "degrees": {
+                    "_": "Degrees",
+                    "_add": "Add degree",
+                    "institution": {
+                        "_": "Institution"
+                    },
+                    "degree": {
+                        "_": "Degree"
+                    },
+                    "field": {
+                        "_": "Field"
+                    },
+                    "start": {
+                        "_": "Start"
+                    },
+                    "end": {
+                        "_": "End"
+                    }
+                },
+                "certificates": {
+                    "_": "Certificates",
+                    "_add": "Add certificate",
+                    "name": {
+                        "_": "Name"
+                    },
+                    "year": {
+                        "_": "Year"
+                    },
+                    "issuer": {
+                        "_": "Issued by"
+                    },
+                    "url": {
+                        "_": "Link"
+                    }
+                }
+            },
+            "languages": {
+                "_": "Languages",
+                "_add": "Add language",
+                "code": {
+                    "_": "Code",
+                    "_help": "ISO 639: en, ru."
+                },
+                "name": {
+                    "_": "Language"
+                },
+                "level": {
+                    "_": "Level",
+                    "_help": "\"Do not speak\" is for forms that ask."
+                },
+                "note": {
+                    "_": "As printed",
+                    "_help": "For example \"C1, full professional proficiency\"."
+                }
+            },
+            "summary": {
+                "_": "Summary",
+                "_add": "Add paragraph",
+                "id": {
+                    "_": "Id",
+                    "_help": "For example profile, ai_tools."
+                },
+                "aiOnly": {
+                    "_": "Only in AI CVs",
+                    "_help": "The base CV leaves the paragraph out."
+                },
+                "full": {
+                    "_": "Full"
+                },
+                "compact": {
+                    "_": "Compact"
+                }
+            },
+            "story": {
+                "aboutMe": {
+                    "_": "About me",
+                    "_help": "The personal part, near the end of a letter."
+                },
+                "motivation": {
+                    "_": "Motivation",
+                    "_help": "What the next job should be."
+                },
+                "careerPath": {
+                    "_": "Career path",
+                    "_help": "The way into IT step by step: why each move.",
+                    "_add": "Add step"
+                },
+                "personal": {
+                    "_": "Personal facts",
+                    "_help": "One fact per entry, tagged, so a text takes only what it needs.",
+                    "_add": "Add fact",
+                    "id": {
+                        "_": "Id"
+                    },
+                    "tags": {
+                        "_": "Tags"
+                    },
+                    "text": {
+                        "_": "Fact"
+                    }
+                }
+            },
+            "applicationFacts": {
+                "workAuthorization": {
+                    "_": "Work authorization",
+                    "needsSponsorship": {
+                        "_": "Needs visa sponsorship",
+                        "_help": "In general, where no country below says otherwise."
+                    },
+                    "byCountry": {
+                        "_": "By country",
+                        "_add": "Add country",
+                        "country": {
+                            "_": "Country",
+                            "_help": "ISO 3166: US, DE."
+                        },
+                        "authorized": {
+                            "_": "Authorized to work"
+                        },
+                        "needsVisa": {
+                            "_": "Needs a visa"
+                        }
+                    }
+                },
+                "relocation": {
+                    "_": "Relocation",
+                    "willing": {
+                        "_": "Ready to relocate"
+                    },
+                    "destinations": {
+                        "_": "Where to"
+                    }
+                },
+                "workFormats": {
+                    "_": "Work formats"
+                },
+                "salary": {
+                    "_": "Salary expectations",
+                    "_add": "Add salary",
+                    "amount": {
+                        "_": "Amount"
+                    },
+                    "currency": {
+                        "_": "Currency",
+                        "_help": "ISO 4217: USD, EUR."
+                    },
+                    "period": {
+                        "_": "Per"
+                    },
+                    "basis": {
+                        "_": "Basis"
+                    },
+                    "contract": {
+                        "_": "Contract",
+                        "_help": "For which contract this holds: b2b, employment. Empty: any."
+                    }
+                },
+                "noticePeriodWeeks": {
+                    "_": "Notice period, weeks"
+                },
+                "availableFrom": {
+                    "_": "Available from"
+                },
+                "usTaxForm": {
+                    "_": "US tax form",
+                    "_help": "For a foreign contractor, for example W-8BEN."
+                },
+                "contract": {
+                    "_": "How to contract you",
+                    "_help": "As forms want it written."
+                },
+                "eeo": {
+                    "_": "EEO questions",
+                    "_help": "Always declined: \"prefer not to say\"."
+                }
+            },
+            "answers": {
+                "_": "Answers",
+                "_add": "Add answer",
+                "id": {
+                    "_": "Id"
+                },
+                "questionClass": {
+                    "_": "Question class",
+                    "_help": "Dotted lowercase words: motivation.company, conflict."
+                },
+                "locale": {
+                    "_": "Language"
+                },
+                "text": {
+                    "_": "Answer"
+                },
+                "short": {
+                    "_": "Short version"
+                },
+                "tags": {
+                    "_": "Tags"
+                }
+            },
+            "voice": {
+                "rules": {
+                    "_": "Rules",
+                    "_help": "Rules every text follows.",
+                    "_add": "Add rule"
+                },
+                "stopPhrases": {
+                    "_": "Stop phrases",
+                    "_help": "Phrases a text must never contain."
+                },
+                "templates": {
+                    "_": "Templates",
+                    "_help": "Templates of a channel, with '{slots}'.",
+                    "_add": "Add template",
+                    "id": {
+                        "_": "Id"
+                    },
+                    "channel": {
+                        "_": "Channel"
+                    },
+                    "locale": {
+                        "_": "Language"
+                    },
+                    "subject": {
+                        "_": "Subject"
+                    },
+                    "text": {
+                        "_": "Text"
+                    }
+                },
+                "samples": {
+                    "_": "Samples",
+                    "_help": "A letter or two of your own, for the tone.",
+                    "_add": "Add sample",
+                    "locale": {
+                        "_": "Language"
+                    },
+                    "text": {
+                        "_": "Text"
+                    }
+                }
+            },
+            "settings": {
+                "maxPages": {
+                    "_": "Pages at most"
+                },
+                "template": {
+                    "_": "CV template"
+                },
+                "font": {
+                    "_": "Font"
+                },
+                "factsMode": {
+                    "_": "Facts",
+                    "_help": "Strict: only facts from the profile. Free: the owner's mode."
+                },
+                "cvLocale": {
+                    "_": "CV language",
+                    "_help": "CVs are in English only."
+                },
+                "cvShowLocation": {
+                    "_": "Location in the CV header",
+                    "_help": "The header shows the location and time zone."
+                },
+                "cvShowPhone": {
+                    "_": "Phone in the CV header"
+                },
+                "promptAdditions": {
+                    "_": "Your instructions for generation",
+                    "_help": "Appended to the prompts, so generation can be tuned without a release.",
+                    "cv": {
+                        "_": "For the CV"
+                    },
+                    "letters": {
+                        "_": "For letters and messages"
+                    }
+                }
+            }
+        },
+        "options": {
+            "locale": {
+                "en": "English",
+                "ru": "Russian"
+            },
+            "linkKind": {
+                "linkedin": "LinkedIn",
+                "github": "GitHub",
+                "website": "Website",
+                "portfolio": "Portfolio",
+                "telegram": "Telegram",
+                "email": "Email",
+                "other": "Other"
+            },
+            "targetRole": {
+                "fullstack": "Full-stack",
+                "frontend": "Frontend",
+                "backend": "Backend",
+                "ai_engineer": "AI engineer",
+                "platform": "Platform",
+                "devops": "DevOps",
+                "mobile": "Mobile",
+                "data": "Data",
+                "qa": "QA",
+                "engineering_manager": "Engineering manager"
+            },
+            "seniority": {
+                "junior": "Junior",
+                "middle": "Middle",
+                "senior": "Senior",
+                "staff": "Staff",
+                "principal": "Principal",
+                "lead": "Lead"
+            },
+            "employmentKind": {
+                "job": "Job",
+                "side_projects": "Side projects"
+            },
+            "workFormat": {
+                "remote": "Remote",
+                "hybrid": "Hybrid",
+                "office": "Office"
+            },
+            "languageLevel": {
+                "native": "Native",
+                "c2": "C2",
+                "c1": "C1",
+                "b2": "B2",
+                "b1": "B1",
+                "a2": "A2",
+                "a1": "A1",
+                "none": "Do not speak"
+            },
+            "salaryPeriod": {
+                "hour": "Hour",
+                "month": "Month",
+                "year": "Year"
+            },
+            "salaryBasis": {
+                "gross": "Gross",
+                "net": "Net"
+            },
+            "voiceChannel": {
+                "telegram": "Telegram",
+                "email": "Email",
+                "linkedin": "LinkedIn"
+            },
+            "factsMode": {
+                "strict": "Strict",
+                "free": "Free"
+            }
+        },
+        "controls": {
+            "add": "Add",
+            "remove": "Remove",
+            "removeItem": "Remove {name}",
+            "moveUp": "Move up",
+            "moveUpItem": "Move {name} up",
+            "moveDown": "Move down",
+            "moveDownItem": "Move {name} down",
+            "notSet": "Not set",
+            "yes": "Yes",
+            "no": "No",
+            "none": "None",
+            "untitled": "No name yet",
+            "item": "Entry {number}",
+            "listEmpty": "Nothing here yet.",
+            "limit": "{count} of {max}",
+            "tagAdd": "Type and press Enter",
+            "tagRemove": "Remove {tag}",
+            "tagList": "{label}: chosen",
+            "specified": "Specified",
+            "fixed": "Fixed value",
+            "open": "Open",
+            "close": "Close",
+            "line": "{label} {number}",
+            "monthHint": "YYYY-MM",
+            "rating": "{category}: rating from 0 to 5"
+        },
+        "cases": {
+            "search": "Search",
+            "searchPlaceholder": "Title, id or technology",
+            "category": "Category",
+            "anyCategory": "Any category",
+            "technology": "Technology",
+            "anyTechnology": "Any technology",
+            "reset": "Reset filters",
+            "shown": "{shown} of {total} shown",
+            "groupCount": "{count, plural, one {# case} other {# cases}}",
+            "orphans": "No such employment: {id}",
+            "orphansHint": "These cases point at an employment that is not in Experience. Pick one for each, or add it.",
+            "noEmployment": "No employment chosen",
+            "noEmployments": "Add an employment in Experience first: a case belongs to one.",
+            "nothingFound": "No case matches the filters.",
+            "addTo": "Add case to {name}",
+            "hasFigure": "has a figure",
+            "inactive": "off",
+            "aiOnly": "AI vacancies only",
+            "bullets": "{count, plural, one {# case} other {# cases}}",
+            "present": "now"
+        },
+        "save": {
+            "region": "Saving",
+            "unsaved": "Unsaved changes",
+            "unsavedIn": "Unsaved changes: {sections}",
+            "clean": "Everything is saved",
+            "notSavedYet": "Not saved yet",
+            "version": "Version {version}",
+            "savedAt": "saved {date}",
+            "save": "Save",
+            "saving": "Saving…",
+            "discard": "Discard",
+            "discardTitle": "Discard the changes?",
+            "discardBody": "The form goes back to the saved version. This cannot be undone.",
+            "discardConfirm": "Discard changes",
+            "keepEditing": "Keep editing",
+            "saved": "Saved: version {version}",
+            "problems": "{count, plural, one {Not saved: # problem} other {Not saved: # problems}}",
+            "failed": "Could not save. Your changes are still here: try again.",
+            "tooLarge": "The profile is larger than 1 MB and cannot be saved.",
+            "signedOut": "Your session has ended. Sign in again in another tab, then save."
+        },
+        "problems": {
+            "title": "The profile was not saved",
+            "lead": "Fix these and save again.",
+            "document": "Document",
+            "show": "Show",
+            "inSection": "Problems in this section",
+            "elsewhere": "Elsewhere: {sections}"
+        },
+        "conflict": {
+            "title": "The profile was changed elsewhere",
+            "body": "A newer version was saved from another tab or device after you opened this one. Saving now would overwrite it.",
+            "reload": "Load the newer version",
+            "reloadHint": "Your unsaved changes here will be lost. Export them first if you need them.",
+            "export": "Export my changes",
+            "close": "Back to the form",
+            "reloadFailed": "Could not load the newer version. Try again."
+        },
+        "versions": {
+            "open": "Versions",
+            "title": "Versions",
+            "lead": "Every save keeps a copy. Open one to look at it or to bring it back.",
+            "loading": "Loading versions…",
+            "failed": "Could not load the versions.",
+            "retry": "Try again",
+            "empty": "No versions yet: the first save makes one.",
+            "item": "Version {version}",
+            "current": "current",
+            "viewing": "Version {version} of {date}, read only",
+            "viewingLead": "Nothing here can be edited. Restoring puts this version into the form as unsaved changes.",
+            "restore": "Restore this version",
+            "back": "Back to the current profile",
+            "restored": "Version {version} is in the form. Save to keep it.",
+            "openFailed": "Could not open version {version}.",
+            "close": "Close"
+        },
+        "import": {
+            "open": "Import JSON",
+            "title": "Import a profile",
+            "lead": "Choose a JSON file or paste its text. Nothing is saved until you press Save.",
+            "file": "Choose a file",
+            "fileLabel": "JSON file of a profile",
+            "fileChosen": "File: {name}",
+            "paste": "Or paste JSON",
+            "check": "Check",
+            "preview": "What will change",
+            "changed": "will change",
+            "same": "no changes",
+            "absent": "not in the file",
+            "absentNote": "A section that is not in the file stays as it is.",
+            "unknown": "Left out, not sections of a profile: {keys}",
+            "nothing": "The file matches the form: nothing to import.",
+            "issues": "{count, plural, one {The profile service will refuse this file as it is: # problem. You can still load it and fix it in the form.} other {The profile service will refuse this file as it is: # problems. You can still load it and fix them in the form.}}",
+            "apply": "Load into the form",
+            "cancel": "Cancel",
+            "close": "Close",
+            "applied": "{count, plural, one {Imported: # section changed. Save to keep it.} other {Imported: # sections changed. Save to keep them.}}",
+            "error": {
+                "empty": "Choose a file or paste JSON first.",
+                "notJson": "This is not valid JSON: {detail}",
+                "notObject": "A profile is a JSON object with sections.",
+                "noSections": "No profile section found in this JSON.",
+                "tooLarge": "The file is larger than 1 MB: a profile cannot be that big."
+            }
+        },
+        "export": {
+            "button": "Export JSON",
+            "done": "The document of the form is in the file {name}."
+        },
+        "masterCv": {
+            "button": "Master CV · PDF",
+            "building": "Building the PDF…",
+            "hint": "The CV of the saved profile, without a vacancy. It can take up to a minute.",
+            "unsavedHint": "The PDF is built from the saved version: save first to see your changes in it.",
+            "noProfile": "Save the profile first: there is nothing to build a CV from yet.",
+            "busy": "The PDF builder is busy. Try again in a few seconds.",
+            "unprocessable": "This profile does not make a CV yet: something it needs is missing, or it does not fit its pages.",
+            "failed": "Could not build the PDF. Try again.",
+            "done": "Downloaded {name}"
+        }
     }
 }
