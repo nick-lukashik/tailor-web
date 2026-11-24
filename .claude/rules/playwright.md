@@ -21,7 +21,7 @@ Official agent tooling. Optional, and the owner decides. Re-run both commands af
 ## Project setup
 
 - Tests live in `e2e/` and run against the production build (standalone server). `webServer` in
-  `playwright.config.ts` starts it together with the mock API that `API_URL` points to. Don't switch e2e to
+  `playwright.config.ts` starts it together with the mock API that `PROFILE_API_URL` points to. Don't switch e2e to
   `next dev`.
 - `page.route()` intercepts only browser requests. Server-side calls (RSC prefetch, and the `/api/*` handler
   calling the backend) reach the mock API server, so change server-side data there.
@@ -34,9 +34,9 @@ Official agent tooling. Optional, and the owner decides. Re-run both commands af
   the mock API (seed titles) may be literal.
 - Start every test from the mock's seed (the `page` fixture in `e2e/fixtures.ts` resets it) and import
   `test`/`expect` from `./fixtures`: it also fails the test on any CSP violation in the console.
-- `e2e/applications.spec.ts` also runs in project `real-api` against a real API (`E2E_API_URL`), where nothing is reset.
-  There, take expectations from the `backend` fixture (create applications, read them back), not from seed titles, ids or
-  counts; skip a test that needs a mock-only hook (`test.skip(backend.kind === 'real', '<why>')`).
+- The mock validates a save with the backend's own schema (a copy in `src/lib/profile/schema.ts`), so 400s name
+  real paths. Its hooks (`mockApi` in `e2e/fixtures.ts`): `clearProfile()` (404 before the first save),
+  `saveElsewhere()` (the next save is a 409), `pdf('busy' | 'unprocessable')` (503 / 422 for the master CV).
 
 ## Writing tests
 
@@ -63,5 +63,5 @@ expect(results.violations).toEqual([])
 
 - Scan once the page is in the state under test (for example, with the dialog open). Narrow the scope with
   `.include()` / `.exclude()`.
-- `.disableRules([...])` needs a comment explaining why. Scan every locale. The UI has one light theme, so
+- `.disableRules([...])` needs a comment explaining why. Scan every locale. The UI has one theme (dark), so
   there is no color-scheme matrix.

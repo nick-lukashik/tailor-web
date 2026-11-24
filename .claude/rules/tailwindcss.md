@@ -23,13 +23,16 @@ with the installed 4.3.3.
 
 - Never build class names dynamically (`bg-${color}-500`). Map each prop value to a complete static string.
 - Merge conditional classes with `cn` (`@/lib/utils`, the `cn` package: clsx + tailwind-merge semantics).
+  The kit's utilities: `wrap` (page width), `display` (condensed caps for titles), `label` (small mono caps), `live-dot`.
   Build component variants with `class-variance-authority` (`cva`, `VariantProps`).
 - Prefer semantic theme tokens over arbitrary values (`w-[317px]`) and raw palette colors. Colors here are
-  the shadcn/ui tokens in `src/app/globals.css` (`bg-background`, `bg-card`, `bg-muted`,
-  `text-muted-foreground`, `text-destructive`, `border-input`, `ring-ring`, ...).
-- One light theme: no `dark:` classes, no `.dark` rules, no `light-dark()`, no `prefers-color-scheme`
-  (`src/app/light-theme.test.ts` checks `src/`). Without a `.dark` variant, Tailwind's `dark:` follows the OS
-  and would make the page half dark. A new color = a new token with AA contrast (axe checks it in e2e).
+  the tokens of `@nick-lukashik/ui` (`bg-background`, `bg-card`, `bg-muted`, `text-soft`, `border-line`,
+  `text-muted-foreground`, `text-destructive`, `border-input`, `ring-ring`, `bg-signal`, ...).
+- One theme, black and white (Mono Brutal): no `dark:` classes, no `.dark` rules, no `light-dark()`, no `prefers-color-scheme`
+  (`src/app/one-theme.test.ts` checks `src/`). Without a `.dark` variant, Tailwind's `dark:` follows the OS
+  and would make the page half dark. A new color = a new token in the kit with AA contrast (axe checks it in e2e).
+- `globals.css` imports Tailwind with `source(none)`: classes are found only in `src/` and in the kit files
+  named in its `@source` line. A kit component used for the first time goes into that list.
 - Don't use inline `style={...}`: the nonce CSP may block style attributes (see `nextjs.md`). Use classes or an
   `@utility`.
 
