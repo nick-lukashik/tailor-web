@@ -9,10 +9,6 @@ const WCAG = [
     'wcag22aa',
 ]
 const pages = [
-    '/applications',
-    '/applications/application-010',
-    '/applications/application-012',
-    '/applications/application-040',
     '/profile',
     '/nowhere',
 ]

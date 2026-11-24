@@ -31,25 +31,25 @@ test.describe('API down', () => {
         ).toBeVisible()
     })
 
-    test('the applications page shows its error state', async ({ page }) => {
-        const response = await page.goto('/applications?lang=en')
+    test('the profile page shows its error state', async ({ page }) => {
+        const response = await page.goto('/profile?lang=en')
         expect(response?.status()).toBe(200)
         // After the client's retries (src/lib/query/get-query-client.ts).
         const failed = page.getByRole('alert').filter({
-            hasText: en.applications.list.error,
+            hasText: en.profile.loadFailed.title,
         })
         await expect(failed).toBeVisible({
             timeout: 15_000,
         })
         await expect(
             failed.getByRole('button', {
-                name: en.applications.list.retry,
+                name: en.profile.loadFailed.retry,
             }),
         ).toBeVisible()
     })
 
     test('/api answers 503 with the contract error', async ({ request }) => {
-        const response = await request.get('/api/v1/applications')
+        const response = await request.get('/api/profile')
         expect(response.status()).toBe(503)
         expect(await response.json()).toMatchObject({
             code: 'INTERNAL',
