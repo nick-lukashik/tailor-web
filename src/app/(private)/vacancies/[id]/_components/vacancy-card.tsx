@@ -667,20 +667,20 @@ function Apply({ view, document }: { view: VacancyView; document: VacancyDocumen
                         {form.fields.map(field => (
                             <li
                                 key={field.key}
-                                className="flex items-baseline justify-between gap-3 text-sm"
+                                className="grid gap-0.5 border-t border-line pt-1.5 text-sm first:border-t-0 first:pt-0"
                             >
-                                <span className="min-w-0">
-                                    {field.label || field.key}
-                                    {field.options && field.options.length > 0 && (
-                                        <span className="block text-xs text-muted-foreground">
+                                <span>{field.label || field.key}</span>
+                                <span className="text-xs text-muted-foreground">
+                                    <span className="label text-[0.625rem]">
+                                        {t(`fieldTypes.${field.type}`)}
+                                        {field.required ? ` · ${t('required')}` : ''}
+                                    </span>
+                                    {field.type !== 'boolean' && field.options && field.options.length > 0 && (
+                                        <span className="block">
                                             {field.options.slice(0, 4).join(' / ')}
                                             {field.options.length > 4 ? ' …' : ''}
                                         </span>
                                     )}
-                                </span>
-                                <span className="label shrink-0 text-[0.625rem] text-muted-foreground">
-                                    {t(`fieldTypes.${field.type}`)}
-                                    {field.required ? ` · ${t('required')}` : ''}
                                 </span>
                             </li>
                         ))}

@@ -170,7 +170,7 @@ export function IntakeForm({ onStarted }: { onStarted: (progress: IntakeProgress
                             setLinks(event.target.value)
                             setProblem(null)
                         }}
-                        className="min-h-36 px-3.5 font-mono text-base leading-relaxed md:text-sm"
+                        className="max-h-[60dvh] min-h-36 overflow-y-auto px-3.5 font-mono text-base leading-relaxed md:text-sm"
                     />
                     <p
                         id={`${id}-links-help`}
@@ -212,7 +212,7 @@ export function IntakeForm({ onStarted }: { onStarted: (progress: IntakeProgress
                                 setText(event.target.value)
                                 setProblem(null)
                             }}
-                            className="min-h-48 px-3.5 text-base leading-relaxed md:text-sm"
+                            className="max-h-[60dvh] min-h-48 overflow-y-auto px-3.5 text-base leading-relaxed md:text-sm"
                         />
                         <p
                             id={`${id}-text-help`}

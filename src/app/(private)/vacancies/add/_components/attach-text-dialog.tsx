@@ -107,7 +107,7 @@ export function AttachTextDialog({
                                 setText(event.target.value)
                                 setEmpty(false)
                             }}
-                            className="min-h-56 px-3.5 text-base leading-relaxed md:text-sm"
+                            className="max-h-[45dvh] min-h-56 overflow-y-auto px-3.5 text-base leading-relaxed md:text-sm"
                         />
                         <p
                             id={`${id}-help`}
