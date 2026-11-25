@@ -2001,8 +2001,8 @@
             "listLabel": "Отклики на сегодня",
             "openPack": "Открыть пакет",
             "openPackFor": "Открыть пакет: {name}",
-            "markApplied": "Отправлено",
-            "markAppliedFor": "Отправлено: {name}",
+            "markApplied": "Отметить отклик",
+            "markAppliedFor": "Отметить отклик: {name}",
             "marked": "{name}: отправлено в {time}.",
             "undo": "Отменить",
             "undone": "{name} снова «{status}».",
@@ -2086,9 +2086,9 @@
             "other": "Другое"
         },
         "taskStatuses": {
-            "todo": "Сделать",
-            "done": "Сделано",
-            "skipped": "Пропущено"
+            "todo": "Открыта",
+            "done": "Выполнена",
+            "skipped": "Пропущена"
         },
         "noTime": "время не указано",
         "timeRange": "{start}–{end}",

@@ -8,7 +8,7 @@ import { Loader2Icon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FormEvent, useId, useState } from 'react'
 import { toast } from 'sonner'
-import { type SettingsDraft, settingsDraft, settingsInput, settingsProblems } from '@/lib/agenda/settings'
+import { type SettingsDraft, settingsChanges, settingsDraft, settingsProblems } from '@/lib/agenda/settings'
 import { agendaApi, agendaQueries } from '@/lib/api/agenda'
 import { browserApi } from '@/lib/api/browser'
 import { poolKeys } from '@/lib/api/pool'
@@ -62,7 +62,7 @@ function SettingsForm({ settings }: { settings: TrackerSettings }) {
     const [tried, setTried] = useState(false)
     const problems = settingsProblems(draft)
     const save = useMutation({
-        mutationFn: () => agendaApi.updateSettings(browserApi, settingsInput(draft)),
+        mutationFn: () => agendaApi.updateSettings(browserApi, settingsChanges(settings, draft)),
         onSuccess: next => {
             toast.success(t('saved'))
             queryClient.setQueryData(agendaQueries.settings(browserApi).queryKey, next)
@@ -88,6 +88,10 @@ function SettingsForm({ settings }: { settings: TrackerSettings }) {
         const first = Object.keys(problems)[0]
         if (first) {
             document.getElementById(`${id}-${first}`)?.focus()
+            return
+        }
+        if (Object.keys(settingsChanges(settings, draft)).length === 0) {
+            toast(t('unchanged'))
             return
         }
         save.mutate()

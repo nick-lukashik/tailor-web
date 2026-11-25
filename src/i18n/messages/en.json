@@ -2086,7 +2086,7 @@
             "other": "Other"
         },
         "taskStatuses": {
-            "todo": "To do",
+            "todo": "Open",
             "done": "Done",
             "skipped": "Skipped"
         },

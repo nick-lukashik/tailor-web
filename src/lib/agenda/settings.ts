@@ -128,3 +128,13 @@ export function settingsInput(draft: SettingsDraft): UpdateTrackerSettingsInput 
         weekendTotal: total(draft.weekendTotal),
     }
 }
+
+/** Only what the draft changes against the saved settings: the PATCH leaves the rest as it is. */
+export function settingsChanges(settings: TrackerSettings, draft: SettingsDraft): UpdateTrackerSettingsInput {
+    const input = settingsInput(draft)
+    return Object.fromEntries(
+        Object.entries(input).filter(
+            ([key, value]) => JSON.stringify(value) !== JSON.stringify(settings[key as keyof TrackerSettings]),
+        ),
+    ) as UpdateTrackerSettingsInput
+}

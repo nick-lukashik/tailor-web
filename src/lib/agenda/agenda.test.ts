@@ -1,7 +1,7 @@
 import { describe, expect, it, test } from 'vitest'
 import { type FunnelWeek, type TrackerSettings } from '@/lib/api/types'
 import { currentWeek, recordedDiffers, ticksFor } from './funnel'
-import { settingsDraft, settingsInput, settingsProblems } from './settings'
+import { settingsChanges, settingsDraft, settingsInput, settingsProblems } from './settings'
 import { interviewProblems, knownZone, timeIn } from './time'
 
 const figures = (applied: number) => ({
@@ -221,6 +221,28 @@ describe('the settings form', () => {
             dailyLimits: settings.dailyLimits,
             weekdayTotal: null,
             weekendTotal: 10,
+        })
+    })
+
+    it('sends only what changed', () => {
+        const draft = settingsDraft(settings)
+        expect(settingsChanges(settings, draft)).toEqual({})
+        expect(
+            settingsChanges(settings, {
+                ...draft,
+                followUpDays: '7',
+                limits: {
+                    ...draft.limits,
+                    A: '3',
+                },
+            }),
+        ).toEqual({
+            followUpDays: 7,
+            dailyLimits: {
+                A: 3,
+                C: 2,
+                D: 0,
+            },
         })
     })
 
