@@ -10,15 +10,19 @@ import { type Account } from '@/lib/session/session'
 import { cn } from '@/lib/utils'
 import { LocaleSwitch } from './locale-switch'
 
-/** The screens of Tailor, in the order of the work: the base, the person's pool, the profile. */
+/** The screens of Tailor, in the order of a day: today, the applications, the base, the profile. */
 const links = [
     {
-        href: '/vacancies',
-        label: 'vacancies',
+        href: '/today',
+        label: 'today',
     },
     {
         href: '/pool',
         label: 'pool',
+    },
+    {
+        href: '/vacancies',
+        label: 'vacancies',
     },
     {
         href: '/profile',
@@ -51,7 +55,7 @@ export function SiteHeader({
         <header className="sticky top-0 z-30 border-b border-foreground bg-background">
             <div className="wrap flex min-h-16 flex-wrap items-center gap-x-6 gap-y-1 py-2 sm:gap-x-9">
                 <Link
-                    href="/profile"
+                    href="/today"
                     className="flex items-baseline gap-3"
                 >
                     <Monogram className="text-3xl" />
