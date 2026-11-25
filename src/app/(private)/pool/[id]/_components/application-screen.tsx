@@ -26,6 +26,7 @@ import { STATUSES } from '@/lib/pool/filters'
 import { cn } from '@/lib/utils'
 import { usePlace } from '../../../vacancies/_components/vacancy-facts'
 import { FitBadge, GroupBadge, StatusBadge } from '../../_components/pool-badges'
+import { InterviewsBlock, TasksBlock } from './agenda-blocks'
 import { CvBlock } from './cv-block'
 import { MatchView } from './match-view'
 import { PackBlock } from './pack-block'
@@ -215,6 +216,8 @@ function ApplicationPage({ view }: { view: ApplicationView }) {
                     <PackBlock view={view} />
                     <CvBlock view={view} />
                     <MatchView view={view} />
+                    <InterviewsBlock view={view} />
+                    <TasksBlock view={view} />
                 </div>
                 <aside className="grid content-start gap-8 lg:border-l lg:border-line lg:pl-8">
                     <EditPanel
@@ -592,7 +595,11 @@ function History({ history }: { history: ApplicationEvent[] }) {
                                     dateStyle: 'medium',
                                     timeStyle: 'short',
                                 })}
-                                {event.by === null ? ` · ${t('history.bySystem')}` : ''}
+                                {event.cause === 'interview'
+                                    ? ` · ${t('history.byInterview')}`
+                                    : event.by === null
+                                      ? ` · ${t('history.bySystem')}`
+                                      : ''}
                             </span>
                         </li>
                     )
@@ -602,7 +609,7 @@ function History({ history }: { history: ApplicationEvent[] }) {
     )
 }
 
-/** The page is long: the pack, the CV and the match are one tap away. */
+/** The page is long: the pack, the CV, the match, the interviews and the tasks are one tap away. */
 function JumpLinks() {
     const t = useTranslations('pool.pack.jump')
     return (
@@ -624,6 +631,14 @@ function JumpLinks() {
                         [
                             'match',
                             'match-title',
+                        ],
+                        [
+                            'interviews',
+                            'interviews-title',
+                        ],
+                        [
+                            'tasks',
+                            'tasks-title',
                         ],
                     ] as const
                 ).map(([key, target]) => (
