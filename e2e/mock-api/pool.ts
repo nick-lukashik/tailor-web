@@ -6,9 +6,10 @@
 // base is linked (or the same as the application the person has for it), a row with another
 // link waits for its vacancy, a row without a link has none.
 import { randomUUID } from 'node:crypto'
+import { type AgendaRow, handleAgenda, type PoolAccess, quietInterviews, recordsOf, resetAgenda } from './agenda.ts'
 import { pdfOf, pngOf } from './files.ts'
 import { type PackContext, packRoute, resetPacks, seedPack } from './packs.ts'
-import { type Reply, seededVacancy, vacancyByUrl, vacancyForPool } from './vacancies.ts'
+import { needsTextItems, type Reply, seededVacancy, seedNeedsText, vacancyByUrl, vacancyForPool } from './vacancies.ts'
 
 const STATUSES = [
     'new',
@@ -75,6 +76,8 @@ type Event = {
     to: string | null
     by: string | null
     at: string
+    /** `interview` for a status an interview moved; null for the person's own change. */
+    cause: string | null
 }
 
 type Row = {
@@ -98,6 +101,8 @@ type Row = {
     createdAt: string
     updatedAt: string
     statusChangedAt: string
+    /** The last thing that happened (status, interview, task, follow-up): "no answer?" counts from it. */
+    activityAt: string
     history: Event[]
     matches: MatchRun[]
     cvs: CvRun[]
@@ -146,7 +151,15 @@ const companyKey = (name: string | null | undefined) =>
         .replace(/\b(gmbh|inc|ltd|llc|ag|bv)\b/g, '')
         .replace(/[^a-z0-9]+/g, '')
 
-function event(row: Row, kind: string, from: string | null, to: string | null, by: string | null = PERSON, at = now()) {
+function event(
+    row: Row,
+    kind: string,
+    from: string | null,
+    to: string | null,
+    by: string | null = PERSON,
+    at = now(),
+    cause: string | null = null,
+) {
     row.history.push({
         id: randomUUID(),
         kind,
@@ -154,6 +167,7 @@ function event(row: Row, kind: string, from: string | null, to: string | null, b
         to,
         by,
         at,
+        cause,
     })
 }
 
@@ -606,6 +620,7 @@ function view(row: Row) {
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
         statusChangedAt: row.statusChangedAt,
+        activityAt: row.activityAt,
     }
 }
 
@@ -627,6 +642,7 @@ function applicationView(row: Row) {
         matchUnderWay: moving ? matchView(moving) : null,
         cv: newestReadyCv(row) ? cvView(row, newestReadyCv(row) as CvRun) : null,
         cvUnderWay: cvUnderWay(row) ? cvView(row, cvUnderWay(row) as CvRun) : null,
+        ...recordsOf(row.id),
         unavailable: [],
     }
 }
@@ -678,6 +694,7 @@ function addRow(input: SeedRow): Row | null {
         createdAt: at,
         updatedAt: at,
         statusChangedAt: at,
+        activityAt: at,
         history: [],
         matches: [],
         cvs: [],
@@ -816,7 +833,7 @@ export function resetPool() {
         priority: null,
         daysAgo: 4,
     })
-    addRow({
+    const larkfield = addRow({
         company: 'Larkfield',
         status: 'rejected',
         group: 'C',
@@ -855,7 +872,7 @@ export function resetPool() {
             ],
         ],
     })
-    addRow({
+    const cobalt = addRow({
         label: 'Cobalt — Staff Frontend Engineer',
         company: 'Cobalt',
         waiting: true,
@@ -872,6 +889,16 @@ export function resetPool() {
         group: 'A',
         priority: 2,
         daysAgo: 1,
+    })
+    // Cobalt waits for a link that could not be read; one more link waits on no application.
+    const [cobaltRaw] = seedNeedsText([
+        'https://jobs.example.com/cobalt/staff-frontend-engineer',
+        'https://t.me/example_jobs/4821',
+    ])
+    if (cobalt && cobaltRaw) cobalt.rawId = cobaltRaw
+    resetAgenda({
+        northwind: northwind?.id,
+        larkfield: larkfield?.id,
     })
 }
 
@@ -988,7 +1015,10 @@ function update(row: Row, body: Body): Reply {
         event(row, kind, key === 'notes' ? null : show(row[key]), key === 'notes' ? null : show(next))
         ;(row as Record<string, unknown>)[key] = next
         changed = true
-        if (key === 'status') row.statusChangedAt = now()
+        if (key === 'status') {
+            row.statusChangedAt = now()
+            row.activityAt = now()
+        }
     }
     change('status', 'status')
     change('group', 'group')
@@ -1099,6 +1129,7 @@ function importQueue(body: Body): Reply {
                 createdAt: at,
                 updatedAt: at,
                 statusChangedAt: at,
+                activityAt: at,
                 history: [],
                 matches: [],
                 cvs: [],
@@ -1161,6 +1192,8 @@ function importQueue(body: Body): Reply {
 export function handlePool(method: string, path: string, query: URLSearchParams, body: unknown): Reply | null {
     if (!path.startsWith('/pool')) return null
     const input = (body ?? {}) as Body
+    const agenda = handleAgenda(method, path, query, input, poolAccess, needsText)
+    if (agenda) return agenda
     if (method === 'GET' && path === '/pool') return listReply(query)
     if (method === 'POST' && path === '/pool') {
         const vacancyId = typeof input.vacancyId === 'string' ? input.vacancyId : ''
@@ -1189,6 +1222,7 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
             createdAt: at,
             updatedAt: at,
             statusChangedAt: at,
+            activityAt: at,
             history: [],
             matches: [],
             cvs: [],
@@ -1342,6 +1376,102 @@ function handlePackRoute(method: string, path: string, body: Body): Reply | null
     const row = rows.find(entry => entry.id === decodeURIComponent(route[1] ?? ''))
     if (!row) return fail(404, 'NOT_FOUND', 'Application not found')
     return packRoute(packContext(row), method, route[2] ?? '', body)
+}
+
+/** The pool as the agenda reaches it. */
+const agendaRow = (row: Row): AgendaRow => {
+    const vacancy = row.vacancyId ? vacancyForPool(row.vacancyId)?.summary : null
+    const match = summaryOfMatch(latestDone(row))
+    return {
+        id: row.id,
+        vacancyId: row.vacancyId,
+        label: row.label,
+        company: vacancy?.company ?? row.label?.split(' — ')[0] ?? null,
+        status: row.status,
+        group: row.group,
+        matchGroup: (match?.group as Group | null | undefined) ?? null,
+        priority: row.priority,
+        fit: match?.score ?? null,
+        createdAt: row.createdAt,
+        statusChangedAt: row.statusChangedAt,
+        activityAt: row.activityAt,
+        applied: row.history
+            .filter(entry => entry.kind === 'status' && entry.by === PERSON && entry.cause === null && entry.to)
+            .map(entry => [
+                entry.to as Status,
+                entry.at,
+            ]),
+    }
+}
+
+const poolAccess: PoolAccess = {
+    rows: () => rows.map(agendaRow),
+    view: id => {
+        const row = rows.find(entry => entry.id === id)
+        return row ? view(row) : null
+    },
+    advance: (id, status) => {
+        const row = rows.find(entry => entry.id === id)
+        if (!row || row.status === status) return
+        event(row, 'status', row.status, status, null, now(), 'interview')
+        row.status = status
+        row.statusChangedAt = now()
+        row.activityAt = now()
+        row.revision += 1
+        row.updatedAt = now()
+    },
+    touch: id => {
+        const row = rows.find(entry => entry.id === id)
+        if (row) row.activityAt = now()
+    },
+    create: company => {
+        const at = now()
+        const row: Row = {
+            id: randomUUID(),
+            vacancyId: null,
+            rawId: null,
+            label: company,
+            status: 'applied',
+            group: null,
+            priority: null,
+            notes: '',
+            cvVariant: null,
+            externalRef: null,
+            sameAs: null,
+            imported: null,
+            revision: 1,
+            createdAt: at,
+            updatedAt: at,
+            statusChangedAt: at,
+            activityAt: at,
+            history: [],
+            matches: [],
+            cvs: [],
+        }
+        event(row, 'created', null, 'applied', null, at, 'import')
+        rows.push(row)
+        return row.id
+    },
+}
+
+/** The links waiting for a text, each with its application (those of the pool first). */
+function needsText() {
+    return needsTextItems()
+        .map(raw => {
+            const row = rows.find(entry => entry.rawId === raw.id)
+            return {
+                raw,
+                application: row ? view(row) : null,
+            }
+        })
+        .sort((a, b) => Number(b.application !== null) - Number(a.application !== null))
+}
+
+/** Test hook: Northwind's interviews are over and it has been quiet for three weeks ("no answer?"). */
+export function quietNorthwind() {
+    quietInterviews()
+    const row = rows.find(entry => companyOf(entry) === companyKey('Northwind Labs') && !entry.sameAs)
+    if (row) row.activityAt = new Date(Date.now() - 21 * 86_400_000).toISOString()
 }
 
 /** Test hook: the pool is empty. */

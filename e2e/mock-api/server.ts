@@ -22,6 +22,7 @@
 //   POST /__mock/vacancies/clear    the base, the intake runs and the pool are empty
 //   POST /__mock/pool/clear         the pool is empty (./pool.ts: applications, matches and CVs)
 //   POST /__mock/cv/fail            the next CV version fails (fit_failed)
+//   POST /__mock/agenda/quiet       Northwind's interviews are over and it is quiet for three weeks ("no answer?")
 //   POST /__mock/vacancies/many {"count"}  that many more open vacancies, for paging
 // Intake (./vacancies.ts): a link with "needs-text" cannot be read (403), a text with
 // "!fail" fails to parse once, a link already in the base is a duplicate; each GET of a
@@ -32,7 +33,7 @@ import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { z } from 'zod'
 import { type ProfileDocument, profileDocumentSchema, profileJsonSchema } from '../../src/lib/profile/schema.ts'
-import { clearPool, failNextCv, handlePool, resetPool } from './pool.ts'
+import { clearPool, failNextCv, handlePool, quietNorthwind, resetPool } from './pool.ts'
 import { seedDocument } from './seed.ts'
 import { addMany, clearVacancies, handleVacancies, resetVacancies, seededVacancy } from './vacancies.ts'
 
@@ -292,6 +293,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     }
     if (method === 'POST' && raw === '/__mock/cv/fail') {
         failNextCv()
+        return ok()
+    }
+    if (method === 'POST' && raw === '/__mock/agenda/quiet') {
+        quietNorthwind()
         return ok()
     }
     if (method === 'POST' && raw === '/__mock/pool/clear') {

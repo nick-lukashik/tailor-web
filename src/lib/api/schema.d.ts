@@ -359,6 +359,213 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pool/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The day: what to apply to (with each newest CV), "no answer?", interviews today and tomorrow, open tasks
+         * @description To apply to: group A first, then priority, then fit, each group within its daily limit after today’s applications. "No answer?" is a list to look at; nothing changes the status by itself. `needsText` counts the links waiting for a text.
+         */
+        get: operations["AgendaController_today_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/needs-text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Links that could not be read and wait for the person’s text, each with its application if any
+         * @description The sources’ items in `needs_text` (the newest 200), applications of the pool first in the triage order. Attach a text with `POST /vacancies/intake/items/{rawId}/text`.
+         */
+        get: operations["AgendaController_needsText_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/funnel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The weekly funnel with conversions against the goals
+         * @description Monday to Sunday in the person’s zone: applications, HR screens, tech interviews, tech passed, offers. A week takes the figure recorded by hand where the cell was filled, else what Tailor counted.
+         */
+        get: operations["AgendaController_funnel_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tracker’s settings: zone, "no answer?" days, goals, daily limits */
+        get: operations["AgendaController_settings_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the tracker’s settings */
+        patch: operations["AgendaController_updateSettings_v1"];
+        trace?: never;
+    };
+    "/api/v1/pool/interviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Interviews by day (`from`, `to` in the person’s zone), each with its application */
+        get: operations["AgendaController_interviews_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/interviews/{interviewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change an interview: time, stage, result, what went wrong, the reason, the next step
+         * @description A new stage or result moves the application on (`cause: interview`). 409 when `baseRevision` is stale.
+         */
+        patch: operations["AgendaController_updateInterview_v1"];
+        trace?: never;
+    };
+    "/api/v1/pool/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tasks from mail (tests, video interviews, forms), the oldest mail first */
+        get: operations["AgendaController_tasks_v1"];
+        put?: never;
+        /** Add a task: of an application, or on its own with the company */
+        post: operations["AgendaController_createTask_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/tasks/{taskId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a task: its status, what to do, its application */
+        patch: operations["AgendaController_updateTask_v1"];
+        trace?: never;
+    };
+    "/api/v1/pool/import/sheets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import the owner’s sheets «Воронка», «Собеседования», «Почта: тесты и интервью»
+         * @description Funnel rows by period (a second import replaces their figures), interviews by company (a company with no application makes one with no vacancy, and the application moves on to the stage), tasks to the one applied application of their company or on their own. Rows imported before are kept. «Скинуть описание» is `GET /pool/needs-text`.
+         */
+        post: operations["AgendaController_importSheets_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/{id}/interviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add an interview to an application
+         * @description The application moves on to the interview’s stage (or to `rejected` / `ghosted` with that result) if it is behind.
+         */
+        post: operations["AgendaController_createInterview_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/{id}/follow-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The person followed up: "no answer?" counts from now; the status stays */
+        post: operations["AgendaController_followUp_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pool": {
         parameters: {
             query?: never;
@@ -1414,47 +1621,69 @@ export interface components {
             userId: string;
             allowed: boolean;
         };
-        PoolList: {
-            items: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                vacancyId: string | null;
-                /** Format: uuid */
-                rawId: string | null;
-                label: string | null;
-                /** @enum {string} */
-                status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
-                /** @enum {string|null} */
-                group: "A" | "B" | "C" | "D" | null;
-                priority: number | null;
-                notes: string;
-                /** @enum {string|null} */
-                cvVariant: "with_ai_only" | "without_ai_only" | null;
-                externalRef: string | null;
-                /** Format: uuid */
-                sameAs: string | null;
-                vacancy: components["schemas"]["PoolVacancy"] | null;
-                match: components["schemas"]["MatchSummary"] | null;
-                imported: {
-                    source: string;
-                    ref: string;
-                    columns: {
-                        [key: string]: string | number | boolean | (null);
-                    };
-                } | null;
-                revision: number;
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-                /** Format: date-time */
-                statusChangedAt: string;
-                cv: components["schemas"]["CvSummary"] | null;
-            }[];
-            total: number;
-            nextCursor: string | null;
-            unavailable: "generator"[];
+        TodayView: {
+            /** Format: date */
+            day: string;
+            timeZone: string;
+            apply: {
+                items: {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    vacancyId: string | null;
+                    /** Format: uuid */
+                    rawId: string | null;
+                    label: string | null;
+                    /** @enum {string} */
+                    status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
+                    /** @enum {string|null} */
+                    group: "A" | "B" | "C" | "D" | null;
+                    priority: number | null;
+                    notes: string;
+                    /** @enum {string|null} */
+                    cvVariant: "with_ai_only" | "without_ai_only" | null;
+                    externalRef: string | null;
+                    /** Format: uuid */
+                    sameAs: string | null;
+                    vacancy: components["schemas"]["PoolVacancy"] | null;
+                    match: components["schemas"]["MatchSummary"] | null;
+                    imported: {
+                        source: string;
+                        ref: string;
+                        columns: {
+                            [key: string]: string | number | boolean | (null);
+                        };
+                    } | null;
+                    revision: number;
+                    /** Format: date-time */
+                    createdAt: string;
+                    /** Format: date-time */
+                    updatedAt: string;
+                    /** Format: date-time */
+                    statusChangedAt: string;
+                    /** Format: date-time */
+                    activityAt: string;
+                    cv: components["schemas"]["CvSummary"] | null;
+                }[];
+                appliedToday: {
+                    [key: string]: number;
+                };
+                left: {
+                    [key: string]: number | null;
+                };
+                dayLeft: number | null;
+                overLimit: number;
+                more: number;
+                untriaged: number;
+            };
+            followUps: components["schemas"]["FollowUpItem"][];
+            interviews: {
+                today: components["schemas"]["InterviewItem"][];
+                tomorrow: components["schemas"]["InterviewItem"][];
+            };
+            tasks: components["schemas"]["TaskItem"][];
+            needsText: number | null;
+            unavailable: ("generator" | "sources")[];
         };
         PoolVacancy: {
             /** Format: uuid */
@@ -1504,28 +1733,71 @@ export interface components {
             /** Format: date-time */
             finishedAt: string | null;
         };
-        CreateApplication: {
+        FollowUpItem: {
             /** Format: uuid */
-            vacancyId: string;
-            /**
-             * @default new
-             * @enum {string}
-             */
+            id: string;
+            /** Format: uuid */
+            vacancyId: string | null;
+            /** Format: uuid */
+            rawId: string | null;
+            label: string | null;
+            /** @enum {string} */
             status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
-            /**
-             * @default null
-             * @enum {string|null}
-             */
+            /** @enum {string|null} */
             group: "A" | "B" | "C" | "D" | null;
-            /** @default null */
             priority: number | null;
-            /** @default  */
             notes: string;
-            /**
-             * @default null
-             * @enum {string|null}
-             */
+            /** @enum {string|null} */
             cvVariant: "with_ai_only" | "without_ai_only" | null;
+            externalRef: string | null;
+            /** Format: uuid */
+            sameAs: string | null;
+            vacancy: components["schemas"]["PoolVacancy"] | null;
+            match: components["schemas"]["MatchSummary"] | null;
+            imported: {
+                source: string;
+                ref: string;
+                columns: {
+                    [key: string]: string | number | boolean | (null);
+                };
+            } | null;
+            revision: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            statusChangedAt: string;
+            /** Format: date-time */
+            activityAt: string;
+            silentDays: number;
+        };
+        InterviewItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            applicationId: string;
+            /** Format: date */
+            day: string;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            timeZone: string;
+            /** @enum {string} */
+            stage: "hr" | "tech" | "live_coding" | "test_task" | "final" | "offer";
+            /** @enum {string|null} */
+            result: "waiting" | "passed" | "rejected" | "ghosted" | "cancelled" | null;
+            issues: string;
+            reason: string;
+            next: string;
+            externalRef: string | null;
+            revision: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            application: components["schemas"]["Application"];
         };
         Application: {
             /** Format: uuid */
@@ -1562,6 +1834,432 @@ export interface components {
             updatedAt: string;
             /** Format: date-time */
             statusChangedAt: string;
+            /** Format: date-time */
+            activityAt: string;
+        };
+        TaskItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            applicationId: string | null;
+            company: string | null;
+            /** @enum {string} */
+            kind: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
+            ask: string;
+            todo: string;
+            /** @enum {string} */
+            status: "todo" | "done" | "skipped";
+            /** Format: date */
+            receivedOn: string | null;
+            /** Format: date */
+            dueOn: string | null;
+            link: string | null;
+            externalRef: string | null;
+            revision: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            application: components["schemas"]["Application"] | null;
+        };
+        NeedsText: {
+            items: {
+                raw: components["schemas"]["RawItem"];
+                application: components["schemas"]["Application"] | null;
+            }[];
+        };
+        RawItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            runId: string;
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: uuid */
+            addedBy: string | null;
+            position: number;
+            /** @enum {string} */
+            input: "link" | "text";
+            url: string | null;
+            urlKey: string | null;
+            /** @enum {string} */
+            state: "queued" | "fetched" | "needs_text";
+            reason: string | null;
+            /** @enum {string|null} */
+            reader: "greenhouse" | "lever" | "ashby" | "workable" | "page" | "text" | null;
+            revision: number;
+            textLength: number;
+            textSha256: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        Funnel: {
+            timeZone: string;
+            goals: {
+                [key: string]: number;
+            };
+            weeks: {
+                /** Format: date */
+                start: string;
+                /** Format: date */
+                end: string;
+                counted: {
+                    [key: string]: number;
+                };
+                recorded: {
+                    [key: string]: number | null;
+                } | null;
+                recordLabels: string[];
+                figures: {
+                    [key: string]: number;
+                };
+                conversions: {
+                    [key: string]: number | null;
+                };
+                belowGoal: ("appliedToHr" | "hrToTech" | "techPassed")[];
+            }[];
+            total: {
+                /** Format: date */
+                from: string;
+                /** Format: date */
+                to: string;
+                figures: {
+                    [key: string]: number;
+                };
+                conversions: {
+                    [key: string]: number | null;
+                };
+                belowGoal: ("appliedToHr" | "hrToTech" | "techPassed")[];
+            };
+            periods: {
+                label: string;
+                /** Format: date */
+                from: string;
+                /** Format: date */
+                to: string;
+                estimate: boolean;
+                figures: {
+                    [key: string]: number;
+                };
+                conversions: {
+                    [key: string]: number | null;
+                };
+                belowGoal: ("appliedToHr" | "hrToTech" | "techPassed")[];
+            }[];
+        };
+        TrackerSettings: {
+            timeZone: string;
+            followUpDays: number;
+            goals: {
+                [key: string]: number;
+            };
+            dailyLimits: {
+                [key: string]: number;
+            };
+            weekdayTotal: number | null;
+            weekendTotal: number | null;
+            revision: number;
+        };
+        UpdateTrackerSettings: {
+            timeZone?: string;
+            followUpDays?: number;
+            goals?: {
+                appliedToHr?: number;
+                hrToTech?: number;
+                techPassed?: number;
+            };
+            dailyLimits?: {
+                [key: string]: number;
+            };
+            weekdayTotal?: number | null;
+            weekendTotal?: number | null;
+        };
+        InterviewList: {
+            items: components["schemas"]["InterviewItem"][];
+        };
+        UpdateInterview: {
+            baseRevision?: number;
+            /** Format: date */
+            day?: string;
+            time?: string | null;
+            endTime?: string | null;
+            timeZone?: string;
+            /** @enum {string} */
+            stage?: "hr" | "tech" | "live_coding" | "test_task" | "final" | "offer";
+            /** @enum {string|null} */
+            result?: "waiting" | "passed" | "rejected" | "ghosted" | "cancelled" | null;
+            issues?: string;
+            reason?: string;
+            next?: string;
+        };
+        Interview: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            applicationId: string;
+            /** Format: date */
+            day: string;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            timeZone: string;
+            /** @enum {string} */
+            stage: "hr" | "tech" | "live_coding" | "test_task" | "final" | "offer";
+            /** @enum {string|null} */
+            result: "waiting" | "passed" | "rejected" | "ghosted" | "cancelled" | null;
+            issues: string;
+            reason: string;
+            next: string;
+            externalRef: string | null;
+            revision: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TaskList: {
+            items: components["schemas"]["TaskItem"][];
+        };
+        CreateTask: {
+            /**
+             * Format: uuid
+             * @default null
+             */
+            applicationId: string | null;
+            /** @default null */
+            company: string | null;
+            /**
+             * @default other
+             * @enum {string}
+             */
+            kind: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
+            ask: string;
+            /** @default  */
+            todo: string;
+            /**
+             * @default todo
+             * @enum {string}
+             */
+            status: "todo" | "done" | "skipped";
+            /**
+             * Format: date
+             * @default null
+             */
+            receivedOn: string | null;
+            /**
+             * Format: date
+             * @default null
+             */
+            dueOn: string | null;
+            /**
+             * Format: uri
+             * @default null
+             */
+            link: string | null;
+        };
+        Task: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            applicationId: string | null;
+            company: string | null;
+            /** @enum {string} */
+            kind: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
+            ask: string;
+            todo: string;
+            /** @enum {string} */
+            status: "todo" | "done" | "skipped";
+            /** Format: date */
+            receivedOn: string | null;
+            /** Format: date */
+            dueOn: string | null;
+            link: string | null;
+            externalRef: string | null;
+            revision: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        UpdateTask: {
+            baseRevision?: number;
+            /** Format: uuid */
+            applicationId?: string | null;
+            company?: string | null;
+            /** @enum {string} */
+            kind?: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
+            ask?: string;
+            todo?: string;
+            /** @enum {string} */
+            status?: "todo" | "done" | "skipped";
+            /** Format: date */
+            receivedOn?: string | null;
+            /** Format: date */
+            dueOn?: string | null;
+            /** Format: uri */
+            link?: string | null;
+        };
+        SheetsImport: {
+            /** @default sheets */
+            source: string;
+            timeZone?: string;
+            year?: number;
+            funnel?: {
+                goals?: {
+                    appliedToHr?: number;
+                    hrToTech?: number;
+                    techPassed?: number;
+                };
+                /** @default [] */
+                rows: ({
+                    row?: number;
+                    week: string;
+                    applied?: number | (null) | "";
+                    hr?: number | (null) | "";
+                    tech?: number | (null) | "";
+                    passed?: number | (null) | "";
+                    offers?: number | (null) | "";
+                } & {
+                    [key: string]: unknown;
+                })[];
+            };
+            /** @default [] */
+            interviews: ({
+                row?: number;
+                /** Format: date */
+                date: string;
+                time?: string | null;
+                endTime?: string | null;
+                company: string;
+                stage: string;
+                result?: string | null;
+                issues?: string | null;
+                reason?: string | null;
+                next?: string | null;
+            } & {
+                [key: string]: unknown;
+            })[];
+            /** @default [] */
+            tasks: ({
+                row?: number;
+                /** Format: date */
+                date?: string | null;
+                company: string;
+                ask: string;
+                type?: string | null;
+                todo?: string | null;
+                status?: string | null;
+                link?: string | number | (null);
+            } & {
+                [key: string]: unknown;
+            })[];
+        };
+        SheetsImportResult: {
+            funnel: {
+                [key: string]: number;
+            };
+            interviews: {
+                [key: string]: number;
+            };
+            tasks: {
+                [key: string]: number;
+            };
+            applicationsCreated: number;
+            tasksLinked: number;
+            statusesMoved: number;
+            problems: {
+                /** @enum {string} */
+                sheet: "funnel" | "interviews" | "tasks";
+                row: number | null;
+                problem: string;
+            }[];
+        };
+        CreateInterview: {
+            /** Format: date */
+            day: string;
+            time?: string | null;
+            endTime?: string | null;
+            timeZone?: string;
+            /** @enum {string} */
+            stage: "hr" | "tech" | "live_coding" | "test_task" | "final" | "offer";
+            /** @enum {string|null} */
+            result?: "waiting" | "passed" | "rejected" | "ghosted" | "cancelled" | null;
+            issues?: string;
+            reason?: string;
+            next?: string;
+        };
+        FollowUp: {
+            note?: string;
+        };
+        PoolList: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                vacancyId: string | null;
+                /** Format: uuid */
+                rawId: string | null;
+                label: string | null;
+                /** @enum {string} */
+                status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
+                /** @enum {string|null} */
+                group: "A" | "B" | "C" | "D" | null;
+                priority: number | null;
+                notes: string;
+                /** @enum {string|null} */
+                cvVariant: "with_ai_only" | "without_ai_only" | null;
+                externalRef: string | null;
+                /** Format: uuid */
+                sameAs: string | null;
+                vacancy: components["schemas"]["PoolVacancy"] | null;
+                match: components["schemas"]["MatchSummary"] | null;
+                imported: {
+                    source: string;
+                    ref: string;
+                    columns: {
+                        [key: string]: string | number | boolean | (null);
+                    };
+                } | null;
+                revision: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+                /** Format: date-time */
+                statusChangedAt: string;
+                /** Format: date-time */
+                activityAt: string;
+                cv: components["schemas"]["CvSummary"] | null;
+            }[];
+            total: number;
+            nextCursor: string | null;
+            unavailable: "generator"[];
+        };
+        CreateApplication: {
+            /** Format: uuid */
+            vacancyId: string;
+            /**
+             * @default new
+             * @enum {string}
+             */
+            status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            group: "A" | "B" | "C" | "D" | null;
+            /** @default null */
+            priority: number | null;
+            /** @default  */
+            notes: string;
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            cvVariant: "with_ai_only" | "without_ai_only" | null;
         };
         AppliedBefore: {
             companyKey: string | null;
@@ -1626,6 +2324,8 @@ export interface components {
             history: components["schemas"]["ApplicationEvent"][];
             appliedBefore: components["schemas"]["Application"][];
             sameAs: components["schemas"]["Application"][];
+            interviews: components["schemas"]["Interview"][];
+            tasks: components["schemas"]["Task"][];
             match: components["schemas"]["Match"] | null;
             matchUnderWay: components["schemas"]["Match"] | null;
             cv: components["schemas"]["Cv"] | null;
@@ -1640,6 +2340,7 @@ export interface components {
             to: string | null;
             /** Format: uuid */
             by: string | null;
+            cause: string | null;
             /** Format: date-time */
             at: string;
         };
@@ -3549,6 +4250,1061 @@ export interface operations {
             };
             /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_today_v1: {
+        parameters: {
+            query?: {
+                day?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayView"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_needsText_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NeedsText"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_funnel_v1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Funnel"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_settings_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackerSettings"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_updateSettings_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTrackerSettings"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackerSettings"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_interviews_v1: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                applicationId?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewList"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_updateInterview_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                interviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateInterview"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interview"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not in a state that allows this, or based on a version that is no longer current (CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_tasks_v1: {
+        parameters: {
+            query?: {
+                status?: string;
+                applicationId?: string;
+                standalone?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskList"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_createTask_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTask"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_updateTask_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taskId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTask"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not in a state that allows this, or based on a version that is no longer current (CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_importSheets_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetsImport"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SheetsImportResult"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request body over 1 MiB (PAYLOAD_TOO_LARGE) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_createInterview_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateInterview"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interview"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_followUp_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowUp"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

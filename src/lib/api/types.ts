@@ -97,3 +97,35 @@ export type KeepAnswerInput = JsonOf<
     paths['/api/v1/pool/{id}/packs/{packId}/answers/{key}/keep']['post']['requestBody']
 >
 export type SavedAnswer = JsonOf<paths['/api/v1/pool/{id}/packs/{packId}/answers/{key}/keep']['post']['responses'][200]>
+
+// The agenda (tailor-api-tracker through the gateway): the day, the funnel, interviews, mail tasks,
+// links waiting for a text, the settings, the import of the other sheets.
+
+export type TodayView = JsonOf<paths['/api/v1/pool/today']['get']['responses'][200]>
+export type TodayItem = TodayView['apply']['items'][number]
+export type FollowUpItem = TodayView['followUps'][number]
+export type Funnel = JsonOf<paths['/api/v1/pool/funnel']['get']['responses'][200]>
+export type FunnelWeek = Funnel['weeks'][number]
+export type FunnelPeriod = Funnel['periods'][number]
+export type FunnelFigures = FunnelWeek['figures']
+export type FunnelConversion = FunnelWeek['belowGoal'][number]
+export type InterviewList = JsonOf<paths['/api/v1/pool/interviews']['get']['responses'][200]>
+export type InterviewItem = InterviewList['items'][number]
+export type Interview = JsonOf<paths['/api/v1/pool/{id}/interviews']['post']['responses'][201]>
+export type InterviewStage = Interview['stage']
+export type InterviewResult = NonNullable<Interview['result']>
+export type CreateInterviewInput = JsonOf<paths['/api/v1/pool/{id}/interviews']['post']['requestBody']>
+export type UpdateInterviewInput = JsonOf<paths['/api/v1/pool/interviews/{interviewId}']['patch']['requestBody']>
+export type TaskList = JsonOf<paths['/api/v1/pool/tasks']['get']['responses'][200]>
+export type TaskItem = TaskList['items'][number]
+export type Task = JsonOf<paths['/api/v1/pool/tasks']['post']['responses'][201]>
+export type TaskKind = Task['kind']
+export type TaskStatus = Task['status']
+export type CreateTaskInput = JsonOf<paths['/api/v1/pool/tasks']['post']['requestBody']>
+export type UpdateTaskInput = JsonOf<paths['/api/v1/pool/tasks/{taskId}']['patch']['requestBody']>
+export type NeedsText = JsonOf<paths['/api/v1/pool/needs-text']['get']['responses'][200]>
+export type NeedsTextItem = NeedsText['items'][number]
+export type TrackerSettings = JsonOf<paths['/api/v1/pool/settings']['get']['responses'][200]>
+export type UpdateTrackerSettingsInput = JsonOf<paths['/api/v1/pool/settings']['patch']['requestBody']>
+export type SheetsFile = JsonOf<paths['/api/v1/pool/import/sheets']['post']['requestBody']>
+export type SheetsImportResult = JsonOf<paths['/api/v1/pool/import/sheets']['post']['responses'][200]>

@@ -1545,3 +1545,46 @@ export function vacancyForPool(id: string) {
 
 /** The vacancy of the base read from a link, if any. */
 export const vacancyByUrl = (url: string) => vacancies.find(vacancy => vacancy.url === url)?.id ?? null
+
+/** The pool's seed: links that could not be read, waiting for the person's text (one run of them). */
+export function seedNeedsText(urls: string[]): string[] {
+    const run = startRun(
+        urls.map(url => ({
+            url,
+        })),
+    )
+    run.createdAt = new Date(Date.now() - 3 * 86_400_000).toISOString()
+    for (const item of run.items) {
+        item.stage = 'needs_text'
+        item.reason = url403(item.url)
+    }
+    return run.items.map(item => item.rawId)
+}
+
+const url403 = (url: string | null) => (url?.includes('t.me') ? 'login_wall' : 'http_403')
+
+/** `GET /pool/needs-text`: the sources' items that wait for a text, as the gateway's RawItem. */
+export function needsTextItems() {
+    return runs.flatMap(run =>
+        run.items
+            .filter(item => item.stage === 'needs_text')
+            .map(item => ({
+                id: item.rawId,
+                runId: run.id,
+                sourceId: run.sourceId,
+                addedBy: null,
+                position: item.position,
+                input: item.input,
+                url: item.url,
+                urlKey: item.url,
+                state: 'needs_text' as const,
+                reason: item.reason,
+                reader: item.reader,
+                revision: item.revision,
+                textLength: item.text.length,
+                textSha256: null,
+                createdAt: run.createdAt,
+                updatedAt: item.updatedAt,
+            })),
+    )
+}
