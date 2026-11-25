@@ -1426,7 +1426,8 @@
             "vacancy": "Vacancy",
             "search": "Search applications",
             "searchPlaceholder": "A company, a title, a skill or a word of the notes…",
-            "reset": "Reset filters"
+            "reset": "Reset filters",
+            "hasCv": "CV"
         },
         "sort": {
             "label": "Sort",
@@ -1455,7 +1456,9 @@
             "all": "{count, plural, one {Choose the # shown} other {Choose all # shown}}",
             "tick": "Choose {name}",
             "done": "{count, plural, =0 {Nothing to change: they are all «{status}» already.} one {# application is now «{status}».} other {# applications are now «{status}».}}",
-            "partly": "Changed {done}; {failed} could not be changed (changed elsewhere?) and stay chosen."
+            "partly": "Changed {done}; {failed} could not be changed (changed elsewhere?) and stay chosen.",
+            "makeCvs": "{count, plural, =0 {Make CVs (none can be made)} one {Make # CV} other {Make # CVs}}",
+            "cvStarted": "{count, plural, one {# CV is on its way} other {# CVs are on their way}}{skipped, plural, =0 {} other {; # without a match skipped}}{failed, plural, =0 {} other {; # could not start}}."
         },
         "application": {
             "meta": {
@@ -1634,6 +1637,97 @@
                 "run": "Intake {number}",
                 "refused": "{count, plural, one {# row was not sent} other {# rows were not sent}}"
             }
+        },
+        "cv": {
+            "title": "CV",
+            "make": "Make the CV",
+            "again": "Make it again",
+            "started": "The CV is on its way: about a minute or two.",
+            "startFailed": "Could not start the CV. Try again.",
+            "needsMatch": "The CV is made from the match: match the vacancy first.",
+            "noVacancy": "The CV comes once the vacancy is in the base.",
+            "none": "No CV yet: make one from the match and the profile.",
+            "moving": "Version {version}: {step}…",
+            "steps": {
+                "queued": "Queued",
+                "queuedNote": "waits for its turn",
+                "composing": "Writing",
+                "composingNote": "the bullets and the summary for this vacancy",
+                "rendering": "Fitting the pages",
+                "renderingNote": "the PDF shortened until it fits"
+            },
+            "failed": "Version {version} failed: {reason}. Make it again.",
+            "failures": {
+                "match_missing": "there is no finished match",
+                "fit_failed": "it did not fit the pages",
+                "tex_timeout": "the PDF tool did not answer in time",
+                "tex_unavailable": "the PDF tool is not available",
+                "llm_incomplete": "the model left part of it out",
+                "llm_failed": "the model did not answer",
+                "profile_changed": "the profile changed while it was made"
+            },
+            "preview": "CV version {version}, a preview",
+            "previewNote": "The first pages as the employer sees them. If your browser shows no PDF here, download it.",
+            "version": "Version",
+            "versionValue": "Version {version}",
+            "newest": "newest",
+            "older": "an older one",
+            "cvTitle": "Title on the CV",
+            "made": "Made",
+            "pages": "{count, plural, one {# page} other {# pages}}",
+            "toggle": {
+                "label": "Toggle and the AI parts",
+                "yes": "In: the vacancy asks for AI.",
+                "no": "Out: the vacancy does not ask for AI.",
+                "unknown": "Not decided yet."
+            },
+            "publicLink": "Public link",
+            "publicNote": "For employers: it always opens the newest ready version.",
+            "copy": "Copy the link",
+            "copied": "The link is copied.",
+            "copyFailed": "Could not copy: select the link and copy it.",
+            "openPublic": "Open",
+            "newTab": "(opens in a new tab)",
+            "download": "Download the PDF",
+            "statuses": {
+                "queued": "Queued",
+                "composing": "Writing",
+                "rendering": "Fitting",
+                "ready": "Ready",
+                "failed": "Failed"
+            },
+            "rowState": "CV v{version}: {status}",
+            "versions": {
+                "title": "{count, plural, one {# version} other {# versions}}",
+                "from": "profile v{profile} · vacancy v{vacancy} · prompt {prompt}",
+                "currentMatch": "the current match",
+                "olderMatch": "an older match",
+                "show": "Show",
+                "showFor": "Show: version {version}",
+                "download": "PDF",
+                "downloadFor": "PDF: version {version}"
+            },
+            "compare": {
+                "summary": "Compare two versions",
+                "note": "by what each was made from",
+                "left": "Version",
+                "right": "with version",
+                "option": "Version {version}",
+                "caption": "Two CV versions by what they were made from",
+                "what": "What",
+                "title": "Title",
+                "profile": "Profile version",
+                "vacancy": "Vacancy version",
+                "match": "Match",
+                "toggle": "Toggle and AI parts",
+                "pages": "Pages",
+                "cases": "Cases · {employment}",
+                "differs": "(differs)"
+            }
+        },
+        "hasCvs": {
+            "yes": "Has a CV",
+            "no": "No CV yet"
         }
     }
 }

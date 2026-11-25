@@ -2,7 +2,7 @@
 
 import { Badge } from '@nick-lukashik/ui/badge'
 import { Button } from '@nick-lukashik/ui/button'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CheckIcon, Loader2Icon, RotateCwIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
@@ -10,11 +10,11 @@ import { toast } from 'sonner'
 import { browserApi } from '@/lib/api/browser'
 import { isApiError } from '@/lib/api/errors'
 import { poolApi, poolKeys } from '@/lib/api/pool'
-import { profileQueries } from '@/lib/api/profile'
 import { type ApplicationView, type Match, type MatchRequirement, type MatchResult } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
 import { FitBadge } from '../../_components/pool-badges'
 import { Block } from './application-screen'
+import { useProfileNames } from './profile-names'
 
 const COVERAGE_VARIANT = {
     closed: 'ok',
@@ -24,27 +24,6 @@ const COVERAGE_VARIANT = {
 
 /** `check`: something to ask before applying, not a reason against. */
 const isCheck = (kind: string) => kind === 'check'
-
-/** Case ids to "title · company" from the profile, for the match's evidence. */
-function useCaseNames() {
-    const profile = useQuery(profileQueries.current(browserApi))
-    const document = profile.data?.document
-    const companies = new Map(
-        (document?.employments ?? []).map(employment => [
-            employment.id,
-            employment.company.name,
-        ]),
-    )
-    return new Map(
-        (document?.cases ?? []).map(item => [
-            item.id,
-            {
-                title: item.title,
-                company: companies.get(item.employmentId) ?? item.employmentId,
-            },
-        ]),
-    )
-}
 
 /**
  * The match of the vacancy with the profile: how much of it the profile covers, whether the base
@@ -394,7 +373,7 @@ function Verdict({
 function Requirements({ result }: { result: MatchResult }) {
     const t = useTranslations('pool.match')
     const importance = useTranslations('vacancies.importance')
-    const cases = useCaseNames()
+    const { cases } = useProfileNames()
     const caseLinks = (item: MatchRequirement) =>
         item.caseIds.length === 0 ? (
             <span className="text-muted-foreground">—</span>
@@ -405,7 +384,7 @@ function Requirements({ result }: { result: MatchResult }) {
                     return (
                         <li key={caseId}>
                             <Link
-                                href="/profile?section=cases"
+                                href={`/profile?section=cases&case=${encodeURIComponent(caseId)}`}
                                 className="underline-offset-4 hover:underline"
                             >
                                 <span

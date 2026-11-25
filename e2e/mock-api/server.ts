@@ -20,7 +20,8 @@
 //   POST /__mock/pdf {"mode"}       "ok" | "busy" (503 with retry-after) | "unprocessable" (422) for GET /api/v1/profile/cv.pdf
 //   GET  /__mock/vacancies/<company> {"id"} of a seeded vacancy (./vacancies.ts)
 //   POST /__mock/vacancies/clear    the base, the intake runs and the pool are empty
-//   POST /__mock/pool/clear         the pool is empty (./pool.ts: applications and matches)
+//   POST /__mock/pool/clear         the pool is empty (./pool.ts: applications, matches and CVs)
+//   POST /__mock/cv/fail            the next CV version fails (fit_failed)
 //   POST /__mock/vacancies/many {"count"}  that many more open vacancies, for paging
 // Intake (./vacancies.ts): a link with "needs-text" cannot be read (403), a text with
 // "!fail" fails to parse once, a link already in the base is a duplicate; each GET of a
@@ -31,7 +32,7 @@ import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { z } from 'zod'
 import { type ProfileDocument, profileDocumentSchema, profileJsonSchema } from '../../src/lib/profile/schema.ts'
-import { clearPool, handlePool, resetPool } from './pool.ts'
+import { clearPool, failNextCv, handlePool, resetPool } from './pool.ts'
 import { seedDocument } from './seed.ts'
 import { addMany, clearVacancies, handleVacancies, resetVacancies, seededVacancy } from './vacancies.ts'
 
@@ -289,6 +290,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         clearPool()
         return ok()
     }
+    if (method === 'POST' && raw === '/__mock/cv/fail') {
+        failNextCv()
+        return ok()
+    }
     if (method === 'POST' && raw === '/__mock/pool/clear') {
         clearPool()
         return ok()
@@ -375,6 +380,16 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         }
         const reply =
             handleVacancies(method, path, url.searchParams, body) ?? handlePool(method, path, url.searchParams, body)
+        if (reply?.file) {
+            res.writeHead(reply.status, {
+                'content-type': reply.file.type,
+                'content-disposition': reply.file.disposition,
+                'content-length': String(reply.file.bytes.length),
+                'cache-control': 'private, no-store',
+                'x-request-id': requestId,
+            })
+            return res.end(reply.file.bytes)
+        }
         if (reply)
             return send(
                 res,

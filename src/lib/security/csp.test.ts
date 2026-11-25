@@ -52,6 +52,8 @@ describe('buildCsp', () => {
         })
         expect(directive(csp, 'connect-src')).toBe("'self'")
         expect(directive(csp, 'frame-ancestors')).toBe("'none'")
+        // Frames come from this origin only (the CV preview); plugins stay off.
+        expect(directive(csp, 'frame-src')).toBe("'self'")
         expect(directive(csp, 'object-src')).toBe("'none'")
         expect(directive(csp, 'base-uri')).toBe("'none'")
         expect(csp).not.toContain('upgrade-insecure-requests')

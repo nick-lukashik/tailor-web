@@ -37,6 +37,8 @@ const noop = () => () => {}
 
 /** The section lives in the address (`?section=cases`): a reload, Back and a shared link keep it. */
 const SECTION_PARAM = 'section'
+/** One case by its id (`?section=cases&case=c1`): a match links to the cases that cover a requirement. */
+export const CASE_PARAM = 'case'
 function sectionInAddress(): Section {
     const value = new URLSearchParams(window.location.search).get(SECTION_PARAM)
     return isSection(value) ? value : 'person'
@@ -150,6 +152,20 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
         window.addEventListener('popstate', follow)
         return () => window.removeEventListener('popstate', follow)
     }, [])
+
+    // A case asked for by the address (a link from a match): opened and brought into view once.
+    const openCaseInAddress = useEffectEvent(() => {
+        const caseId = new URLSearchParams(window.location.search).get(CASE_PARAM)
+        if (!caseId) return
+        const index = draft.cases.findIndex(item => item.id === caseId)
+        if (index < 0) return
+        writeSection('cases', 'replace')
+        dispatch({
+            type: 'reveal',
+            path: `cases.${index}.title`,
+        })
+    })
+    useEffect(() => openCaseInAddress(), [])
 
     // A field asked for (the first refused one, or one picked from the list of problems):
     // its section and the items around it are open by now.

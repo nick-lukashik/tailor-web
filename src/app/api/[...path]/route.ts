@@ -3,6 +3,7 @@ import { UPSTREAM_PREFIX } from '@/lib/api/client'
 import { type ApiErrorBody } from '@/lib/api/errors'
 import { serverEnv } from '@/lib/env/server'
 import { BodyTooLargeError, declaredLength, discardBody, MAX_BODY_BYTES, readBody } from '@/lib/http/body-limit'
+import { inline } from '@/lib/http/disposition'
 import { proxiedRequestHeaders } from '@/lib/http/forwarded-headers'
 import { logger } from '@/lib/logger'
 import { REQUEST_ID_HEADER, requestIdFrom } from '@/lib/request-id'
@@ -202,7 +203,12 @@ async function forward(request: NextRequest, { params }: RouteContext<'/api/[...
         }
     }
 
-    const target = `${serverEnv.API_URL}${UPSTREAM_PREFIX}/${path.map(encodeURIComponent).join('/')}${request.nextUrl.search}`
+    // `?inline=1` on a CV's PDF is this site's own word (its preview frame), not the API's.
+    const preview = isCvFile(path) && request.nextUrl.searchParams.get('inline') === '1'
+    const search = new URLSearchParams(request.nextUrl.searchParams)
+    if (preview) search.delete('inline')
+    const query = search.toString()
+    const target = `${serverEnv.API_URL}${UPSTREAM_PREFIX}/${path.map(encodeURIComponent).join('/')}${query ? `?${query}` : ''}`
     const upstreamHeaders = proxiedRequestHeaders(request.headers, requestId)
     if (identity.session) upstreamHeaders.set('authorization', `Bearer ${identity.session.accessToken}`)
     let upstream: Response
@@ -267,6 +273,8 @@ async function forward(request: NextRequest, { params }: RouteContext<'/api/[...
         if (value) responseHeaders.set(name, value)
     }
     if (!responseHeaders.has('cache-control')) responseHeaders.set('cache-control', 'no-store')
+    if (preview && upstream.ok)
+        responseHeaders.set('content-disposition', inline(responseHeaders.get('content-disposition')))
     return withCookie(
         new Response(upstream.body, {
             status: upstream.status,
@@ -275,6 +283,9 @@ async function forward(request: NextRequest, { params }: RouteContext<'/api/[...
         identity,
     )
 }
+
+/** `pool/<id>/cvs/<cvId>/file`: the PDF of a CV version. */
+const isCvFile = (path: string[]) => path.length === 5 && path[0] === 'pool' && path[2] === 'cvs' && path[4] === 'file'
 
 /** The refreshed (or dropped) session cookie on the answer; the API's own cookies never pass. */
 function withCookie(response: Response, identity: Identity) {

@@ -26,6 +26,7 @@ import { STATUSES } from '@/lib/pool/filters'
 import { cn } from '@/lib/utils'
 import { usePlace } from '../../../vacancies/_components/vacancy-facts'
 import { FitBadge, GroupBadge, StatusBadge } from '../../_components/pool-badges'
+import { CvBlock } from './cv-block'
 import { MatchView } from './match-view'
 
 const GROUPS = [
@@ -202,7 +203,8 @@ function ApplicationPage({ view }: { view: ApplicationView }) {
             )}
 
             <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                <div className="grid min-w-0 content-start gap-8">
+                <div className="grid min-w-0 content-start gap-10">
+                    <CvBlock view={view} />
                     <MatchView view={view} />
                 </div>
                 <aside className="grid content-start gap-8 lg:border-l lg:border-line lg:pl-8">

@@ -153,6 +153,12 @@ type Run = {
 export type Reply = {
     status: number
     body?: unknown
+    /** A file instead of JSON (a CV's PDF). */
+    file?: {
+        type: string
+        disposition: string
+        bytes: Buffer
+    }
 }
 
 const SOURCE_ID = '00000000-0000-7000-8000-00000000a001'

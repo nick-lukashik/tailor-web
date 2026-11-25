@@ -70,3 +70,10 @@ export type MatchFit = NonNullable<Match['fit']>
 export type AppliedBefore = JsonOf<paths['/api/v1/pool/applied-before']['get']['responses'][200]>
 export type QueueFile = JsonOf<paths['/api/v1/pool/import']['post']['requestBody']>
 export type QueueImport = JsonOf<paths['/api/v1/pool/import']['post']['responses'][200]>
+
+// The CV of an application (tailor-api-generator through the gateway).
+
+export type Cv = JsonOf<paths['/api/v1/pool/{id}/cv']['get']['responses'][200]>
+export type CvStatus = Cv['status']
+export type CvInputs = NonNullable<Cv['inputs']>
+export type CvList = JsonOf<paths['/api/v1/pool/{id}/cvs']['get']['responses'][200]>

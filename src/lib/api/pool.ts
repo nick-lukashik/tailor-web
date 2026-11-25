@@ -1,11 +1,14 @@
 import { queryOptions } from '@tanstack/react-query'
 import { type ApiClient } from './client'
+import { isApiError } from './errors'
 import {
     type Application,
     type ApplicationList,
     type ApplicationView,
     type AppliedBefore,
     type CreateApplicationInput,
+    type Cv,
+    type CvList,
     type Match,
     type PoolQuery,
     type QueueFile,
@@ -44,6 +47,33 @@ export const poolApi = {
                 force,
             },
         }),
+    /**
+     * A new CV version from the vacancy's newest finished match and the current profile; one under
+     * way is returned instead. 409 without a vacancy, or with `reason: match_missing`.
+     */
+    generateCv: (api: ApiClient, id: string) =>
+        api.request<Cv>(`${api.prefix}/pool/${encodeURIComponent(id)}/cv`, {
+            method: 'POST',
+            body: {
+                matchId: null,
+            },
+        }),
+    /** The newest ready CV of the application; null when there is none (the API's 404). */
+    latestCv: async (api: ApiClient, id: string, signal?: AbortSignal) => {
+        try {
+            return await api.request<Cv>(`${api.prefix}/pool/${encodeURIComponent(id)}/cv`, {
+                signal,
+            })
+        } catch (error) {
+            if (isApiError(error) && error.status === 404) return null
+            throw error
+        }
+    },
+    /** Every CV version of the application, newest first, with what each was made from. */
+    cvs: (api: ApiClient, id: string, signal?: AbortSignal) =>
+        api.request<CvList>(`${api.prefix}/pool/${encodeURIComponent(id)}/cvs`, {
+            signal,
+        }),
     appliedBefore: (api: ApiClient, vacancyId: string, signal?: AbortSignal) =>
         api.request<AppliedBefore>(`${api.prefix}/pool/applied-before`, {
             query: {
@@ -76,7 +106,25 @@ export const poolKeys = {
             'application',
             id,
         ] as const,
+    cvs: (id: string) =>
+        [
+            ...poolKeys.application(id),
+            'cvs',
+        ] as const,
+    latestCv: (id: string) =>
+        [
+            ...poolKeys.application(id),
+            'latest-cv',
+        ] as const,
 }
+
+/** The PDF of a CV version through the /api proxy: a download, or `inline` for the preview frame. */
+export const cvFileUrl = (applicationId: string, cvId: string, inline = false) =>
+    `/api/pool/${encodeURIComponent(applicationId)}/cvs/${encodeURIComponent(cvId)}/file${inline ? '?inline=1' : ''}`
+
+/** Stages of a CV on its way; `ready` and `failed` end it. */
+export const cvMoving = (cv: Pick<Cv, 'status'> | null | undefined) =>
+    cv?.status === 'queued' || cv?.status === 'composing' || cv?.status === 'rendering'
 
 /** Rows per request when the whole pool is read (the API's largest page). */
 const POOL_PAGE = 200
@@ -126,6 +174,18 @@ export const poolQueries = {
         queryOptions({
             queryKey: poolKeys.application(id),
             queryFn: ({ signal }) => poolApi.get(api, id, signal),
-            refetchInterval: query => (matchMoving(query.state.data) ? 2000 : false),
+            refetchInterval: query =>
+                matchMoving(query.state.data) || cvMoving(query.state.data?.cvUnderWay) ? 2000 : false,
+        }),
+    latestCv: (api: ApiClient, id: string) =>
+        queryOptions({
+            queryKey: poolKeys.latestCv(id),
+            queryFn: ({ signal }) => poolApi.latestCv(api, id, signal),
+        }),
+    cvs: (api: ApiClient, id: string) =>
+        queryOptions({
+            queryKey: poolKeys.cvs(id),
+            queryFn: ({ signal }) => poolApi.cvs(api, id, signal),
+            refetchInterval: query => (query.state.data?.items.some(cvMoving) ? 3000 : false),
         }),
 }

@@ -1,6 +1,6 @@
 import { type NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
-import { securityHeaders } from './src/lib/security/headers'
+import { CV_PREVIEW_SOURCE, previewHeaders, securityHeaders } from './src/lib/security/headers'
 
 const config: NextConfig = {
     // A self-contained server.js with only the traced dependencies (Dockerfile).
@@ -20,6 +20,11 @@ const config: NextConfig = {
             {
                 source: '/:path*',
                 headers: securityHeaders,
+            },
+            // The last match wins: the CV's PDF may be framed by this site's own pages.
+            {
+                source: CV_PREVIEW_SOURCE,
+                headers: previewHeaders,
             },
         ]
     },

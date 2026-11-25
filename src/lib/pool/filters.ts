@@ -20,6 +20,14 @@ export const STATUSES = [
     'skipped',
 ] as const satisfies readonly ApplicationStatus[]
 
+/**
+ * A row with what the pool list does not carry: whether it has a ready CV. The API's rows have no
+ * CV yet (a contract gap), so the screen asks each row that can have one (a vacancy and a match).
+ */
+export type PoolRow = Application & {
+    hasCv?: boolean
+}
+
 /** A set filter: the values a row has for it. */
 export const SET_KEYS = [
     'status',
@@ -28,6 +36,7 @@ export const SET_KEYS = [
     'fit',
     'baseCv',
     'flags',
+    'hasCv',
     'cv',
     'vacancy',
 ] as const
@@ -72,6 +81,10 @@ export const VALUES: Record<Exclude<SetKey, 'priority'>, readonly string[]> = {
         'check',
         'no',
     ],
+    hasCv: [
+        'yes',
+        'no',
+    ],
     cv: [
         'with_ai_only',
         'without_ai_only',
@@ -106,6 +119,8 @@ export function rowValue(row: Application, key: SetKey): string {
             return row.match ? (row.match.baseCvCoversMusts ? 'yes' : 'no') : 'unknown'
         case 'flags':
             return redFlagsOf(row).length > 0 ? 'yes' : checksOf(row).length > 0 ? 'check' : 'no'
+        case 'hasCv':
+            return (row as PoolRow).hasCv ? 'yes' : 'no'
         case 'cv':
             return row.cvVariant ?? 'none'
         case 'vacancy':

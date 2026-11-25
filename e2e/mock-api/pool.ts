@@ -53,6 +53,19 @@ type Plan = {
     missingSkills: string[]
 }
 
+type CvRun = {
+    id: string
+    version: number
+    status: 'queued' | 'composing' | 'rendering' | 'ready' | 'failed'
+    reads: number
+    fails: boolean
+    matchId: string
+    profileVersion: number
+    vacancyVersion: number
+    createdAt: string
+    finishedAt: string | null
+}
+
 type Event = {
     id: string
     kind: string
@@ -85,6 +98,7 @@ type Row = {
     statusChangedAt: string
     history: Event[]
     matches: MatchRun[]
+    cvs: CvRun[]
 }
 
 const PERSON = '00000000-0000-7000-8000-000000000001'
@@ -108,6 +122,12 @@ const CASES = [
 ]
 
 let rows: Row[] = []
+let failNext = false
+
+/** Test hook: the next CV version fails. */
+export function failNextCv() {
+    failNext = true
+}
 
 const now = () => new Date().toISOString()
 const fail = (status: number, code: string, message: string, extra: Record<string, unknown> = {}): Reply => ({
@@ -327,6 +347,176 @@ function finished(row: Row, plan: Plan, at: string) {
     event(row, 'match', null, `${summary?.group}/${summary?.fit}`, null, at)
 }
 
+// --- CVs ---
+
+const CV_PUBLIC = 'https://cv.example.com'
+const CV_STEPS = [
+    'queued',
+    'composing',
+    'rendering',
+] as const
+
+/** A one-page PDF that says what it is, so a preview shows something (invented person). */
+function pdfOf(lines: string[]): Buffer {
+    const text = lines
+        .map(
+            (line, index) =>
+                `BT /F1 ${index === 0 ? 18 : 11} Tf 56 ${780 - index * 22} Td (${line.replace(/[()\\]/g, '')}) Tj ET`,
+        )
+        .join('\n')
+    const objects = [
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+        `<< /Length ${Buffer.byteLength(text, 'latin1')} >>\nstream\n${text}\nendstream`,
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    ]
+    let body = '%PDF-1.4\n'
+    const offsets: number[] = []
+    objects.forEach((object, index) => {
+        offsets.push(Buffer.byteLength(body, 'latin1'))
+        body += `${index + 1} 0 obj\n${object}\nendobj\n`
+    })
+    const xref = Buffer.byteLength(body, 'latin1')
+    body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map(offset => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}`
+    body += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+    return Buffer.from(body, 'latin1')
+}
+
+const cvTitle = (row: Row) => vacancyForPool(row.vacancyId ?? '')?.summary.title ?? 'Senior Software Engineer'
+const fileName = (row: Row) =>
+    `Alex-Example-${cvTitle(row)
+        .replace(/[^A-Za-z0-9]+/g, '-')
+        .replace(/-+$/, '')}-CV.pdf`
+
+function cvView(row: Row, run: CvRun) {
+    const vacancy = row.vacancyId ? vacancyForPool(row.vacancyId) : null
+    const ready = run.status === 'ready'
+    const withAiOnly = vacancy?.summary.aiRequirements ?? false
+    return {
+        id: run.id,
+        applicationId: row.id,
+        vacancyId: row.vacancyId as string,
+        version: run.version,
+        status: run.status,
+        failureCode: run.status === 'failed' ? 'fit_failed' : null,
+        matchId: run.matchId,
+        versions: {
+            prompt: 1,
+            model: MODEL,
+            profile: run.profileVersion,
+            vacancy: run.vacancyVersion,
+        },
+        title: ready ? cvTitle(row) : null,
+        withAiOnly: run.status === 'queued' ? null : withAiOnly,
+        inputs:
+            run.status === 'queued'
+                ? null
+                : {
+                      matchId: run.matchId,
+                      matchProfileVersion: run.profileVersion,
+                      general: false,
+                      title: cvTitle(row),
+                      aiRole: vacancy?.summary.role === 'ai',
+                      withAiOnly,
+                      employments: [
+                          {
+                              employmentId: 'acme',
+                              target: 5,
+                              min: 3,
+                              suggested: [
+                                  'c1',
+                                  'c3',
+                                  'c2',
+                              ],
+                              offered: [
+                                  'c1',
+                                  'c2',
+                                  'c3',
+                              ],
+                          },
+                          ...(withAiOnly
+                              ? [
+                                    {
+                                        employmentId: 'botlab',
+                                        target: 2,
+                                        min: 1,
+                                        suggested: [
+                                            'c4',
+                                        ],
+                                        offered: [
+                                            'c4',
+                                            'c5',
+                                        ],
+                                    },
+                                ]
+                              : []),
+                      ],
+                      vacancySkills: (vacancy?.summary.technologies ?? []).map(name => ({
+                          name,
+                          required: true,
+                          row: 'Languages and frameworks',
+                          kind: 'technology' as const,
+                      })),
+                  },
+        pages: ready ? 2 : null,
+        file: ready
+            ? {
+                  name: fileName(row),
+                  size: 48_213,
+                  publicUrl: `${CV_PUBLIC}/${row.id}/${fileName(row)}`,
+              }
+            : null,
+        origin: 'person',
+        createdAt: run.createdAt,
+        finishedAt: run.finishedAt,
+    }
+}
+
+const newestReadyCv = (row: Row) => row.cvs.filter(run => run.status === 'ready').at(-1)
+const cvUnderWay = (row: Row) => row.cvs.find(run => run.status !== 'ready' && run.status !== 'failed')
+
+/** A read moves a CV on: queued, composing, rendering, then ready (or failed when told so). */
+function advanceCv(row: Row) {
+    const run = cvUnderWay(row)
+    if (!run) return
+    run.reads += 1
+    const step = CV_STEPS[run.reads]
+    if (step) run.status = step
+    else {
+        run.status = run.fails ? 'failed' : 'ready'
+        run.finishedAt = now()
+        row.updatedAt = now()
+    }
+}
+
+function startCv(row: Row, at = now()): CvRun {
+    const match = latestDone(row) as MatchRun
+    const run: CvRun = {
+        id: randomUUID(),
+        version: row.cvs.length + 1,
+        status: 'queued',
+        reads: 0,
+        fails: failNext,
+        matchId: match.id,
+        profileVersion: PROFILE_VERSION,
+        vacancyVersion: vacancyForPool(row.vacancyId as string)?.summary.version ?? 1,
+        createdAt: at,
+        finishedAt: null,
+    }
+    failNext = false
+    row.cvs.push(run)
+    return run
+}
+
+function readyCv(row: Row, at: string, profileVersion: number) {
+    const run = startCv(row, at)
+    run.status = 'ready'
+    run.reads = 4
+    run.profileVersion = profileVersion
+    run.finishedAt = at
+}
+
 // --- views ---
 
 function view(row: Row) {
@@ -369,9 +559,8 @@ function applicationView(row: Row) {
         sameAs: rows.filter(other => other.sameAs === row.id).map(view),
         match: done ? matchView(done) : null,
         matchUnderWay: moving ? matchView(moving) : null,
-        // The CV of the application comes with a later step; the contract already names it.
-        cv: null,
-        cvUnderWay: null,
+        cv: newestReadyCv(row) ? cvView(row, newestReadyCv(row) as CvRun) : null,
+        cvUnderWay: cvUnderWay(row) ? cvView(row, cvUnderWay(row) as CvRun) : null,
         unavailable: [],
     }
 }
@@ -390,6 +579,8 @@ type SeedRow = {
     plan?: Plan
     waiting?: boolean
     sameAsOf?: string
+    /** Ready CV versions, by the profile version each was made from. */
+    cvs?: number[]
     history?: [
         string,
         string | null,
@@ -423,6 +614,7 @@ function addRow(input: SeedRow): Row | null {
         statusChangedAt: at,
         history: [],
         matches: [],
+        cvs: [],
     }
     event(row, 'created', null, 'new', PERSON, at)
     if (row.sameAs) event(row, 'same_as', null, row.sameAs, null, at)
@@ -432,6 +624,8 @@ function addRow(input: SeedRow): Row | null {
     }
     row.status = input.status
     if (input.plan && row.vacancyId) finished(row, input.plan, at)
+    for (const [index, profileVersion] of (input.cvs ?? []).entries())
+        readyCv(row, new Date(Date.parse(at) + (index + 1) * 3_600_000).toISOString(), profileVersion)
     rows.push(row)
     return row
 }
@@ -445,6 +639,10 @@ export function resetPool() {
         priority: 1,
         cvVariant: 'without_ai_only',
         notes: 'Payments, EU time zones. The form asks for a work permit.',
+        cvs: [
+            2,
+            3,
+        ],
         daysAgo: 8,
         plan: {
             coverage: [
@@ -829,6 +1027,7 @@ function importQueue(body: Body): Reply {
                 statusChangedAt: at,
                 history: [],
                 matches: [],
+                cvs: [],
             }
             event(row, 'imported', null, row.status, PERSON, at)
             if (row.sameAs) event(row, 'same_as', null, row.sameAs, null, at)
@@ -918,6 +1117,7 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
             statusChangedAt: at,
             history: [],
             matches: [],
+            cvs: [],
         }
         event(row, 'created', null, row.status, PERSON, at)
         startMatch(row)
@@ -941,12 +1141,75 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
         }
     }
     if (method === 'POST' && path === '/pool/import') return importQueue(input)
+    const cvPath = /^\/pool\/([^/]+)\/(cv|cvs)(?:\/([^/]+)(\/file)?)?$/.exec(path)
+    if (cvPath) {
+        const row = rows.find(entry => entry.id === decodeURIComponent(cvPath[1] ?? ''))
+        if (!row) return fail(404, 'NOT_FOUND', 'Application not found')
+        if (cvPath[2] === 'cv' && method === 'POST') {
+            if (!row.vacancyId) return fail(409, 'CONFLICT', 'The application has no vacancy yet')
+            if (!latestDone(row))
+                return fail(409, 'CONFLICT', 'The vacancy has no finished match', {
+                    reason: 'match_missing',
+                })
+            const run = cvUnderWay(row) ?? startCv(row)
+            return {
+                status: 202,
+                body: cvView(row, run),
+            }
+        }
+        if (cvPath[2] === 'cv' && method === 'GET') {
+            const ready = newestReadyCv(row)
+            return ready
+                ? {
+                      status: 200,
+                      body: cvView(row, ready),
+                  }
+                : fail(404, 'NOT_FOUND', 'No ready CV')
+        }
+        if (cvPath[2] === 'cvs' && method === 'GET' && !cvPath[3]) {
+            advanceCv(row)
+            return {
+                status: 200,
+                body: {
+                    items: [
+                        ...row.cvs,
+                    ]
+                        .reverse()
+                        .map(run => cvView(row, run)),
+                },
+            }
+        }
+        const run = row.cvs.find(entry => entry.id === decodeURIComponent(cvPath[3] ?? ''))
+        if (!run || method !== 'GET') return fail(404, 'NOT_FOUND', 'CV not found')
+        if (!cvPath[4])
+            return {
+                status: 200,
+                body: cvView(row, run),
+            }
+        if (run.status !== 'ready') return fail(404, 'NOT_FOUND', 'The CV is not ready')
+        return {
+            status: 200,
+            file: {
+                type: 'application/pdf',
+                disposition: `attachment; filename="${fileName(row)}"`,
+                bytes: pdfOf([
+                    'Alex Example',
+                    `${cvTitle(row)} · version ${run.version}`,
+                    'Senior engineer: TypeScript, React, Node.js, PostgreSQL.',
+                    'Acme Print · Rebuilt the checkout on React; conversion grew by 12%.',
+                    'Acme Print · Cut page load time in half.',
+                    'Botlab · Shipped answer drafting with an LLM.',
+                ]),
+            },
+        }
+    }
     const one = /^\/pool\/([^/]+)(\/match)?$/.exec(path)
     if (!one) return null
     const row = rows.find(entry => entry.id === decodeURIComponent(one[1] ?? ''))
     if (!row) return fail(404, 'NOT_FOUND', 'Application not found')
     if (method === 'GET' && !one[2]) {
         advance(row)
+        advanceCv(row)
         return {
             status: 200,
             body: applicationView(row),
