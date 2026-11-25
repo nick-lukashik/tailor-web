@@ -266,7 +266,6 @@ The image follows the [service runtime contract](https://github.com/nick-lukashi
 - The pool is read whole and filtered in the browser: the API filters by status, group, fit and text only (no priority, base CV, flags or CV variant) and gives no counts per value. Fine for a person's pool (hundreds of rows; at most 2000 are read).
 - The schema copy in `src/lib/profile/schema.ts` is kept in step with the backend by hand; the form follows the copy (a unit test), and the copy only decides what the import preview says, never whether a save goes.
 - The day's list asks for 50 rows (`limit=50`); the tracker caps the day by the limits anyway.
-- The contract gives the funnel's figures and conversions as maps with required keys and no `properties`, which the generator types as index signatures; `src/lib/api/types.ts` spells the keys out.
 - The funnel's chart shows applications only; the other figures are in the table and the totals.
 - One OG image, in English: link previews arrive without the locale cookie.
 - `openapi-typescript` 7 does not work with TypeScript 7 (no JS API), so `pnpm api:types` runs it through `pnpm dlx` with TypeScript 5.9; the versions are pinned in `scripts/api-types.mjs`.

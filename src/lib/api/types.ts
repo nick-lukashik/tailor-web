@@ -104,29 +104,11 @@ export type SavedAnswer = JsonOf<paths['/api/v1/pool/{id}/packs/{packId}/answers
 export type TodayView = JsonOf<paths['/api/v1/pool/today']['get']['responses'][200]>
 export type TodayItem = TodayView['apply']['items'][number]
 export type FollowUpItem = TodayView['followUps'][number]
-type FunnelBody = JsonOf<paths['/api/v1/pool/funnel']['get']['responses'][200]>
-export type FunnelConversion = FunnelBody['weeks'][number]['belowGoal'][number]
-/**
- * The contract gives the figures and conversions as maps with required keys (no `properties`),
- * which the generator types as an index signature: the keys are spelled out here.
- */
-export type FunnelFigures = Record<'applied' | 'hr' | 'tech' | 'passed' | 'offers', number>
-type FunnelShares = Record<FunnelConversion, number | null>
-type Figured<T> = Omit<T, 'figures' | 'conversions'> & {
-    figures: FunnelFigures
-    conversions: FunnelShares
-}
-export type FunnelWeek = Omit<Figured<FunnelBody['weeks'][number]>, 'counted' | 'recorded'> & {
-    counted: FunnelFigures
-    recorded: Record<keyof FunnelFigures, number | null> | null
-}
-export type FunnelPeriod = Figured<FunnelBody['periods'][number]>
-export type Funnel = Omit<FunnelBody, 'goals' | 'weeks' | 'total' | 'periods'> & {
-    goals: Record<FunnelConversion, number>
-    weeks: FunnelWeek[]
-    total: Figured<FunnelBody['total']>
-    periods: FunnelPeriod[]
-}
+export type Funnel = JsonOf<paths['/api/v1/pool/funnel']['get']['responses'][200]>
+export type FunnelWeek = Funnel['weeks'][number]
+export type FunnelPeriod = Funnel['periods'][number]
+export type FunnelFigures = FunnelWeek['figures']
+export type FunnelConversion = FunnelWeek['belowGoal'][number]
 export type InterviewList = JsonOf<paths['/api/v1/pool/interviews']['get']['responses'][200]>
 export type InterviewItem = InterviewList['items'][number]
 export type Interview = JsonOf<paths['/api/v1/pool/{id}/interviews']['post']['responses'][201]>

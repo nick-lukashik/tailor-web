@@ -1666,11 +1666,17 @@ export interface components {
                     cv: components["schemas"]["CvSummary"] | null;
                 }[];
                 appliedToday: {
-                    [key: string]: number;
+                    A: number;
+                    B: number;
+                    C: number;
+                    D: number;
                 };
                 appliedTodayTotal: number;
                 left: {
-                    [key: string]: number | null;
+                    A: number | null;
+                    B: number | null;
+                    C: number | null;
+                    D: number | null;
                 };
                 dayLeft: number | null;
                 overLimit: number;
@@ -1899,7 +1905,9 @@ export interface components {
         Funnel: {
             timeZone: string;
             goals: {
-                [key: string]: number;
+                appliedToHr: number;
+                hrToTech: number;
+                techPassed: number;
             };
             weeks: {
                 /** Format: date */
@@ -1907,17 +1915,31 @@ export interface components {
                 /** Format: date */
                 end: string;
                 counted: {
-                    [key: string]: number;
+                    applied: number;
+                    hr: number;
+                    tech: number;
+                    passed: number;
+                    offers: number;
                 };
                 recorded: {
-                    [key: string]: number | null;
+                    applied: number | null;
+                    hr: number | null;
+                    tech: number | null;
+                    passed: number | null;
+                    offers: number | null;
                 } | null;
                 recordLabels: string[];
                 figures: {
-                    [key: string]: number;
+                    applied: number;
+                    hr: number;
+                    tech: number;
+                    passed: number;
+                    offers: number;
                 };
                 conversions: {
-                    [key: string]: number | null;
+                    appliedToHr: number | null;
+                    hrToTech: number | null;
+                    techPassed: number | null;
                 };
                 belowGoal: ("appliedToHr" | "hrToTech" | "techPassed")[];
             }[];
@@ -1927,10 +1949,16 @@ export interface components {
                 /** Format: date */
                 to: string;
                 figures: {
-                    [key: string]: number;
+                    applied: number;
+                    hr: number;
+                    tech: number;
+                    passed: number;
+                    offers: number;
                 };
                 conversions: {
-                    [key: string]: number | null;
+                    appliedToHr: number | null;
+                    hrToTech: number | null;
+                    techPassed: number | null;
                 };
                 belowGoal: ("appliedToHr" | "hrToTech" | "techPassed")[];
             };
@@ -1942,10 +1970,16 @@ export interface components {
                 to: string;
                 estimate: boolean;
                 figures: {
-                    [key: string]: number;
+                    applied: number;
+                    hr: number;
+                    tech: number;
+                    passed: number;
+                    offers: number;
                 };
                 conversions: {
-                    [key: string]: number | null;
+                    appliedToHr: number | null;
+                    hrToTech: number | null;
+                    techPassed: number | null;
                 };
                 belowGoal: ("appliedToHr" | "hrToTech" | "techPassed")[];
             }[];
@@ -1954,10 +1988,15 @@ export interface components {
             timeZone: string;
             followUpDays: number;
             goals: {
-                [key: string]: number;
+                appliedToHr: number;
+                hrToTech: number;
+                techPassed: number;
             };
             dailyLimits: {
-                [key: string]: number;
+                A?: number;
+                B?: number;
+                C?: number;
+                D?: number;
             };
             weekdayTotal: number | null;
             weekendTotal: number | null;
@@ -1972,7 +2011,10 @@ export interface components {
                 techPassed?: number;
             };
             dailyLimits?: {
-                [key: string]: number;
+                A?: number;
+                B?: number;
+                C?: number;
+                D?: number;
             };
             weekdayTotal?: number | null;
             weekendTotal?: number | null;
@@ -2160,13 +2202,25 @@ export interface components {
         };
         SheetsImportResult: {
             funnel: {
-                [key: string]: number;
+                created: number;
+                updated: number;
+                kept: number;
+                total: number;
+                refused: number;
             };
             interviews: {
-                [key: string]: number;
+                created: number;
+                updated: number;
+                kept: number;
+                total: number;
+                refused: number;
             };
             tasks: {
-                [key: string]: number;
+                created: number;
+                updated: number;
+                kept: number;
+                total: number;
+                refused: number;
             };
             applicationsCreated: number;
             tasksLinked: number;
@@ -2309,7 +2363,10 @@ export interface components {
             created: number;
             updated: number;
             outcomes: {
-                [key: string]: number;
+                linked: number;
+                waiting: number;
+                same_as: number;
+                no_vacancy: number;
             };
             items: {
                 ref: string;

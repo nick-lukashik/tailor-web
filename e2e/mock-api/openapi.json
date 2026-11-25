@@ -8866,12 +8866,30 @@
                             },
                             "appliedToday": {
                                 "type": "object",
-                                "additionalProperties": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                "properties": {
+                                    "A": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "B": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "C": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "D": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    }
                                 },
-                                "required": ["A", "B", "C", "D"]
+                                "required": ["A", "B", "C", "D"],
+                                "additionalProperties": false
                             },
                             "appliedTodayTotal": {
                                 "type": "integer",
@@ -8880,13 +8898,34 @@
                             },
                             "left": {
                                 "type": "object",
-                                "additionalProperties": {
-                                    "nullable": true,
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                "properties": {
+                                    "A": {
+                                        "nullable": true,
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "B": {
+                                        "nullable": true,
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "C": {
+                                        "nullable": true,
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "D": {
+                                        "nullable": true,
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    }
                                 },
-                                "required": ["A", "B", "C", "D"]
+                                "required": ["A", "B", "C", "D"],
+                                "additionalProperties": false
                             },
                             "dayLeft": {
                                 "nullable": true,
@@ -9840,10 +9879,19 @@
                     },
                     "goals": {
                         "type": "object",
-                        "additionalProperties": {
-                            "type": "number"
+                        "properties": {
+                            "appliedToHr": {
+                                "type": "number"
+                            },
+                            "hrToTech": {
+                                "type": "number"
+                            },
+                            "techPassed": {
+                                "type": "number"
+                            }
                         },
-                        "required": ["appliedToHr", "hrToTech", "techPassed"]
+                        "required": ["appliedToHr", "hrToTech", "techPassed"],
+                        "additionalProperties": false
                     },
                     "weeks": {
                         "type": "array",
@@ -9862,23 +9910,73 @@
                                 },
                                 "counted": {
                                     "type": "object",
-                                    "additionalProperties": {
-                                        "type": "integer",
-                                        "minimum": -9007199254740991,
-                                        "maximum": 9007199254740991
+                                    "properties": {
+                                        "applied": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "hr": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "tech": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "passed": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "offers": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        }
                                     },
-                                    "required": ["applied", "hr", "tech", "passed", "offers"]
+                                    "required": ["applied", "hr", "tech", "passed", "offers"],
+                                    "additionalProperties": false
                                 },
                                 "recorded": {
                                     "nullable": true,
                                     "type": "object",
-                                    "additionalProperties": {
-                                        "nullable": true,
-                                        "type": "integer",
-                                        "minimum": -9007199254740991,
-                                        "maximum": 9007199254740991
+                                    "properties": {
+                                        "applied": {
+                                            "nullable": true,
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "hr": {
+                                            "nullable": true,
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "tech": {
+                                            "nullable": true,
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "passed": {
+                                            "nullable": true,
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "offers": {
+                                            "nullable": true,
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        }
                                     },
-                                    "required": ["applied", "hr", "tech", "passed", "offers"]
+                                    "required": ["applied", "hr", "tech", "passed", "offers"],
+                                    "additionalProperties": false
                                 },
                                 "recordLabels": {
                                     "type": "array",
@@ -9888,20 +9986,54 @@
                                 },
                                 "figures": {
                                     "type": "object",
-                                    "additionalProperties": {
-                                        "type": "integer",
-                                        "minimum": -9007199254740991,
-                                        "maximum": 9007199254740991
+                                    "properties": {
+                                        "applied": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "hr": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "tech": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "passed": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "offers": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        }
                                     },
-                                    "required": ["applied", "hr", "tech", "passed", "offers"]
+                                    "required": ["applied", "hr", "tech", "passed", "offers"],
+                                    "additionalProperties": false
                                 },
                                 "conversions": {
                                     "type": "object",
-                                    "additionalProperties": {
-                                        "nullable": true,
-                                        "type": "number"
+                                    "properties": {
+                                        "appliedToHr": {
+                                            "nullable": true,
+                                            "type": "number"
+                                        },
+                                        "hrToTech": {
+                                            "nullable": true,
+                                            "type": "number"
+                                        },
+                                        "techPassed": {
+                                            "nullable": true,
+                                            "type": "number"
+                                        }
                                     },
-                                    "required": ["appliedToHr", "hrToTech", "techPassed"]
+                                    "required": ["appliedToHr", "hrToTech", "techPassed"],
+                                    "additionalProperties": false
                                 },
                                 "belowGoal": {
                                     "type": "array",
@@ -9939,20 +10071,54 @@
                             },
                             "figures": {
                                 "type": "object",
-                                "additionalProperties": {
-                                    "type": "integer",
-                                    "minimum": -9007199254740991,
-                                    "maximum": 9007199254740991
+                                "properties": {
+                                    "applied": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "hr": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "tech": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "passed": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "offers": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    }
                                 },
-                                "required": ["applied", "hr", "tech", "passed", "offers"]
+                                "required": ["applied", "hr", "tech", "passed", "offers"],
+                                "additionalProperties": false
                             },
                             "conversions": {
                                 "type": "object",
-                                "additionalProperties": {
-                                    "nullable": true,
-                                    "type": "number"
+                                "properties": {
+                                    "appliedToHr": {
+                                        "nullable": true,
+                                        "type": "number"
+                                    },
+                                    "hrToTech": {
+                                        "nullable": true,
+                                        "type": "number"
+                                    },
+                                    "techPassed": {
+                                        "nullable": true,
+                                        "type": "number"
+                                    }
                                 },
-                                "required": ["appliedToHr", "hrToTech", "techPassed"]
+                                "required": ["appliedToHr", "hrToTech", "techPassed"],
+                                "additionalProperties": false
                             },
                             "belowGoal": {
                                 "type": "array",
@@ -9988,20 +10154,54 @@
                                 },
                                 "figures": {
                                     "type": "object",
-                                    "additionalProperties": {
-                                        "type": "integer",
-                                        "minimum": -9007199254740991,
-                                        "maximum": 9007199254740991
+                                    "properties": {
+                                        "applied": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "hr": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "tech": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "passed": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        },
+                                        "offers": {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                        }
                                     },
-                                    "required": ["applied", "hr", "tech", "passed", "offers"]
+                                    "required": ["applied", "hr", "tech", "passed", "offers"],
+                                    "additionalProperties": false
                                 },
                                 "conversions": {
                                     "type": "object",
-                                    "additionalProperties": {
-                                        "nullable": true,
-                                        "type": "number"
+                                    "properties": {
+                                        "appliedToHr": {
+                                            "nullable": true,
+                                            "type": "number"
+                                        },
+                                        "hrToTech": {
+                                            "nullable": true,
+                                            "type": "number"
+                                        },
+                                        "techPassed": {
+                                            "nullable": true,
+                                            "type": "number"
+                                        }
                                     },
-                                    "required": ["appliedToHr", "hrToTech", "techPassed"]
+                                    "required": ["appliedToHr", "hrToTech", "techPassed"],
+                                    "additionalProperties": false
                                 },
                                 "belowGoal": {
                                     "type": "array",
@@ -10032,18 +10232,45 @@
                     },
                     "goals": {
                         "type": "object",
-                        "additionalProperties": {
-                            "type": "number"
+                        "properties": {
+                            "appliedToHr": {
+                                "type": "number"
+                            },
+                            "hrToTech": {
+                                "type": "number"
+                            },
+                            "techPassed": {
+                                "type": "number"
+                            }
                         },
-                        "required": ["appliedToHr", "hrToTech", "techPassed"]
+                        "required": ["appliedToHr", "hrToTech", "techPassed"],
+                        "additionalProperties": false
                     },
                     "dailyLimits": {
                         "type": "object",
-                        "additionalProperties": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 100
-                        }
+                        "properties": {
+                            "A": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "B": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "C": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "D": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            }
+                        },
+                        "additionalProperties": false
                     },
                     "weekdayTotal": {
                         "nullable": true,
@@ -10109,11 +10336,29 @@
                     },
                     "dailyLimits": {
                         "type": "object",
-                        "additionalProperties": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 100
-                        }
+                        "properties": {
+                            "A": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "B": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "C": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "D": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            }
+                        },
+                        "additionalProperties": false
                     },
                     "weekdayTotal": {
                         "nullable": true,
@@ -10819,30 +11064,99 @@
                 "properties": {
                     "funnel": {
                         "type": "object",
-                        "additionalProperties": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                        "properties": {
+                            "created": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "updated": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "kept": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "total": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "refused": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            }
                         },
-                        "required": ["created", "updated", "kept", "total", "refused"]
+                        "required": ["created", "updated", "kept", "total", "refused"],
+                        "additionalProperties": false
                     },
                     "interviews": {
                         "type": "object",
-                        "additionalProperties": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                        "properties": {
+                            "created": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "updated": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "kept": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "total": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "refused": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            }
                         },
-                        "required": ["created", "updated", "kept", "total", "refused"]
+                        "required": ["created", "updated", "kept", "total", "refused"],
+                        "additionalProperties": false
                     },
                     "tasks": {
                         "type": "object",
-                        "additionalProperties": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                        "properties": {
+                            "created": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "updated": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "kept": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "total": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "refused": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            }
                         },
-                        "required": ["created", "updated", "kept", "total", "refused"]
+                        "required": ["created", "updated", "kept", "total", "refused"],
+                        "additionalProperties": false
                     },
                     "applicationsCreated": {
                         "type": "integer",
@@ -11459,12 +11773,30 @@
                     },
                     "outcomes": {
                         "type": "object",
-                        "additionalProperties": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                        "properties": {
+                            "linked": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "waiting": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "same_as": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "no_vacancy": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            }
                         },
-                        "required": ["linked", "waiting", "same_as", "no_vacancy"]
+                        "required": ["linked", "waiting", "same_as", "no_vacancy"],
+                        "additionalProperties": false
                     },
                     "items": {
                         "type": "array",
