@@ -380,6 +380,14 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         }
         const reply =
             handleVacancies(method, path, url.searchParams, body) ?? handlePool(method, path, url.searchParams, body)
+        if (reply?.text !== undefined) {
+            res.writeHead(reply.status, {
+                'content-type': 'text/plain; charset=utf-8',
+                'cache-control': 'private, no-store',
+                'x-request-id': requestId,
+            })
+            return res.end(reply.text)
+        }
         if (reply?.file) {
             res.writeHead(reply.status, {
                 'content-type': reply.file.type,

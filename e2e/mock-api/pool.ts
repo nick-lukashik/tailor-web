@@ -6,6 +6,7 @@
 // base is linked (or the same as the application the person has for it), a row with another
 // link waits for its vacancy, a row without a link has none.
 import { randomUUID } from 'node:crypto'
+import { type PackContext, packRoute, resetPacks, seedPack } from './packs.ts'
 import { type Reply, seededVacancy, vacancyByUrl, vacancyForPool } from './vacancies.ts'
 
 const STATUSES = [
@@ -56,7 +57,7 @@ type Plan = {
 type CvRun = {
     id: string
     version: number
-    status: 'queued' | 'composing' | 'rendering' | 'ready' | 'failed'
+    status: 'queued' | 'composing' | 'checking' | 'rendering' | 'ready' | 'failed'
     reads: number
     fails: boolean
     matchId: string
@@ -353,8 +354,98 @@ const CV_PUBLIC = 'https://cv.example.com'
 const CV_STEPS = [
     'queued',
     'composing',
+    'checking',
     'rendering',
 ] as const
+
+/** A version's text in print order: the bullets change with the version, so two can be compared. */
+function cvTextOf(row: Row, run: CvRun) {
+    const later = run.version > 1
+    return [
+        'Alex Example',
+        cvTitle(row),
+        'Berlin, Germany · alex@example.com',
+        '',
+        'SUMMARY',
+        later
+            ? 'Senior engineer with 8 years of TypeScript, React and Node.js, owning payments features end to end.'
+            : 'Senior engineer with 8 years of TypeScript, React and Node.js.',
+        '',
+        'EXPERIENCE',
+        'Senior Engineer, Acme Print · 2021 – now',
+        '• Rebuilt the checkout on React; conversion grew by 12%.',
+        later
+            ? '• Cut page load time in half by splitting the bundle and caching the catalog.'
+            : '• Cut page load time in half.',
+        '• Moved the order service to Node.js and PostgreSQL.',
+        ...(later
+            ? [
+                  '• Added idempotent webhooks to the payment flow.',
+              ]
+            : []),
+        '',
+        'SKILLS',
+        'TypeScript, React, Node.js, PostgreSQL, Payments',
+    ].join('\n')
+}
+
+/** What the check and the fit said of a ready version (invented, the shape the generator keeps). */
+function cvReportOf(run: CvRun) {
+    return {
+        check: {
+            rounds: run.version > 1 ? 2 : 1,
+            checked: 4,
+            flagged:
+                run.version > 1
+                    ? [
+                          {
+                              caseId: 'c2',
+                              problems: [
+                                  'Names a cache the case does not mention',
+                              ],
+                              outcome: 'rewritten',
+                          },
+                          {
+                              caseId: 'c3',
+                              problems: [
+                                  'A figure that is not in the case: 40%',
+                              ],
+                              outcome: 'case_text',
+                          },
+                      ]
+                    : [],
+            answers: [],
+        },
+        fit: {
+            builds: run.version > 1 ? 3 : 2,
+            nearMiss: false,
+            extrasOffered: 2,
+            extrasAdded:
+                run.version > 1
+                    ? [
+                          'c5',
+                      ]
+                    : [],
+            lastPageFill: run.version > 1 ? 0.87 : 0.64,
+        },
+    }
+}
+
+/** The pool row's newest CV version, whatever its stage. */
+function cvSummaryOf(row: Row) {
+    const run = row.cvs.at(-1)
+    if (!run) return null
+    return {
+        applicationId: row.id,
+        id: run.id,
+        version: run.version,
+        status: run.status,
+        pages: run.status === 'ready' ? 2 : null,
+        title: run.status === 'ready' ? cvTitle(row) : null,
+        createdAt: run.createdAt,
+        finishedAt: run.finishedAt,
+    }
+}
 
 /** A one-page PDF that says what it is, so a preview shows something (invented person). */
 function pdfOf(lines: string[]): Buffer {
@@ -467,6 +558,7 @@ function cvView(row: Row, run: CvRun) {
                   publicUrl: `${CV_PUBLIC}/${row.id}/${fileName(row)}`,
               }
             : null,
+        report: ready ? cvReportOf(run) : null,
         origin: 'person',
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
@@ -512,7 +604,7 @@ function startCv(row: Row, at = now()): CvRun {
 function readyCv(row: Row, at: string, profileVersion: number) {
     const run = startCv(row, at)
     run.status = 'ready'
-    run.reads = 4
+    run.reads = CV_STEPS.length
     run.profileVersion = profileVersion
     run.finishedAt = at
 }
@@ -631,8 +723,9 @@ function addRow(input: SeedRow): Row | null {
 }
 
 export function resetPool() {
+    resetPacks()
     rows = []
-    addRow({
+    const northwind = addRow({
         company: 'Northwind Labs',
         status: 'applied',
         group: 'A',
@@ -679,6 +772,7 @@ export function resetPool() {
             ],
         ],
     })
+    if (northwind) seedPack(packContext(northwind), northwind.updatedAt)
     addRow({
         company: 'Harbor & Pine',
         status: 'new',
@@ -849,8 +943,12 @@ function listReply(query: URLSearchParams): Reply {
     return {
         status: 200,
         body: {
-            items: page.map(view),
+            items: page.map(row => ({
+                ...view(row),
+                cv: cvSummaryOf(row),
+            })),
             total: found.length,
+            unavailable: [],
             nextCursor: start + limit < found.length ? Buffer.from(String(start + limit)).toString('base64url') : null,
         },
     }
@@ -1141,7 +1239,9 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
         }
     }
     if (method === 'POST' && path === '/pool/import') return importQueue(input)
-    const cvPath = /^\/pool\/([^/]+)\/(cv|cvs)(?:\/([^/]+)(\/file)?)?$/.exec(path)
+    const packReply = handlePackRoute(method, path, input)
+    if (packReply) return packReply
+    const cvPath = /^\/pool\/([^/]+)\/(cv|cvs)(?:\/([^/]+)(\/file|\/text)?)?$/.exec(path)
     if (cvPath) {
         const row = rows.find(entry => entry.id === decodeURIComponent(cvPath[1] ?? ''))
         if (!row) return fail(404, 'NOT_FOUND', 'Application not found')
@@ -1187,6 +1287,11 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
                 body: cvView(row, run),
             }
         if (run.status !== 'ready') return fail(404, 'NOT_FOUND', 'The CV is not ready')
+        if (cvPath[4] === '/text')
+            return {
+                status: 200,
+                text: cvTextOf(row, run),
+            }
         return {
             status: 200,
             file: {
@@ -1232,7 +1337,30 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
     return null
 }
 
+function packContext(row: Row): PackContext {
+    const vacancy = row.vacancyId ? vacancyForPool(row.vacancyId)?.summary : null
+    const cv = newestReadyCv(row)
+    return {
+        applicationId: row.id,
+        vacancyId: row.vacancyId,
+        title: vacancy?.title ?? row.label ?? 'Engineer',
+        company: vacancy?.company ?? 'the company',
+        matchId: latestDone(row)?.id ?? null,
+        cvId: cv?.id ?? null,
+        cvUrl: cv ? `${CV_PUBLIC}/${row.id}/${fileName(row)}` : null,
+    }
+}
+
+function handlePackRoute(method: string, path: string, body: Body): Reply | null {
+    const route = /^\/pool\/([^/]+)(\/packs?(?:\/.*)?)$/.exec(path)
+    if (!route) return null
+    const row = rows.find(entry => entry.id === decodeURIComponent(route[1] ?? ''))
+    if (!row) return fail(404, 'NOT_FOUND', 'Application not found')
+    return packRoute(packContext(row), method, route[2] ?? '', body)
+}
+
 /** Test hook: the pool is empty. */
 export function clearPool() {
+    resetPacks()
     rows = []
 }

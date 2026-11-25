@@ -153,6 +153,8 @@ type Run = {
 export type Reply = {
     status: number
     body?: unknown
+    /** Plain text instead of JSON (a CV as text). */
+    text?: string
     /** A file instead of JSON (a CV's PDF). */
     file?: {
         type: string
@@ -554,9 +556,33 @@ export function resetVacancies() {
                     required: true,
                 },
                 {
+                    key: 'last_name',
+                    label: 'Last name',
+                    type: 'text',
+                    required: true,
+                },
+                {
+                    key: 'email',
+                    label: 'Email',
+                    type: 'text',
+                    required: true,
+                },
+                {
                     key: 'resume',
                     label: 'Resume',
                     type: 'file',
+                    required: true,
+                },
+                {
+                    key: 'cover_letter',
+                    label: 'Cover letter',
+                    type: 'file',
+                    required: false,
+                },
+                {
+                    key: 'question_salary',
+                    label: 'What are your salary expectations?',
+                    type: 'text',
                     required: true,
                 },
                 {
@@ -570,10 +596,46 @@ export function resetVacancies() {
                     ],
                 },
                 {
+                    key: 'question_sponsorship',
+                    label: 'Will you now or in the future require sponsorship?',
+                    type: 'boolean',
+                    required: true,
+                    options: [
+                        'Yes',
+                        'No',
+                    ],
+                },
+                {
                     key: 'question_why',
                     label: 'Why Northwind?',
                     type: 'textarea',
                     required: false,
+                },
+                {
+                    key: 'question_source',
+                    label: 'How did you hear about this job?',
+                    type: 'text',
+                    required: false,
+                },
+                {
+                    key: 'question_privacy',
+                    label: 'I have read the candidate privacy notice.',
+                    type: 'select',
+                    required: true,
+                    options: [
+                        'Yes',
+                    ],
+                },
+                {
+                    key: 'question_gender',
+                    label: 'Gender',
+                    type: 'select',
+                    required: false,
+                    options: [
+                        'Male',
+                        'Female',
+                        'Decline to self-identify',
+                    ],
                 },
             ],
         },

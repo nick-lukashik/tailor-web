@@ -1654,7 +1654,9 @@
                 "composing": "Writing",
                 "composingNote": "the bullets and the summary for this vacancy",
                 "rendering": "Fitting the pages",
-                "renderingNote": "the PDF shortened until it fits"
+                "renderingNote": "the PDF shortened until it fits",
+                "checking": "Checking",
+                "checkingNote": "each bullet against its case"
             },
             "failed": "Version {version} failed: {reason}. Make it again.",
             "failures": {
@@ -1694,7 +1696,8 @@
                 "composing": "Writing",
                 "rendering": "Fitting",
                 "ready": "Ready",
-                "failed": "Failed"
+                "failed": "Failed",
+                "checking": "Checking"
             },
             "rowState": "CV v{version}: {status}",
             "versions": {
@@ -1711,7 +1714,7 @@
             },
             "compare": {
                 "summary": "Compare two versions",
-                "note": "by what each was made from",
+                "note": "line by line, or by what each was made from",
                 "left": "Version",
                 "right": "with version",
                 "option": "Version {version}",
@@ -1725,12 +1728,197 @@
                 "pages": "Pages",
                 "skills": "Skills of the vacancy",
                 "cases": "Cases · {employment}",
-                "differs": "(differs)"
+                "differs": "(differs)",
+                "byText": "By text",
+                "byPlan": "By plan",
+                "mode": "Compare",
+                "textCaption": "Version {a} against version {b}, line by line",
+                "legend": "− only in version {a} · + only in version {b}",
+                "onlyIn": "only in version {version}:",
+                "counts": "{added, plural, one {# line added} other {# lines added}}, {removed, plural, one {# removed} other {# removed}}",
+                "unchanged": "{count, plural, one {# unchanged line} other {# unchanged lines}}",
+                "showUnchanged": "Show",
+                "same": "The two versions read the same.",
+                "pickTwo": "Choose two different versions.",
+                "loading": "Loading the texts…",
+                "failed": "Could not load the texts.",
+                "retry": "Try again"
+            },
+            "report": {
+                "summary": "How it was checked and fitted",
+                "clear": "nothing flagged",
+                "flaggedCount": "{count, plural, one {# flagged} other {# flagged}}",
+                "check": "{checked, plural, one {# bullet} other {# bullets}} checked against their cases in {rounds, plural, one {# round} other {# rounds}}.",
+                "none": "The check flagged nothing.",
+                "flaggedTitle": "Flagged by the check",
+                "outcomes": {
+                    "rewritten": "rewritten by the check",
+                    "case_text": "printed as the case’s own text"
+                },
+                "fit": "{builds, plural, one {Fitted in # build} other {Fitted in # builds}}; the last page is {fill} full.",
+                "nearMiss": "It only just fitted.",
+                "extras": "Spare cases added to fill the page: {cases}.",
+                "noExtras": "{count, plural, =0 {No spare cases were needed.} one {# spare case was offered; none was needed.} other {# spare cases were offered; none was needed.}}",
+                "noFit": "No fit report for this version."
             }
         },
         "hasCvs": {
             "yes": "Has a CV",
             "no": "No CV yet"
+        },
+        "pack": {
+            "title": "Pack",
+            "lead": "Everything to apply with, in one place: copy what you need and send it yourself.",
+            "make": "Make the pack",
+            "again": "Make it again",
+            "started": "The pack is on its way: about a minute.",
+            "startFailed": "Could not start the pack. Try again.",
+            "noVacancy": "The pack comes once the vacancy is in the base.",
+            "noCv": "No CV yet: the texts will have no CV link. Make the CV first.",
+            "none": "No pack yet: make one to get the form answers and the texts.",
+            "moving": "Pack version {version}: {step}…",
+            "steps": {
+                "queued": "Queued",
+                "queuedNote": "waits for its turn",
+                "writing": "Writing",
+                "writingNote": "the texts and the open answers",
+                "checking": "Checking",
+                "checkingNote": "every claim against the CV and the profile"
+            },
+            "failed": "Pack version {version} failed: {reason}. Make it again.",
+            "meta": "Version {version} · made {made}",
+            "editedAt": "your edits {at}",
+            "language": "In {language}",
+            "languages": {
+                "en": "English",
+                "ru": "Russian"
+            },
+            "where": "Where to apply",
+            "whereNone": "The posting names no form or channel: look at it yourself.",
+            "openForm": "The application form ({source})",
+            "channels": {
+                "form": "Form",
+                "email": "E-mail",
+                "telegram": "Telegram",
+                "link": "Link",
+                "other": "Other"
+            },
+            "newTab": "(opens in a new tab)",
+            "cvLink": "CV link",
+            "cvLinkNote": "The texts carry it; the form takes the PDF.",
+            "cvLinkNone": "No CV link: the pack was made before a CV was ready.",
+            "copyCvLink": "Copy the CV link",
+            "check": "{checked, plural, one {# claim checked} other {# claims checked}} against the CV and the profile; {flagged, plural, =0 {nothing flagged} one {# flagged} other {# flagged}}.",
+            "outcomes": {
+                "rewritten": "rewritten",
+                "kept_with_warning": "kept, with a warning",
+                "emptied": "emptied for you to answer"
+            },
+            "warnings": "Check before sending",
+            "tabs": {
+                "label": "Parts of the pack",
+                "form": "Form answers · {count}",
+                "texts": "Texts"
+            },
+            "copied": "Copied.",
+            "copyFailed": "Could not copy: select the text and copy it.",
+            "form": {
+                "copyAll": "Copy all for this form",
+                "copyAllLabel": "Copy every answer with its question",
+                "counts": "{answered} of {total} answered · {yours, plural, =0 {nothing left for you} one {# left for you} other {# left for you}}",
+                "none": "The vacancy has no form Tailor could read: use the texts.",
+                "required": "required",
+                "options": "Options: {options}",
+                "missingTitle": "Your profile lacks {count, plural, one {a fact} other {# facts}} this form asks for",
+                "missingNote": "Add them to the profile and make the pack again; until then, answer them on the form yourself.",
+                "addFact": "Add {fact} to the profile"
+            },
+            "facts": {
+                "salary": "salary expectations",
+                "notice": "notice period",
+                "start_date": "start date",
+                "work_authorization": "work authorization",
+                "work_authorization_sponsorship": "visa sponsorship",
+                "relocation": "relocation",
+                "work_format": "work format",
+                "languages": "languages"
+            },
+            "sources": {
+                "profile": "From the profile",
+                "facts": "From your facts",
+                "bank": "From your answers bank",
+                "generated": "Written for this vacancy",
+                "missing": "Needs you",
+                "file": "A file",
+                "yourself": "Fill yourself"
+            },
+            "yourself": {
+                "consent": "Tick it on the form yourself: Tailor never agrees for you.",
+                "eeo": "Tailor declines these questions. Pick an answer on the form yourself; it suggests “{answer}”.",
+                "address": "Tailor keeps no address: type it on the form.",
+                "other": "Nothing in your profile answers this: answer it on the form."
+            },
+            "fact": "Your profile has no {fact}.",
+            "files": {
+                "cv": "Upload the CV as a PDF.",
+                "letter": "Upload the cover letter, or paste its text from Texts.",
+                "other": "Upload the file the form asks for.",
+                "downloadCv": "Download the CV PDF",
+                "toTexts": "Go to the texts"
+            },
+            "edited": "Edited",
+            "edit": "Edit",
+            "editFor": "Edit: {what}",
+            "copyFor": "Copy: {what}",
+            "save": "Save",
+            "cancel": "Cancel",
+            "restore": "Restore Tailor’s text",
+            "restoreFor": "Restore Tailor’s text: {what}",
+            "saved": "Saved.",
+            "restored": "Tailor’s text is back.",
+            "saveFailed": "Could not save. Try again.",
+            "notReady": "The pack is being made again: wait for it, then edit.",
+            "editLabel": "Your text for “{what}”",
+            "emptyRestores": "Leave it empty to restore Tailor’s text.",
+            "keep": "Keep in the answers bank",
+            "keepFor": "Keep in the answers bank: {what}",
+            "keepNote": "The next pack takes this answer for a question of this kind, without the model.",
+            "keepKind": "Kind of question",
+            "keepKindPick": "Choose…",
+            "kept": "Kept in your answers bank (profile v{version}).",
+            "keepFailed": "Could not keep it. Try again.",
+            "keepNeedsKind": "Choose the kind of question first.",
+            "classes": {
+                "motivation_company": "Why this company",
+                "motivation_role": "Why this role",
+                "about_self": "About yourself",
+                "source": "How you heard of the job",
+                "experience_proud": "What you are proud of"
+            },
+            "empty": "No answer",
+            "texts": {
+                "coverLetter": "Cover letter",
+                "coverLetterNote": "As a file only when the form asks for one: paste the text, or save it as a PDF.",
+                "email": "E-mail",
+                "emailSubject": "Subject",
+                "emailBody": "Text",
+                "openMail": "Open in your mail app",
+                "openMailTo": "Open in your mail app, to {to}",
+                "telegram": "Telegram",
+                "linkedin": "LinkedIn",
+                "linkedinNote": "A note to the application or a connection request.",
+                "telegramNote": "The first message to a recruiter.",
+                "characters": "{count, plural, one {# character} other {# characters}}",
+                "limit": "{count} of {limit} characters",
+                "limitTelegram": "{count} of {limit} characters, the link aside",
+                "over": "{count} over the limit: shorten it."
+            },
+            "jump": {
+                "label": "On this page",
+                "pack": "Pack",
+                "cv": "CV",
+                "match": "Match"
+            }
         }
     }
 }
