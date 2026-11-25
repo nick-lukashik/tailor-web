@@ -25,7 +25,7 @@ import {
  * rather than a rewrite because API_URL is read at runtime (rewrites are
  * fixed at build time), and so every call carries the request id, the
  * service contract's limits (1 MiB body, 10 s to read it, 10 s for the
- * API; longer for the PDF the backend builds, `RENDER_ROUTES`), an access
+ * API; longer for the PDF the backend builds and the queue import, `SLOW_ROUTES`), an access
  * log line and a contract error when the API is down.
  *
  * Identity (docs/auth.md): the person's access token from the session cookie
@@ -99,11 +99,17 @@ const UPSTREAM_ROUTES = new Set([
     'me',
     'profile',
     'vacancies',
+    'pool',
 ])
 
-/** GETs that wait for tailor-tex (a PDF build, up to 68 s at the gateway): API_RENDER_TIMEOUT_MS. */
-const RENDER_ROUTES = new Set([
-    '/api/profile/cv.pdf',
+/**
+ * Calls the gateway gives more than 10 s, by method and path: API_RENDER_TIMEOUT_MS. The master
+ * CV waits for tailor-tex (up to 68 s at the gateway); the queue import sends a sheet's links to
+ * intake and every row into the pool (30 s at the gateway).
+ */
+const SLOW_ROUTES = new Set([
+    'GET /api/profile/cv.pdf',
+    'POST /api/pool/import',
 ])
 
 const RESPONSE_HEADERS = [
@@ -132,9 +138,9 @@ function errorResponse(status: number, body: ApiErrorBody) {
 async function forward(request: NextRequest, { params }: RouteContext<'/api/[...path]'>) {
     // Both budgets start with the request: a slow body cannot borrow from the API's time.
     const bodyDeadline = AbortSignal.timeout(serverEnv.API_BODY_TIMEOUT_MS)
-    const render = request.method === 'GET' && RENDER_ROUTES.has(request.nextUrl.pathname)
+    const slow = SLOW_ROUTES.has(`${request.method} ${request.nextUrl.pathname}`)
     const upstreamDeadline = AbortSignal.timeout(
-        render ? serverEnv.API_RENDER_TIMEOUT_MS : serverEnv.API_REQUEST_TIMEOUT_MS,
+        slow ? serverEnv.API_RENDER_TIMEOUT_MS : serverEnv.API_REQUEST_TIMEOUT_MS,
     )
     const started = performance.now()
     const requestId = requestIdFrom(request.headers.get(REQUEST_ID_HEADER))

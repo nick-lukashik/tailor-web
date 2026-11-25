@@ -44,6 +44,7 @@ describe('vacancy queries', () => {
     it('pages the list by the cursor of the last page', async () => {
         const page: VacancyList = {
             items: [],
+            total: 40,
             nextCursor: 'c2',
         }
         const { api, fetch } = client(page)

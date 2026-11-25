@@ -194,7 +194,7 @@ export function VacancyCard({ id }: { id: string }) {
                 queryKey: vacancyKeys.lists(),
             })
             void queryClient.invalidateQueries({
-                queryKey: vacancyKeys.facets(),
+                queryKey: vacancyKeys.facetsAll(),
             })
             toast.success(close ? t('card.closed') : t('card.reopened'))
         },

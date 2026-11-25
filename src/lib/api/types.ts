@@ -25,14 +25,10 @@ export type ProfileVersion = JsonOf<paths['/api/v1/profile/versions/{version}'][
 // Vacancies (tailor-api-gateway joins sources, parser and catalog).
 
 /**
- * One entry of an intake: a link, a pasted text, or both. Written here, not taken from the
- * OpenAPI document: there the request's `IntakeItem` is overwritten by the progress item of
- * the same name (two schemas share the id), so `Intake.items` reads as progress items.
+ * One entry of an intake: a link, a pasted text, or both. Partial: `text` has a default,
+ * which openapi-typescript turns into a required field even in a request body.
  */
-export type IntakeEntry = {
-    url?: string
-    text?: string
-}
+export type IntakeEntry = Partial<JsonOf<paths['/api/v1/vacancies/intake']['post']['requestBody']>['items'][number]>
 export type IntakeInput = {
     items: IntakeEntry[]
 }
@@ -54,3 +50,23 @@ export type VacancySkill = VacancyDocument['skills'][number]
 export type VacancyVersion = JsonOf<paths['/api/v1/vacancies/{id}/versions/{version}']['get']['responses'][200]>
 export type VacancyRole = VacancySummary['role']
 export type VacancyRemote = VacancySummary['remote']
+export type VacancyParse = JsonOf<paths['/api/v1/vacancies/{id}/reparse']['post']['responses'][202]>
+
+// The pool: the person's applications (tailor-api-tracker) and their matches (tailor-api-generator).
+
+export type ApplicationList = JsonOf<paths['/api/v1/pool']['get']['responses'][200]>
+export type Application = ApplicationList['items'][number]
+export type ApplicationStatus = Application['status']
+export type ApplicationGroup = NonNullable<Application['group']>
+export type PoolQuery = NonNullable<paths['/api/v1/pool']['get']['parameters']['query']>
+export type CreateApplicationInput = JsonOf<paths['/api/v1/pool']['post']['requestBody']>
+export type UpdateApplicationInput = JsonOf<paths['/api/v1/pool/{id}']['patch']['requestBody']>
+export type ApplicationView = JsonOf<paths['/api/v1/pool/{id}']['get']['responses'][200]>
+export type ApplicationEvent = ApplicationView['history'][number]
+export type Match = NonNullable<ApplicationView['match']>
+export type MatchResult = NonNullable<Match['result']>
+export type MatchRequirement = MatchResult['requirements'][number]
+export type MatchFit = NonNullable<Match['fit']>
+export type AppliedBefore = JsonOf<paths['/api/v1/pool/applied-before']['get']['responses'][200]>
+export type QueueFile = JsonOf<paths['/api/v1/pool/import']['post']['requestBody']>
+export type QueueImport = JsonOf<paths['/api/v1/pool/import']['post']['responses'][200]>

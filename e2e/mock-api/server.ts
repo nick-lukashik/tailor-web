@@ -19,7 +19,8 @@
 //   POST /__mock/profile/bump       saves the current document again, as another tab would (a 409 for the page)
 //   POST /__mock/pdf {"mode"}       "ok" | "busy" (503 with retry-after) | "unprocessable" (422) for GET /api/v1/profile/cv.pdf
 //   GET  /__mock/vacancies/<company> {"id"} of a seeded vacancy (./vacancies.ts)
-//   POST /__mock/vacancies/clear    the base and the intake runs are empty
+//   POST /__mock/vacancies/clear    the base, the intake runs and the pool are empty
+//   POST /__mock/pool/clear         the pool is empty (./pool.ts: applications and matches)
 //   POST /__mock/vacancies/many {"count"}  that many more open vacancies, for paging
 // Intake (./vacancies.ts): a link with "needs-text" cannot be read (403), a text with
 // "!fail" fails to parse once, a link already in the base is a duplicate; each GET of a
@@ -30,6 +31,7 @@ import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { z } from 'zod'
 import { type ProfileDocument, profileDocumentSchema, profileJsonSchema } from '../../src/lib/profile/schema.ts'
+import { clearPool, handlePool, resetPool } from './pool.ts'
 import { seedDocument } from './seed.ts'
 import { addMany, clearVacancies, handleVacancies, resetVacancies, seededVacancy } from './vacancies.ts'
 
@@ -139,6 +141,7 @@ function store(userId: string, document: ProfileDocument, at = new Date()): Vers
 
 function seed() {
     resetVacancies()
+    resetPool()
     profiles = new Map()
     received = []
     pdfMode = 'ok'
@@ -283,6 +286,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if (method === 'GET' && raw === '/__mock/requests') return send(res, 200, received, requestId)
     if (method === 'POST' && raw === '/__mock/vacancies/clear') {
         clearVacancies()
+        clearPool()
+        return ok()
+    }
+    if (method === 'POST' && raw === '/__mock/pool/clear') {
+        clearPool()
         return ok()
     }
     if (method === 'POST' && raw === '/__mock/vacancies/many') {
@@ -356,16 +364,17 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     }
     if (!who.allowed) return fail(res, 403, 'FORBIDDEN', 'Forbidden', requestId)
 
-    if (path.startsWith('/vacancies')) {
+    if (path.startsWith('/vacancies') || path.startsWith('/pool')) {
         let body: unknown
-        if (method === 'POST') {
+        if (method === 'POST' || method === 'PATCH') {
             try {
                 body = await readJson(req, record)
             } catch {
                 return fail(res, 400, 'VALIDATION_FAILED', 'Body is not JSON', requestId)
             }
         }
-        const reply = handleVacancies(method, path, url.searchParams, body)
+        const reply =
+            handleVacancies(method, path, url.searchParams, body) ?? handlePool(method, path, url.searchParams, body)
         if (reply)
             return send(
                 res,

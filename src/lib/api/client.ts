@@ -31,6 +31,8 @@ export type RequestOptions = {
     query?: Record<string, string | number | boolean | null | undefined>
     body?: unknown
     signal?: AbortSignal
+    /** This call's own timeout, for a route the gateway gives longer than the default. */
+    timeoutMs?: number
 }
 
 export type ApiClient = {
@@ -66,10 +68,14 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
     return {
         prefix: options.prefix ?? '',
-        async request<T>(path: string, { method = 'GET', query, body, signal }: RequestOptions = {}) {
+        async request<T>(
+            path: string,
+            { method = 'GET', query, body, signal, timeoutMs: callTimeoutMs }: RequestOptions = {},
+        ) {
             const url = `${options.baseUrl}${path}${search(query)}`
             const started = performance.now()
-            const timeout = AbortSignal.timeout(timeoutMs)
+            const limitMs = callTimeoutMs ?? timeoutMs
+            const timeout = AbortSignal.timeout(limitMs)
             let response: Response
             try {
                 response = await doFetch(url, {
@@ -95,7 +101,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
             } catch (error) {
                 // Cancellation by the caller (e.g. TanStack Query) must stay an abort.
                 if (signal?.aborted) throw error
-                const reason = timeout.aborted ? `Timed out after ${timeoutMs} ms` : String(error)
+                const reason = timeout.aborted ? `Timed out after ${limitMs} ms` : String(error)
                 throw new ApiError(0, 'UNAVAILABLE', reason)
             }
 

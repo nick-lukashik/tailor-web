@@ -13,6 +13,15 @@ import { activeCount, type FilterKey, type ListKey, listOf, set, toggle } from '
 const selectClass =
     'w-full [&_select]:h-11 [&_select]:truncate [&_select]:pr-9 [&_select]:pl-3.5 [&_select]:text-base md:[&_select]:text-sm'
 
+/** "General · 3": an option with the count the facets give it, the bare label while they load. */
+const counted = (label: string, values: VacancyFacets['kind'] | undefined, value: string) => {
+    const count = values?.find(item => item.value === value)?.count
+    return count === undefined ? label : `${label} · ${count}`
+}
+
+/** Locations offered under the field, the most frequent first. */
+const LOCATIONS_SHOWN = 6
+
 /** Facet values shown before "Show all". */
 const SHORT_LIST = 10
 
@@ -90,7 +99,7 @@ function Facet({
 
 /**
  * The filters of the base. Text fields apply after a pause in typing; everything else at
- * once. The facets count the open vacancies of the base, not the current selection.
+ * once. Each facet counts what the other filters select (the API's facets take the filters).
  */
 export function VacancyFiltersPanel({
     filters,
@@ -191,6 +200,31 @@ export function VacancyFiltersPanel({
                         }
                     }}
                 />
+                {(facets?.location.length ?? 0) > 0 && (
+                    <fieldset
+                        aria-label={t('filters.locations')}
+                        className="flex flex-wrap gap-1.5"
+                    >
+                        {facets?.location.slice(0, LOCATIONS_SHOWN).map(item => {
+                            const pressed = filters.location === item.value
+                            return (
+                                <button
+                                    key={item.value}
+                                    type="button"
+                                    aria-pressed={pressed}
+                                    onClick={() => {
+                                        setLocation(pressed ? '' : item.value)
+                                        update('location', pressed ? undefined : item.value)
+                                    }}
+                                    className="inline-flex min-h-9 max-w-full items-center gap-2 border border-line px-2.5 text-xs text-soft outline-none hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background pointer-coarse:min-h-11"
+                                >
+                                    <span className="truncate">{item.value}</span>
+                                    <span className="tabular-nums opacity-70">{item.count}</span>
+                                </button>
+                            )
+                        })}
+                    </fieldset>
+                )}
             </div>
             <div className="grid gap-2">
                 <label
@@ -206,8 +240,12 @@ export function VacancyFiltersPanel({
                     className={selectClass}
                 >
                     <NativeSelectOption value="">{t('filters.any')}</NativeSelectOption>
-                    <NativeSelectOption value="specific">{t('kinds.specific')}</NativeSelectOption>
-                    <NativeSelectOption value="general">{t('kinds.general')}</NativeSelectOption>
+                    <NativeSelectOption value="specific">
+                        {counted(t('kinds.specific'), facets?.kind, 'specific')}
+                    </NativeSelectOption>
+                    <NativeSelectOption value="general">
+                        {counted(t('kinds.general'), facets?.kind, 'general')}
+                    </NativeSelectOption>
                 </NativeSelect>
             </div>
             <div className="grid gap-2">
@@ -224,8 +262,12 @@ export function VacancyFiltersPanel({
                     className={selectClass}
                 >
                     <NativeSelectOption value="">{t('filters.any')}</NativeSelectOption>
-                    <NativeSelectOption value="true">{t('filters.aiYes')}</NativeSelectOption>
-                    <NativeSelectOption value="false">{t('filters.aiNo')}</NativeSelectOption>
+                    <NativeSelectOption value="true">
+                        {counted(t('filters.aiYes'), facets?.aiRequirements, 'true')}
+                    </NativeSelectOption>
+                    <NativeSelectOption value="false">
+                        {counted(t('filters.aiNo'), facets?.aiRequirements, 'false')}
+                    </NativeSelectOption>
                 </NativeSelect>
             </div>
             <div className="grid gap-2">

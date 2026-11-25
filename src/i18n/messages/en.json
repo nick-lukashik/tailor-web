@@ -1003,7 +1003,6 @@
         },
         "heading": "Vacancies",
         "lead": "Every vacancy you add is read, parsed and kept here.",
-        "total": "{count, plural, one {# open vacancy in the base} other {# open vacancies in the base}}",
         "quickAdd": {
             "label": "A link or the text of a vacancy",
             "placeholder": "A link or the text of a vacancy…",
@@ -1096,6 +1095,7 @@
             "primaryTech": "Main technology",
             "tags": "Tags · all of them",
             "location": "Location",
+            "locations": "Frequent locations",
             "locationPlaceholder": "A city or a country…",
             "kind": "Kind",
             "any": "Any",
@@ -1110,7 +1110,7 @@
             "fewer": "Show fewer"
         },
         "list": {
-            "shown": "{more, select, yes {{count} shown, more below} other {{count, plural, one {# vacancy} other {# vacancies}}}}",
+            "shown": "{shown, number} of {total, plural, one {# vacancy} other {# vacancies}}",
             "loading": "Loading vacancies…",
             "failed": "Could not load the vacancies.",
             "retry": "Try again",

@@ -33,24 +33,15 @@ export default async function VacanciesPage({ searchParams }: PageProps<'/vacanc
         serverApi(),
     ])
     const queryClient = getServerQueryClient()
-    const [facets] = await Promise.all([
-        queryClient.query(vacancyQueries.facets(api)).catch(() => null),
+    await Promise.all([
+        queryClient.query(vacancyQueries.facets(api, filters)).catch(() => null),
         queryClient.infiniteQuery(vacancyQueries.list(api, filters)).catch(() => null),
     ])
     return (
         <div className="wrap grid gap-7 py-8">
-            <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-                <div className="grid gap-2">
-                    <h1 className="display text-5xl">{t('heading')}</h1>
-                    <p className="text-sm text-muted-foreground">{t('lead')}</p>
-                </div>
-                {facets && (
-                    <p className="label text-muted-foreground">
-                        {t('total', {
-                            count: facets.total,
-                        })}
-                    </p>
-                )}
+            <header className="grid gap-2">
+                <h1 className="display text-5xl">{t('heading')}</h1>
+                <p className="text-sm text-muted-foreground">{t('lead')}</p>
             </header>
             <QuickAdd />
             <HydrationBoundary state={dehydrate(queryClient)}>

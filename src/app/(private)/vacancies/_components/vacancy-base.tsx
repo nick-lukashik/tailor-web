@@ -37,7 +37,7 @@ export function VacancyBase() {
     const params = useSearchParams()
     const filters = filtersFrom(params)
     const id = useId()
-    const facets = useQuery(vacancyQueries.facets(browserApi))
+    const facets = useQuery(vacancyQueries.facets(browserApi, filters))
     const list = useInfiniteQuery(vacancyQueries.list(browserApi, filters))
     const [search, setSearch] = useState(filters.q ?? '')
 
@@ -125,8 +125,8 @@ export function VacancyBase() {
                 >
                     {list.isSuccess
                         ? t('list.shown', {
-                              count: rows.length,
-                              more: list.hasNextPage ? 'yes' : 'no',
+                              shown: rows.length,
+                              total: list.data.pages[0]?.total ?? rows.length,
                           })
                         : t('list.loading')}
                 </p>
