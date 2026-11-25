@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { type Application } from '@/lib/api/types'
+import { type PoolItem } from '@/lib/api/types'
 import {
     activePoolCount,
     applyPoolFilters,
     facetOf,
-    type PoolRow,
     poolFiltersFrom,
     poolFiltersToSearch,
     rowValue,
@@ -13,7 +12,7 @@ import {
     valuesOf,
 } from './filters'
 
-const row = (id: string, patch: Partial<Application> = {}): Application =>
+const row = (id: string, patch: Partial<PoolItem> = {}): PoolItem =>
     ({
         id,
         vacancyId: `v-${id}`,
@@ -29,17 +28,29 @@ const row = (id: string, patch: Partial<Application> = {}): Application =>
         vacancy: null,
         match: null,
         imported: null,
+        cv: null,
         revision: 1,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
         statusChangedAt: '2026-01-01T00:00:00.000Z',
         ...patch,
-    }) as Application
+    }) as PoolItem
+
+const ready: NonNullable<PoolItem['cv']> = {
+    applicationId: 'a',
+    id: 'cv1',
+    version: 1,
+    status: 'ready',
+    pages: 2,
+    title: 'Engineer',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    finishedAt: '2026-01-01T00:01:00.000Z',
+}
 
 const match = (
     fit: 'strong' | 'partial' | 'weak',
     score: number,
-    extra: Partial<NonNullable<Application['match']>> = {},
+    extra: Partial<NonNullable<PoolItem['match']>> = {},
 ) =>
     ({
         matchId: 'm',
@@ -53,7 +64,7 @@ const match = (
         redFlags: [],
         finishedAt: '2026-01-02T00:00:00.000Z',
         ...extra,
-    }) as NonNullable<Application['match']>
+    }) as NonNullable<PoolItem['match']>
 
 const rows = [
     row('a', {
@@ -155,10 +166,10 @@ describe('pool filters in the address', () => {
 describe('pool rows', () => {
     it('gives each row its value of every set', () => {
         const [a, b, c, d] = rows as [
-            Application,
-            Application,
-            Application,
-            Application,
+            PoolItem,
+            PoolItem,
+            PoolItem,
+            PoolItem,
         ]
         expect(rowValue(a, 'baseCv')).toBe('yes')
         expect(rowValue(b, 'baseCv')).toBe('no')
@@ -173,8 +184,8 @@ describe('pool rows', () => {
             rowValue(
                 {
                     ...a,
-                    hasCv: true,
-                } as PoolRow,
+                    cv: ready,
+                },
                 'hasCv',
             ),
         ).toBe('yes')
@@ -188,13 +199,21 @@ describe('pool rows', () => {
             ],
         })
         const [a, b] = rows as [
-            Application,
-            Application,
+            PoolItem,
+            PoolItem,
         ]
-        const withCv: PoolRow[] = [
+        const withCv: PoolItem[] = [
             {
                 ...a,
-                hasCv: true,
+                cv: ready,
+            },
+            {
+                ...a,
+                id: 'moving',
+                cv: {
+                    ...ready,
+                    status: 'composing',
+                },
             },
             b,
         ]
@@ -214,6 +233,7 @@ describe('pool rows', () => {
                 ],
             }).map(row => row.id),
         ).toEqual([
+            'moving',
             b.id,
         ])
     })

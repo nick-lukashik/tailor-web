@@ -1,4 +1,4 @@
-import { type Application, type ApplicationStatus } from '@/lib/api/types'
+import { type ApplicationStatus, type PoolItem } from '@/lib/api/types'
 
 /**
  * The pool's filters, sorting and counts. The whole pool is read once (a person's pool is
@@ -19,14 +19,6 @@ export const STATUSES = [
     'ghosted',
     'skipped',
 ] as const satisfies readonly ApplicationStatus[]
-
-/**
- * A row with what the pool list does not carry: whether it has a ready CV. The API's rows have no
- * CV yet (a contract gap), so the screen asks each row that can have one (a vacancy and a match).
- */
-export type PoolRow = Application & {
-    hasCv?: boolean
-}
 
 /** A set filter: the values a row has for it. */
 export const SET_KEYS = [
@@ -101,11 +93,11 @@ export const VALUES: Record<Exclude<SetKey, 'priority'>, readonly string[]> = {
  * The generator's flags: `check` is something to ask before applying, not a reason against;
  * every other kind (office, location, salary, profession, language, other) is a red flag.
  */
-export const redFlagsOf = (row: Application) => (row.match?.redFlags ?? []).filter(kind => kind !== 'check')
-export const checksOf = (row: Application) => (row.match?.redFlags ?? []).filter(kind => kind === 'check')
+export const redFlagsOf = (row: PoolItem) => (row.match?.redFlags ?? []).filter(kind => kind !== 'check')
+export const checksOf = (row: PoolItem) => (row.match?.redFlags ?? []).filter(kind => kind === 'check')
 
 /** The value a row has for a set filter. */
-export function rowValue(row: Application, key: SetKey): string {
+export function rowValue(row: PoolItem, key: SetKey): string {
     switch (key) {
         case 'status':
             return row.status
@@ -120,7 +112,8 @@ export function rowValue(row: Application, key: SetKey): string {
         case 'flags':
             return redFlagsOf(row).length > 0 ? 'yes' : checksOf(row).length > 0 ? 'check' : 'no'
         case 'hasCv':
-            return (row as PoolRow).hasCv ? 'yes' : 'no'
+            // The row's newest CV version: "has a CV" once it is ready.
+            return row.cv?.status === 'ready' ? 'yes' : 'no'
         case 'cv':
             return row.cvVariant ?? 'none'
         case 'vacancy':
@@ -128,7 +121,7 @@ export function rowValue(row: Application, key: SetKey): string {
     }
 }
 
-const textOf = (row: Application) =>
+const textOf = (row: PoolItem) =>
     [
         row.label,
         row.vacancy?.title,
@@ -207,7 +200,7 @@ export const activePoolCount = (filters: PoolFilters) =>
     SET_KEYS.reduce((count, key) => count + (filters[key]?.length ?? 0), filters.q ? 1 : 0)
 
 /** Whether a row passes every filter but `except` (the facet being counted). */
-function passes(row: Application, filters: PoolFilters, except?: SetKey): boolean {
+function passes(row: PoolItem, filters: PoolFilters, except?: SetKey): boolean {
     for (const key of SET_KEYS) {
         if (key === except) continue
         const values = filters[key]
@@ -222,7 +215,7 @@ function passes(row: Application, filters: PoolFilters, except?: SetKey): boolea
 }
 
 /** The rows that pass the filters, in the chosen order. */
-export function applyPoolFilters(rows: Application[], filters: PoolFilters): Application[] {
+export function applyPoolFilters(rows: PoolItem[], filters: PoolFilters): PoolItem[] {
     return sortRows(
         rows.filter(row => passes(row, filters)),
         filters.sort ?? 'queue',
@@ -230,7 +223,7 @@ export function applyPoolFilters(rows: Application[], filters: PoolFilters): App
 }
 
 /** Counts of each value of a set among the rows the other filters select: a facet. */
-export function facetOf(rows: Application[], filters: PoolFilters, key: SetKey): Map<string, number> {
+export function facetOf(rows: PoolItem[], filters: PoolFilters, key: SetKey): Map<string, number> {
     const counts = new Map<string, number>()
     for (const row of rows) {
         if (!passes(row, filters, key)) continue
@@ -241,7 +234,7 @@ export function facetOf(rows: Application[], filters: PoolFilters, key: SetKey):
 }
 
 /** The values offered for a set: the fixed ones, or the priorities the rows have, in order. */
-export function valuesOf(rows: Application[], key: SetKey): string[] {
+export function valuesOf(rows: PoolItem[], key: SetKey): string[] {
     if (key !== 'priority')
         return [
             ...VALUES[key],
@@ -274,15 +267,15 @@ const last = Number.POSITIVE_INFINITY
  * `queue` keeps the API's order (group A first, then priority, then the oldest); `priority`
  * puts priority first, then the group; `newest` the latest added; `fit` the best score.
  */
-export function sortRows(rows: Application[], sort: PoolSort): Application[] {
+export function sortRows(rows: PoolItem[], sort: PoolSort): PoolItem[] {
     const order = new Map(
         rows.map((row, index) => [
             row.id,
             index,
         ]),
     )
-    const byQueue = (a: Application, b: Application) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)
-    const group = (row: Application) => (row.group ? GROUP_ORDER.indexOf(row.group) : last)
+    const byQueue = (a: PoolItem, b: PoolItem) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)
+    const group = (row: PoolItem) => (row.group ? GROUP_ORDER.indexOf(row.group) : last)
     const copy = [
         ...rows,
     ]

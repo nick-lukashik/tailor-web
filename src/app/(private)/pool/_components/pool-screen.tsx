@@ -5,7 +5,7 @@ import { Button } from '@nick-lukashik/ui/button'
 import { Input } from '@nick-lukashik/ui/input'
 import { NativeSelect, NativeSelectOption } from '@nick-lukashik/ui/native-select'
 import { Skeleton } from '@nick-lukashik/ui/skeleton'
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2Icon, SlidersHorizontalIcon, TriangleAlertIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -14,7 +14,7 @@ import { useEffect, useId, useState } from 'react'
 import { toast } from 'sonner'
 import { browserApi } from '@/lib/api/browser'
 import { cvMoving, poolApi, poolKeys, poolQueries } from '@/lib/api/pool'
-import { type Application, type ApplicationStatus, type Cv } from '@/lib/api/types'
+import { type ApplicationStatus, type CvSummary, type PoolItem } from '@/lib/api/types'
 import {
     activePoolCount,
     applyPoolFilters,
@@ -24,7 +24,6 @@ import {
     type PoolSort,
     poolFiltersFrom,
     poolFiltersToSearch,
-    type PoolRow as Row,
     redFlagsOf,
     type SetKey,
     SORTS,
@@ -80,22 +79,7 @@ export function PoolScreen() {
     const id = useId()
     const queryClient = useQueryClient()
     const pool = useQuery(poolQueries.entire(browserApi))
-    // Whether each row has a ready CV: asked only of rows that can have one (a vacancy and a match).
-    const candidates = (pool.data?.items ?? []).filter(row => row.vacancyId && row.match)
-    const latestCvs = useQueries({
-        // The versions list answers 200 with none, where "the newest ready" answers 404.
-        queries: candidates.map(row => poolQueries.cvs(browserApi, row.id)),
-    })
-    const cvOf = new Map(
-        candidates.map((row, index) => [
-            row.id,
-            latestCvs[index]?.data?.items.find(item => item.status === 'ready') ?? null,
-        ]),
-    )
-    const all: Row[] = (pool.data?.items ?? []).map(row => ({
-        ...row,
-        hasCv: Boolean(cvOf.get(row.id)),
-    }))
+    const all = pool.data?.items ?? []
     const rows = applyPoolFilters(all, filters)
 
     // Typing settles into the address after a pause; the address (Back, a reset) settles into the field.
@@ -195,9 +179,9 @@ export function PoolScreen() {
             ...poolKeys.all,
             'bulk',
         ],
-        mutationFn: async ({ targets, status }: { targets: Application[]; status: ApplicationStatus }) => {
+        mutationFn: async ({ targets, status }: { targets: PoolItem[]; status: ApplicationStatus }) => {
             const queue = targets.filter(row => row.status !== status)
-            const failed: Application[] = []
+            const failed: PoolItem[] = []
             let done = 0
             const worker = async () => {
                 for (let row = queue.shift(); row; row = queue.shift()) {
@@ -248,14 +232,12 @@ export function PoolScreen() {
     })
     const [bulkStatus, setBulkStatus] = useState<ApplicationStatus>('to_apply')
 
-    // CVs started from here: each row follows its own until it is ready or failed.
-    const [cvStarted, setCvStarted] = useState<ReadonlySet<string>>(new Set())
     const makeCvs = useMutation({
         mutationKey: [
             ...poolKeys.all,
             'bulk-cv',
         ],
-        mutationFn: async (targets: Application[]) => {
+        mutationFn: async (targets: PoolItem[]) => {
             // Only rows with a vacancy and a finished match can have a CV; the rest are said, not sent.
             const queue = targets.filter(row => row.vacancyId && row.match)
             const skipped = targets.length - queue.length
@@ -286,18 +268,11 @@ export function PoolScreen() {
                 failed,
             }
         },
-        onSuccess: ({ started, skipped, failed }) => {
-            setCvStarted(
-                previous =>
-                    new Set([
-                        ...previous,
-                        ...started,
-                    ]),
-            )
-            for (const id of started)
-                void queryClient.invalidateQueries({
-                    queryKey: poolKeys.cvs(id),
-                })
+        onSuccess: ({ skipped, started, failed }) => {
+            // The rows carry their newest CV: the pool is read again and follows them (see `entire`).
+            void queryClient.invalidateQueries({
+                queryKey: poolKeys.entire(),
+            })
             const message = t('bulk.cvStarted', {
                 count: started.length,
                 skipped,
@@ -531,8 +506,6 @@ export function PoolScreen() {
                                     key={row.id}
                                     row={row}
                                     ticked={ticked.has(row.id)}
-                                    cvFollowed={cvStarted.has(row.id)}
-                                    cv={cvOf.get(row.id) ?? null}
                                     onTick={() =>
                                         setTicked(previous => {
                                             const next = new Set(previous)
@@ -678,15 +651,12 @@ function valueLabel(t: Translate, key: SetKey, value: string): string {
     }
 }
 
-/** The CV of a row started from the pool, followed until it is ready or failed. */
-function CvState({ id }: { id: string }) {
+/** The newest CV version of a row: its stage while it moves, then ready or failed. */
+function CvState({ cv }: { cv: CvSummary }) {
     const t = useTranslations('pool.cv')
-    const cvs = useQuery(poolQueries.cvs(browserApi, id))
-    const latest = cvs.data?.items[0]
-    if (!latest) return null
-    const moving = cvMoving(latest)
+    const moving = cvMoving(cv)
     return (
-        <Badge variant={latest.status === 'ready' ? 'ok' : latest.status === 'failed' ? 'danger' : 'info'}>
+        <Badge variant={cv.status === 'ready' ? 'ok' : cv.status === 'failed' ? 'danger' : 'info'}>
             {moving && (
                 <Loader2Icon
                     aria-hidden="true"
@@ -694,8 +664,8 @@ function CvState({ id }: { id: string }) {
                 />
             )}
             {t('rowState', {
-                version: latest.version,
-                status: t(`statuses.${latest.status}`),
+                version: cv.version,
+                status: t(`statuses.${cv.status}`),
             })}
         </Badge>
     )
@@ -705,14 +675,10 @@ function PoolRow({
     row,
     ticked,
     onTick,
-    cvFollowed,
-    cv,
 }: {
-    row: Application
+    row: PoolItem
     ticked: boolean
     onTick: () => void
-    cvFollowed: boolean
-    cv: Cv | null
 }) {
     const t = useTranslations('pool')
     const format = useFormatter()
@@ -793,18 +759,7 @@ function PoolRow({
                         </Badge>
                     )}
                     {row.sameAs && <Badge variant="secondary">{t('vacancyStates.same')}</Badge>}
-                    {cvFollowed ? (
-                        <CvState id={row.id} />
-                    ) : (
-                        cv && (
-                            <Badge variant="ok">
-                                {t('cv.rowState', {
-                                    version: cv.version,
-                                    status: t('cv.statuses.ready'),
-                                })}
-                            </Badge>
-                        )
-                    )}
+                    {row.cv && <CvState cv={row.cv} />}
                     {!row.vacancyId && !row.sameAs && <Badge variant="info">{t('vacancyStates.waiting')}</Badge>}
                 </div>
                 {row.match && row.match.missingSkills.length > 0 && (
