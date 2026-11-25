@@ -10,6 +10,7 @@
         "label": "Main",
         "language": "Language",
         "vacancies": "Vacancies",
+        "pool": "Applications",
         "profile": "Profile",
         "account": "Account",
         "signOut": "Sign out",
@@ -1328,6 +1329,306 @@
                     "link": "Link",
                     "other": "Other"
                 }
+            },
+            "reparse": {
+                "button": "Parse again",
+                "status": {
+                    "queued": "A new parse is queued…",
+                    "running": "Parsing again…",
+                    "succeeded": "Parsed.",
+                    "failed": "The parse failed."
+                },
+                "done": "Parsed again: the card shows the new result.",
+                "parseFailed": "The new parse failed; the card keeps the previous one.",
+                "busy": "A parse is under way already.",
+                "failed": "Could not start a new parse. Try again."
+            }
+        },
+        "pool": {
+            "add": "To applications",
+            "addFor": "To applications: {name}",
+            "inPool": "In applications",
+            "inPoolFor": "In applications: {name}",
+            "added": "Added to applications: {name}",
+            "open": "Open",
+            "already": "It is in your applications already.",
+            "failed": "Could not add it. Try again."
+        }
+    },
+    "pool": {
+        "meta": {
+            "title": "Applications",
+            "description": "The vacancies you took: where each stands and how well it fits."
+        },
+        "heading": "Applications",
+        "lead": "The vacancies you took from the base: where each one stands, its group and how well your profile covers it.",
+        "importLink": "Import the queue",
+        "statusAll": "All",
+        "groupNamed": "Group {group}",
+        "flags": "{count, plural, one {# red flag} other {# red flags}}",
+        "missing": "Missing: {skills}",
+        "statuses": {
+            "new": "New",
+            "to_apply": "To apply",
+            "applied": "Applied",
+            "hr": "HR interview",
+            "tech": "Tech interview",
+            "final": "Final",
+            "offer": "Offer",
+            "rejected": "Rejected",
+            "ghosted": "No answer",
+            "skipped": "Skipped"
+        },
+        "groups": {
+            "none": "No group"
+        },
+        "priorities": {
+            "value": "P{priority}",
+            "none": "No priority"
+        },
+        "fits": {
+            "strong": "Strong",
+            "partial": "Partial",
+            "weak": "Weak",
+            "none": "Not matched"
+        },
+        "baseCvs": {
+            "yes": "Base CV fits",
+            "no": "Base CV falls short",
+            "unknown": "Not matched"
+        },
+        "flagsFilter": {
+            "yes": "With red flags",
+            "no": "No red flags"
+        },
+        "cvVariants": {
+            "with_ai_only": "With the AI part",
+            "without_ai_only": "Without the AI part",
+            "none": "Not chosen"
+        },
+        "vacancyStates": {
+            "ready": "In the base",
+            "waiting": "Waits for its vacancy",
+            "same": "Repeats another"
+        },
+        "filters": {
+            "label": "Filters",
+            "status": "Statuses",
+            "group": "Group",
+            "priority": "Priority",
+            "fit": "Fit",
+            "baseCv": "Base CV",
+            "flags": "Red flags",
+            "cv": "CV variant",
+            "vacancy": "Vacancy",
+            "search": "Search applications",
+            "searchPlaceholder": "A company, a title, a skill or a word of the notes…",
+            "reset": "Reset filters"
+        },
+        "sort": {
+            "label": "Sort",
+            "queue": "Queue",
+            "priority": "Priority",
+            "newest": "Newest",
+            "fit": "Best fit"
+        },
+        "list": {
+            "shown": "{shown, number} of {total, plural, one {# application} other {# applications}}",
+            "loading": "Loading applications…",
+            "failed": "Could not load the applications.",
+            "retry": "Try again",
+            "empty": "No applications yet: take vacancies from the base or import the old queue.",
+            "toBase": "Go to the base",
+            "nothingFound": "No application matches these filters.",
+            "more": "{count, plural, one {Show # more} other {Show # more}}",
+            "untitled": "No title"
+        },
+        "bulk": {
+            "label": "Change of status",
+            "selected": "{count, plural, one {# chosen} other {# chosen}}",
+            "status": "New status",
+            "apply": "Change status",
+            "clear": "Clear the choice",
+            "all": "{count, plural, one {Choose the # shown} other {Choose all # shown}}",
+            "tick": "Choose {name}",
+            "done": "{count, plural, =0 {Nothing to change: they are all «{status}» already.} one {# application is now «{status}».} other {# applications are now «{status}».}}",
+            "partly": "Changed {done}; {failed} could not be changed (changed elsewhere?) and stay chosen."
+        },
+        "application": {
+            "meta": {
+                "title": "Application",
+                "description": "An application: the vacancy, where it stands, the match with the profile."
+            },
+            "loading": "Loading the application…",
+            "notFound": "There is no such application.",
+            "failed": "Could not load the application.",
+            "back": "All applications",
+            "card": "The vacancy card",
+            "waiting": "The vacancy of this row is still being read or parsed; the match comes when it is in the base.",
+            "sameAs": "This row repeats <link>another application</link> for the same vacancy.",
+            "unavailable": "The matches are not answering just now: the match may be missing.",
+            "before": "Applied to this company before",
+            "beforeNone": "No earlier application to this company.",
+            "repeats": "{count, plural, one {# row repeats this one} other {# rows repeat this one}}"
+        },
+        "edit": {
+            "title": "Yours",
+            "status": "Status",
+            "group": "Group",
+            "priority": "Priority",
+            "priorityHelp": "1 is the first; empty for none.",
+            "priorityRange": "Priority is a whole number from 1 to 100.",
+            "cv": "CV variant",
+            "notes": "Notes",
+            "notesPlaceholder": "What to keep in mind for this one…",
+            "save": "Save",
+            "saved": "Saved.",
+            "unsaved": "Unsaved changes",
+            "clean": "Everything is saved",
+            "conflict": "It was changed elsewhere meanwhile: reload the page to see it, then change it again.",
+            "refused": "Not saved: {details}",
+            "failed": "Could not save. Try again."
+        },
+        "history": {
+            "title": "History",
+            "bySystem": "by Tailor",
+            "kinds": {
+                "created": "Added",
+                "imported": "Imported",
+                "linked": "Linked to its vacancy",
+                "same_as": "Marked as a repeat",
+                "match": "Matched",
+                "status": "Status",
+                "group": "Group",
+                "priority": "Priority",
+                "notes": "Notes changed",
+                "cv": "CV variant"
+            }
+        },
+        "match": {
+            "title": "Match with the profile",
+            "run": "Match",
+            "again": "Match again",
+            "started": "Matching: it takes a minute.",
+            "startFailed": "Could not start a match. Try again.",
+            "noVacancy": "There is no vacancy to match yet.",
+            "moving": {
+                "queued": "A match is queued…",
+                "running": "Matching…"
+            },
+            "failed": "The last match failed ({code}).",
+            "none": "Not matched yet.",
+            "noneWaiting": "The match comes when the vacancy is in the base.",
+            "counts": "Must requirements: {closed} closed, {partial} partly, {missing} not, of {must}",
+            "group": {
+                "title": "Group",
+                "suggested": "Tailor suggests",
+                "set": "set",
+                "model": "The model alone: {group}. {reason}",
+                "take": "Set group {group}"
+            },
+            "baseCv": {
+                "title": "Base CV",
+                "yes": "Covers every must requirement",
+                "no": "Does not cover every must requirement",
+                "withAi": "The variant with the AI part.",
+                "withoutAi": "The variant without the AI part.",
+                "uncovered": "Not covered: {list}",
+                "skills": "Skills it does not name: {list}"
+            },
+            "flags": {
+                "title": "{count, plural, =0 {Red flags} one {# red flag} other {# red flags}}",
+                "none": "No red flags.",
+                "by": {
+                    "code": "found by a rule",
+                    "model": "found by the model"
+                },
+                "kinds": {
+                    "office": "Office",
+                    "location": "Location",
+                    "salary": "Salary",
+                    "profession": "Profession",
+                    "language": "Language",
+                    "other": "Other"
+                }
+            },
+            "quote": "The posting: “{quote}”",
+            "skills": {
+                "missing": "Missing required skills",
+                "nice": "Missing nice-to-have skills",
+                "noneMissing": "None."
+            },
+            "caseUnknown": "a case the profile no longer has",
+            "requirements": {
+                "title": "{count, plural, one {# requirement} other {# requirements}}",
+                "caption": "Requirements and the cases that cover them",
+                "id": "ID",
+                "text": "Requirement and why",
+                "coverage": "Covered",
+                "cases": "By cases",
+                "baseCv": "Base CV",
+                "inBaseCv": "In the base CV",
+                "notInBaseCv": "Not in the base CV"
+            },
+            "coverage": {
+                "closed": "Covered",
+                "partial": "Partly",
+                "missing": "Not covered"
+            },
+            "versions": {
+                "title": "How it was matched",
+                "model": "Model",
+                "prompt": "Prompt",
+                "promptValue": "version {prompt} · format {format}",
+                "inputs": "Inputs",
+                "inputsValue": "profile v{profile} · vacancy v{vacancy}",
+                "at": "Finished",
+                "reused": "the answer of an earlier match for the same versions"
+            }
+        },
+        "import": {
+            "meta": {
+                "title": "Import the queue",
+                "description": "The old queue sheet into applications and its links into the base."
+            },
+            "crumb": "Import",
+            "heading": "Import the queue",
+            "lead": "A JSON export of the old queue sheet: every row becomes an application with its group, priority, status and notes; its links go to the base. A second import refreshes the sheet columns and keeps what you changed here.",
+            "intake": {
+                "label": "Links to the base",
+                "new": "Only new links",
+                "newHelp": "Rows the pool already has a raw item for are not read again.",
+                "all": "Every link",
+                "allHelp": "Every link is read again: slower, for a sheet whose links changed."
+            },
+            "help": "{ rows: [{ number, group, priority, vacancy, url, status, notes, … }] }, up to 1000 rows and 1 MB.",
+            "fileLabel": "JSON file of the queue",
+            "choose": "Choose a file",
+            "chosen": "File: {name}",
+            "working": "Importing: up to half a minute…",
+            "errors": {
+                "tooLarge": "The file is over 1 MB.",
+                "notJson": "This file is not valid JSON.",
+                "notQueue": "This is not a queue: it needs rows, each with its number.",
+                "refused": "Not imported: {details}",
+                "slow": "The import did not answer in time. Open the applications in a minute: what was done stays.",
+                "failed": "Could not import. Try again."
+            },
+            "result": {
+                "title": "{count, plural, one {# row imported} other {# rows imported}}",
+                "pool": "Applications",
+                "created": "{created} new, {updated} refreshed",
+                "outcomes": {
+                    "linked": "Linked to a vacancy of the base",
+                    "waiting": "Wait for their vacancy",
+                    "same_as": "Repeat another application",
+                    "no_vacancy": "Without a link"
+                },
+                "open": "Open the applications",
+                "intake": "Links to the base",
+                "sent": "{sent} sent to be read, {kept} already known",
+                "run": "Intake {number}",
+                "refused": "{count, plural, one {# row was not sent} other {# rows were not sent}}"
             }
         }
     }

@@ -10,11 +10,15 @@ import { type Account } from '@/lib/session/session'
 import { cn } from '@/lib/utils'
 import { LocaleSwitch } from './locale-switch'
 
-/** The screens of Tailor; the next ones (applications) join this list as they are built. */
+/** The screens of Tailor, in the order of the work: the base, the person's pool, the profile. */
 const links = [
     {
         href: '/vacancies',
         label: 'vacancies',
+    },
+    {
+        href: '/pool',
+        label: 'pool',
     },
     {
         href: '/profile',

@@ -14,7 +14,9 @@ import { type VacancyDocument, type VacancySkill, type VacancyView } from '@/lib
 import { vacanciesApi, vacancyKeys, vacancyQueries } from '@/lib/api/vacancies'
 import { cn } from '@/lib/utils'
 import { shortLink } from '@/lib/vacancies/intake'
+import { AddToPool } from '../../_components/add-to-pool'
 import { usePlace, VacancyBadges } from '../../_components/vacancy-facts'
+import { Reparse } from './reparse'
 import { RequirementsTable } from './requirements-table'
 
 const VERSION_PARAM = 'version'
@@ -319,6 +321,11 @@ export function VacancyCard({ id }: { id: string }) {
                             </a>
                         </Button>
                     )}
+                    <AddToPool
+                        vacancyId={vacancy.id}
+                        name={title}
+                    />
+                    <Reparse id={vacancy.id} />
                     <Button
                         type="button"
                         variant={closed ? 'default' : 'ghost'}

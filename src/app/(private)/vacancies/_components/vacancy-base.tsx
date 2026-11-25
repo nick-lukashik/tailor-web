@@ -14,6 +14,7 @@ import { browserApi } from '@/lib/api/browser'
 import { type VacancySummary } from '@/lib/api/types'
 import { type VacancyFilters, vacancyQueries } from '@/lib/api/vacancies'
 import { activeCount, filtersFrom, filtersToSearch, set } from '@/lib/vacancies/filters'
+import { AddToPool } from './add-to-pool'
 import { usePlace, VacancyBadges } from './vacancy-facts'
 import { VacancyFiltersPanel } from './vacancy-filters'
 
@@ -258,11 +259,18 @@ function VacancyRow({ vacancy }: { vacancy: VacancySummary }) {
                     </p>
                 )}
             </div>
-            <p className="label text-muted-foreground sm:text-right">
-                {format.dateTime(new Date(vacancy.createdAt), {
-                    dateStyle: 'medium',
-                })}
-            </p>
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-1 sm:grid sm:justify-items-end">
+                <p className="label text-muted-foreground">
+                    {format.dateTime(new Date(vacancy.createdAt), {
+                        dateStyle: 'medium',
+                    })}
+                </p>
+                <AddToPool
+                    vacancyId={vacancy.id}
+                    name={title}
+                    className="-mr-2"
+                />
+            </div>
         </li>
     )
 }
