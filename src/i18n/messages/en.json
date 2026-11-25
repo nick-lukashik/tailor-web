@@ -15,7 +15,8 @@
         "account": "Account",
         "signOut": "Sign out",
         "signedInAs": "Signed in as {name}",
-        "menu": "Menu"
+        "menu": "Menu",
+        "today": "Today"
     },
     "footer": {
         "version": "Version {version}",
@@ -1509,7 +1510,8 @@
                 "priority": "Priority",
                 "notes": "Notes changed",
                 "cv": "CV variant"
-            }
+            },
+            "byInterview": "moved by an interview"
         },
         "match": {
             "title": "Match with the profile",
@@ -1599,7 +1601,7 @@
                 "description": "The old queue sheet into applications and its links into the base."
             },
             "crumb": "Import",
-            "heading": "Import the queue",
+            "heading": "Import the sheets",
             "lead": "A JSON export of the old queue sheet: every row becomes an application with its group, priority, status and notes; its links go to the base. A second import refreshes the sheet columns and keeps what you changed here.",
             "intake": {
                 "label": "Links to the base",
@@ -1636,7 +1638,44 @@
                 "sent": "{sent} sent to be read, {kept} already known",
                 "run": "Intake {number}",
                 "refused": "{count, plural, one {# row was not sent} other {# rows were not sent}}"
-            }
+            },
+            "sheets": {
+                "title": "The other sheets",
+                "lead": "A JSON export of «Воронка», «Собеседования» and «Почта: тесты и интервью» ({ funnel, interviews, tasks }). Rows imported before are kept; a period of the funnel takes the new figures.",
+                "choose": "Choose a file",
+                "file": "File: {name}",
+                "rows": "{funnel} funnel rows, {interviews} interviews, {tasks} tasks",
+                "notSheets": "This is not an export of the sheets: it needs funnel, interviews or tasks.",
+                "notJson": "This file is not JSON.",
+                "start": "Import the sheets",
+                "running": "Importing: up to half a minute…",
+                "failed": "The import failed: {reason}",
+                "timeout": "The import ran out of time; what was done stays. Import the file again to finish.",
+                "result": {
+                    "title": "Imported",
+                    "funnel": "Funnel: {created} new, {updated} updated, {refused} not read",
+                    "interviews": "Interviews: {created} new, {kept} kept, {refused} not read",
+                    "tasks": "Tasks: {created} new, {kept} kept, {refused} not read",
+                    "applications": "{count, plural, =0 {No application made.} one {# application made for a company with none.} other {# applications made for companies with none.}}",
+                    "linked": "{count, plural, =0 {No task joined an application.} one {# task joined its application.} other {# tasks joined their applications.}}",
+                    "moved": "{count, plural, =0 {No status moved.} one {# status moved on by an interview.} other {# statuses moved on by interviews.}}",
+                    "problems": "Rows it could not read",
+                    "problemSheet": "{sheet}: {problem}",
+                    "problemRow": "{sheet}, row {row}: {problem}",
+                    "sheets": {
+                        "funnel": "Funnel",
+                        "interviews": "Interviews",
+                        "tasks": "Tasks"
+                    },
+                    "toToday": "To today",
+                    "toFunnel": "To the funnel"
+                },
+                "queueTitle": "The queue",
+                "fileLabel": "The sheets’ JSON file",
+                "tooLarge": "The file is over 1 MB: export fewer rows.",
+                "another": "Choose another file"
+            },
+            "pageLead": "Your old spreadsheet, sheet by sheet: the queue into the applications and the base, the funnel, interviews and mail tasks into the agenda."
         },
         "cv": {
             "title": "CV",
@@ -1926,8 +1965,359 @@
                 "label": "On this page",
                 "pack": "Pack",
                 "cv": "CV",
-                "match": "Match"
+                "match": "Match",
+                "interviews": "Interviews",
+                "tasks": "Mail tasks"
             }
+        },
+        "nav": {
+            "label": "Parts of the applications",
+            "list": "All applications",
+            "funnel": "Funnel",
+            "interviews": "Interviews",
+            "tasks": "Mail tasks",
+            "needsText": "Needs text",
+            "settings": "Settings",
+            "import": "Import"
+        }
+    },
+    "today": {
+        "meta": {
+            "title": "Today",
+            "description": "The day: where to apply, who to remind, interviews and mail tasks."
+        },
+        "heading": "Today",
+        "date": "{date} · times in {zone}",
+        "error": "Could not load the day.",
+        "retry": "Try again",
+        "unavailable": {
+            "generator": "The CV service did not answer: the CVs of the list may be missing.",
+            "sources": "The sources did not answer: the count of links waiting for a text is unknown."
+        },
+        "apply": {
+            "title": "Apply today",
+            "lead": "In triage order: group A first, then priority, then fit, each group within its limit.",
+            "empty": "Nothing to apply to now: the limits of the day are reached, or the queue is empty.",
+            "listLabel": "Applications to apply to today",
+            "openPack": "Open the pack",
+            "openPackFor": "Open the pack: {name}",
+            "markApplied": "Mark applied",
+            "markAppliedFor": "Mark applied: {name}",
+            "marked": "{name}: applied at {time}.",
+            "undo": "Undo",
+            "undone": "{name} is back to «{status}».",
+            "failed": "Could not change it. Try again.",
+            "conflict": "It was changed elsewhere: the list is read again.",
+            "noCv": "No CV yet",
+            "cv": "CV v{version}",
+            "overLimit": "{count, plural, one {# more waits for another day: over the limits.} other {# more wait for another day: over the limits.}}",
+            "more": "{count, plural, one {# more in the queue.} other {# more in the queue.}}",
+            "toPool": "All applications",
+            "untriaged": "{count, plural, one {# application has no group yet:} other {# applications have no group yet:}}",
+            "setGroups": "set their groups"
+        },
+        "limits": {
+            "title": "Today’s limits",
+            "label": "Group {group}",
+            "free": "{count} today, no limit",
+            "of": "{count} of {limit}",
+            "closed": "not today",
+            "full": "limit reached",
+            "day": "{count} applied today in all",
+            "dayLeft": "{left, plural, =0 {the day’s total is reached} one {# more today in all} other {# more today in all}}",
+            "settings": "Change the limits"
+        },
+        "followUps": {
+            "title": "No answer?",
+            "lead": "Applications with nothing new for a while and no interview ahead: remind them, or set where they stand. Tailor never changes the status itself.",
+            "empty": "Nobody to remind: every live application moved recently.",
+            "listLabel": "Applications with no answer",
+            "silent": "{count, plural, one {quiet for # day} other {quiet for # days}}",
+            "wrote": "I followed up",
+            "wroteFor": "I followed up: {name}",
+            "noted": "{name}: the count starts again.",
+            "status": "Status",
+            "statusFor": "Status of {name}",
+            "statusSaved": "{name} is now «{status}»."
+        },
+        "interviews": {
+            "title": "Interviews",
+            "today": "Today",
+            "tomorrow": "Tomorrow",
+            "none": "None.",
+            "all": "All interviews"
+        },
+        "tasks": {
+            "title": "Open mail tasks",
+            "none": "No open tasks.",
+            "all": "All tasks"
+        },
+        "needsText": {
+            "title": "Links waiting for a text",
+            "count": "{count, plural, =0 {No link waits for a text.} one {# link waits for a text.} other {# links wait for a text.}}",
+            "open": "Paste their texts"
+        }
+    },
+    "agenda": {
+        "stages": {
+            "hr": "HR screen",
+            "tech": "Tech interview",
+            "live_coding": "Live coding",
+            "test_task": "Test task",
+            "final": "Final",
+            "offer": "Offer"
+        },
+        "results": {
+            "waiting": "Waiting",
+            "passed": "Passed",
+            "rejected": "Rejected",
+            "ghosted": "No answer",
+            "cancelled": "Cancelled",
+            "none": "Not yet"
+        },
+        "kinds": {
+            "live_process": "Live process",
+            "test": "Test",
+            "ai_interview": "AI interview",
+            "video_interview": "Video interview",
+            "form": "Form",
+            "homework": "Homework",
+            "caution": "Caution",
+            "other": "Other"
+        },
+        "taskStatuses": {
+            "todo": "To do",
+            "done": "Done",
+            "skipped": "Skipped"
+        },
+        "noTime": "time not set",
+        "timeRange": "{start}–{end}",
+        "noApplication": "no application",
+        "newTab": "(opens in a new tab)",
+        "funnel": {
+            "meta": {
+                "title": "Funnel",
+                "description": "The weekly funnel of the applications against the goals."
+            },
+            "heading": "Funnel",
+            "lead": "Week by week, Monday to Sunday in {zone}: applications, HR screens, tech interviews, tech passed, offers, and the conversions against your goals.",
+            "error": "Could not load the funnel.",
+            "retry": "Try again",
+            "figures": {
+                "applied": "Applications",
+                "hr": "HR",
+                "tech": "Tech",
+                "passed": "Tech passed",
+                "offers": "Offers"
+            },
+            "conversions": {
+                "appliedToHr": "Application → HR",
+                "hrToTech": "HR → tech",
+                "techPassed": "Tech passed"
+            },
+            "total": {
+                "title": "Since {from}",
+                "figuresLabel": "The figures since {from}"
+            },
+            "goal": "goal {goal}",
+            "below": "below the goal",
+            "met": "on goal",
+            "noData": "no data yet",
+            "meterLabel": "{name}: {value}, goal {goal}, {state}",
+            "chart": {
+                "title": "Applications per week",
+                "note": "White: counted by Tailor. Grey: from the sheet, where its cell was filled.",
+                "bar": "Week of {week}: {count} applications{source}",
+                "fromSheet": ", from the sheet",
+                "empty": "No applications in these weeks yet."
+            },
+            "table": {
+                "caption": "The funnel by week",
+                "week": "Week",
+                "weekValue": "{from} – {to}",
+                "both": "{figure} (sheet {recorded}, Tailor {counted})",
+                "sheetRow": "sheet: {labels}",
+                "current": "this week",
+                "belowMark": "below the goal",
+                "sources": "sheet {recorded} · Tailor {counted}"
+            },
+            "periods": {
+                "title": "Before Tailor",
+                "note": "The sheet’s estimate of months, kept apart from the counted weeks and their total.",
+                "estimate": "Estimate",
+                "caption": "Periods recorded in the sheet",
+                "period": "Period"
+            }
+        },
+        "interviews": {
+            "meta": {
+                "title": "Interviews",
+                "description": "Every interview with its application, upcoming and past."
+            },
+            "heading": "Interviews",
+            "lead": "Every interview with its application. Add one on its application; a stage or a result moves the application on.",
+            "error": "Could not load the interviews.",
+            "retry": "Try again",
+            "upcoming": "Upcoming",
+            "past": "Past",
+            "noneUpcoming": "Nothing ahead.",
+            "nonePast": "No past interviews.",
+            "issues": "Where it went wrong",
+            "reason": "Reason of a no",
+            "next": "Next step",
+            "edit": "Edit",
+            "editFor": "Edit the interview: {name}",
+            "block": {
+                "title": "Interviews",
+                "none": "No interviews yet.",
+                "add": "Add an interview"
+            },
+            "form": {
+                "addTitle": "Add an interview",
+                "editTitle": "Edit the interview",
+                "description": "{name}. A stage or a result moves the application on when it is behind.",
+                "day": "Day",
+                "time": "Starts",
+                "endTime": "Ends",
+                "timeHelp": "Empty when only the day is known.",
+                "timeZone": "Time zone",
+                "timeZoneHelp": "The zone the time was agreed in, as Europe/Berlin.",
+                "stage": "Stage",
+                "result": "Result",
+                "issues": "Where it went wrong",
+                "issuesHelp": "A topic or a task that did not go well.",
+                "reason": "Reason of a no",
+                "reasonHelp": "As they said it.",
+                "next": "Next step",
+                "nextHelp": "What happens next and when.",
+                "save": "Save",
+                "add": "Add",
+                "cancel": "Cancel",
+                "close": "Close",
+                "saved": "The interview is saved.",
+                "moved": "The application is now «{status}».",
+                "conflict": "The interview was changed elsewhere: it is read again.",
+                "failed": "Could not save. Try again.",
+                "dayRequired": "Choose a day.",
+                "timeInvalid": "A time as 13:30.",
+                "endBeforeStart": "The end is before the start.",
+                "endWithoutStart": "Set the start too."
+            },
+            "zone": "Times in {zone}."
+        },
+        "tasks": {
+            "meta": {
+                "title": "Mail tasks",
+                "description": "Tests, video interviews and forms from mail."
+            },
+            "heading": "Mail tasks",
+            "lead": "Tests, video interviews and forms from mail, the oldest mail first. A task belongs to an application, or stands on its own with the company.",
+            "error": "Could not load the tasks.",
+            "retry": "Try again",
+            "filter": {
+                "label": "Which tasks",
+                "open": "Open",
+                "all": "All"
+            },
+            "none": "No tasks here.",
+            "listLabel": "Tasks",
+            "add": "Add a task",
+            "received": "received {date}",
+            "due": "due {date}",
+            "overdue": "overdue",
+            "openMail": "The mail",
+            "done": "Done",
+            "doneFor": "Done: {ask}",
+            "reopen": "Reopen",
+            "reopenFor": "Reopen: {ask}",
+            "edit": "Edit",
+            "editFor": "Edit the task: {ask}",
+            "statusSaved": "«{ask}» is now «{status}».",
+            "block": {
+                "title": "Mail tasks",
+                "none": "No tasks for this application."
+            },
+            "form": {
+                "addTitle": "Add a task",
+                "editTitle": "Edit the task",
+                "description": "A test, a video interview or a form from mail.",
+                "ask": "What they ask",
+                "askHelp": "In a line: “A take-home test”.",
+                "todo": "What to do",
+                "kind": "Kind",
+                "status": "Status",
+                "application": "Application",
+                "applicationNone": "None: a company on its own",
+                "company": "Company",
+                "companyHelp": "When the task belongs to no application.",
+                "receivedOn": "Received",
+                "dueOn": "Due",
+                "link": "Link to the mail",
+                "linkHelp": "An address that starts with https://",
+                "save": "Save",
+                "add": "Add",
+                "cancel": "Cancel",
+                "close": "Close",
+                "saved": "The task is saved.",
+                "conflict": "The task was changed elsewhere: it is read again.",
+                "failed": "Could not save. Try again.",
+                "askRequired": "Say what they ask.",
+                "linkInvalid": "A link starts with http:// or https://."
+            }
+        },
+        "needsText": {
+            "meta": {
+                "title": "Needs text",
+                "description": "Links that could not be read, waiting for the vacancy’s text."
+            },
+            "heading": "Needs text",
+            "lead": "Links the reader could not open. Paste the vacancy’s text and Tailor goes on from it; the applications waiting on them come first, in triage order.",
+            "error": "Could not load the links.",
+            "retry": "Try again",
+            "none": "No link waits for a text.",
+            "listLabel": "Links waiting for a text",
+            "count": "{count, plural, one {# link} other {# links}}",
+            "waitingFor": "Waits for it:",
+            "noApplication": "No application waits on it.",
+            "why": "Why: {reason}",
+            "added": "added {date}",
+            "paste": "Paste the text",
+            "pasteFor": "Paste the text: {link}",
+            "attached": "The text is in: the vacancy is being parsed.",
+            "failed": "Could not attach the text. Try again.",
+            "openLink": "Open the link"
+        },
+        "settings": {
+            "meta": {
+                "title": "Settings",
+                "description": "The rules of the day and the goals of the funnel."
+            },
+            "heading": "Settings",
+            "lead": "The rules of the day: when to remind, the goals of the funnel and how many applications a day.",
+            "error": "Could not load the settings.",
+            "retry": "Try again",
+            "timeZone": "Time zone",
+            "timeZoneHelp": "Days and weeks are counted in it, as Asia/Tbilisi.",
+            "followUpDays": "Days before “No answer?”",
+            "followUpDaysHelp": "An application at applied or further with nothing new for this many days shows up in Today. 1 to 90.",
+            "goals": {
+                "title": "Goals of the funnel",
+                "help": "In percent, 0 to 100."
+            },
+            "limits": {
+                "title": "Applications a day",
+                "help": "Empty: no limit. 0: none that day.",
+                "group": "Group {group}",
+                "weekday": "All groups, Monday to Friday",
+                "weekend": "All groups, Saturday and Sunday"
+            },
+            "save": "Save",
+            "saved": "The settings are saved.",
+            "failed": "Could not save. Try again.",
+            "unchanged": "Nothing changed yet.",
+            "range": "{min} to {max}.",
+            "whole": "A whole number.",
+            "zoneInvalid": "A zone such as Europe/Berlin."
         }
     }
 }

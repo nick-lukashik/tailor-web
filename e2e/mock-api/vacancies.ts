@@ -1561,7 +1561,7 @@ export function seedNeedsText(urls: string[]): string[] {
     return run.items.map(item => item.rawId)
 }
 
-const url403 = (url: string | null) => (url?.includes('t.me') ? 'login_wall' : 'http_403')
+const url403 = (url: string | null) => (url?.includes('t.me') ? 'blocked' : 'http_403')
 
 /** `GET /pool/needs-text`: the sources' items that wait for a text, as the gateway's RawItem. */
 export function needsTextItems() {
