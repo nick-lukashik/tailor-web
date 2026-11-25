@@ -13,7 +13,7 @@ export function PoolPart({
     children: React.ReactNode
 }) {
     return (
-        <div className="wrap grid gap-7 py-8">
+        <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-7 py-8">
             <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
                 <div className="grid gap-2">
                     <h1 className="display text-5xl">{heading}</h1>

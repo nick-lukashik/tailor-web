@@ -36,3 +36,28 @@ export const recordedDiffers = (week: FunnelWeek, key: keyof FunnelFigures) => {
     const recorded = week.recorded?.[key]
     return recorded !== null && recorded !== undefined && recorded !== week.counted[key]
 }
+
+/** Clean ticks for a count axis: 0 and up to four steps of 1, 2, 5 × 10ⁿ. */
+export function ticksFor(max: number): number[] {
+    if (max <= 0)
+        return [
+            0,
+            1,
+        ]
+    const raw = max / 4
+    const power = 10 ** Math.floor(Math.log10(raw))
+    const step =
+        ([
+            1,
+            2,
+            5,
+            10,
+        ].find(factor => factor * power >= raw) ?? 10) * power
+    const top = Math.ceil(max / step) * step
+    return Array.from(
+        {
+            length: Math.round(top / step) + 1,
+        },
+        (_, index) => index * step,
+    )
+}

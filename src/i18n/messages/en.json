@@ -1456,7 +1456,7 @@
             "clear": "Clear the choice",
             "all": "{count, plural, one {Choose the # shown} other {Choose all # shown}}",
             "tick": "Choose {name}",
-            "done": "{count, plural, =0 {Nothing to change: they are all «{status}» already.} one {# application is now «{status}».} other {# applications are now «{status}».}}",
+            "done": "{count, plural, =0 {Nothing to change: they are all “{status}” already.} one {# application is now “{status}”.} other {# applications are now “{status}”.}}",
             "partly": "Changed {done}; {failed} could not be changed (changed elsewhere?) and stay chosen.",
             "makeCvs": "{count, plural, =0 {Make CVs (none can be made)} one {Make # CV} other {Make # CVs}}",
             "cvStarted": "{count, plural, one {# CV is on its way} other {# CVs are on their way}}{skipped, plural, =0 {} other {; # without a match skipped}}{failed, plural, =0 {} other {; # could not start}}."
@@ -1641,8 +1641,8 @@
             },
             "sheets": {
                 "title": "The other sheets",
-                "lead": "A JSON export of «Воронка», «Собеседования» and «Почта: тесты и интервью» ({ funnel, interviews, tasks }). Rows imported before are kept; a period of the funnel takes the new figures.",
-                "choose": "Choose a file",
+                "lead": "A JSON export of “Воронка”, “Собеседования” and “Почта: тесты и интервью” ({ funnel, interviews, tasks }). Rows imported before are kept; a period of the funnel takes the new figures.",
+                "choose": "Choose the sheets file",
                 "file": "File: {name}",
                 "rows": "{funnel} funnel rows, {interviews} interviews, {tasks} tasks",
                 "notSheets": "This is not an export of the sheets: it needs funnel, interviews or tasks.",
@@ -2005,7 +2005,7 @@
             "markAppliedFor": "Mark applied: {name}",
             "marked": "{name}: applied at {time}.",
             "undo": "Undo",
-            "undone": "{name} is back to «{status}».",
+            "undone": "{name} is back to “{status}”.",
             "failed": "Could not change it. Try again.",
             "conflict": "It was changed elsewhere: the list is read again.",
             "noCv": "No CV yet",
@@ -2038,7 +2038,7 @@
             "noted": "{name}: the count starts again.",
             "status": "Status",
             "statusFor": "Status of {name}",
-            "statusSaved": "{name} is now «{status}»."
+            "statusSaved": "{name} is now “{status}”."
         },
         "interviews": {
             "title": "Interviews",
@@ -2163,7 +2163,7 @@
             "noneUpcoming": "Nothing ahead.",
             "nonePast": "No past interviews.",
             "issues": "Where it went wrong",
-            "reason": "Reason of a no",
+            "reason": "Why they said no",
             "next": "Next step",
             "edit": "Edit",
             "editFor": "Edit the interview: {name}",
@@ -2181,12 +2181,12 @@
                 "endTime": "Ends",
                 "timeHelp": "Empty when only the day is known.",
                 "timeZone": "Time zone",
-                "timeZoneHelp": "The zone the time was agreed in, as Europe/Berlin.",
+                "timeZoneHelp": "The zone the time was agreed in, such as Europe/Berlin.",
                 "stage": "Stage",
                 "result": "Result",
                 "issues": "Where it went wrong",
                 "issuesHelp": "A topic or a task that did not go well.",
-                "reason": "Reason of a no",
+                "reason": "Why they said no",
                 "reasonHelp": "As they said it.",
                 "next": "Next step",
                 "nextHelp": "What happens next and when.",
@@ -2195,7 +2195,7 @@
                 "cancel": "Cancel",
                 "close": "Close",
                 "saved": "The interview is saved.",
-                "moved": "The application is now «{status}».",
+                "moved": "The application is now “{status}”.",
                 "conflict": "The interview was changed elsewhere: it is read again.",
                 "failed": "Could not save. Try again.",
                 "dayRequired": "Choose a day.",
@@ -2232,7 +2232,7 @@
             "reopenFor": "Reopen: {ask}",
             "edit": "Edit",
             "editFor": "Edit the task: {ask}",
-            "statusSaved": "«{ask}» is now «{status}».",
+            "statusSaved": "“{ask}” is now “{status}”.",
             "block": {
                 "title": "Mail tasks",
                 "none": "No tasks for this application."
@@ -2297,7 +2297,7 @@
             "error": "Could not load the settings.",
             "retry": "Try again",
             "timeZone": "Time zone",
-            "timeZoneHelp": "Days and weeks are counted in it, as Asia/Tbilisi.",
+            "timeZoneHelp": "Days and weeks are counted in it: a name such as Europe/Lisbon.",
             "followUpDays": "Days before “No answer?”",
             "followUpDaysHelp": "An application at applied or further with nothing new for this many days shows up in Today. 1 to 90.",
             "goals": {

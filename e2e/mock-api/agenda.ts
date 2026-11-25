@@ -347,7 +347,8 @@ function counted(pool: PoolAccess, from: string, to: string): Figures {
 
 function funnel(pool: PoolAccess) {
     const today = dayIn(new Date())
-    const first = addDays(mondayOf(today), -21)
+    // Six weeks up to this one, as the tracker counts them.
+    const first = addDays(mondayOf(today), -35)
     const weeks = Array.from(
         {
             length: 6,
@@ -646,8 +647,8 @@ export function resetAgenda(seed: { northwind?: string; larkfield?: string } = {
     records = [
         {
             label: 'Sep–Nov (estimate)',
-            from: '2025-09-01',
-            to: '2025-11-30',
+            from: `${day.slice(0, 4)}-09-01`,
+            to: `${day.slice(0, 4)}-11-30`,
             estimate: true,
             figures: {
                 applied: 400,
@@ -1083,8 +1084,8 @@ function importSheets(input: Record<string, unknown>, pool: PoolAccess): Reply {
         } else if (estimate || /\d/.test(week)) {
             records.push({
                 label: week,
-                from: '2025-09-01',
-                to: '2025-11-30',
+                from: `${dayIn(new Date()).slice(0, 4)}-09-01`,
+                to: `${dayIn(new Date()).slice(0, 4)}-11-30`,
                 estimate,
                 figures,
             })

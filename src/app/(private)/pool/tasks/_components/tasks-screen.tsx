@@ -215,6 +215,7 @@ export function TaskRow({
                     )}
                     {task.dueOn && (
                         <span className={cn('text-xs', overdue ? 'text-destructive' : 'text-muted-foreground')}>
+                            {task.receivedOn ? '· ' : ''}
                             {t('due', {
                                 date: day(task.dueOn, 'weekday'),
                             })}

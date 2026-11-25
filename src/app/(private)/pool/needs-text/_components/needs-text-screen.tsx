@@ -143,7 +143,7 @@ function Row({ item, onPaste }: { item: NeedsTextItem; onPaste: () => void }) {
                 ) : (
                     <span className="text-sm">{link}</span>
                 )}
-                <span className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <span className="flex flex-wrap gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
                     {raw.reason && (
                         <span>
                             {t('why', {
@@ -152,6 +152,7 @@ function Row({ item, onPaste }: { item: NeedsTextItem; onPaste: () => void }) {
                         </span>
                     )}
                     <span>
+                        {raw.reason ? '· ' : ''}
                         {t('added', {
                             date: format(raw.createdAt.slice(0, 10)),
                         })}

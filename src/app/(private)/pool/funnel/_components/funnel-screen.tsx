@@ -69,7 +69,7 @@ function Ready({ funnel }: { funnel: Funnel }) {
                   to: day(week.end, 'weekday'),
               })
     return (
-        <div className="grid gap-10">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-10">
             <section
                 aria-labelledby="total-title"
                 className="grid gap-5"
@@ -233,7 +233,7 @@ function WeekTable({
             // A wide table scrolls inside its box on a phone, and takes the keyboard to do it.
             // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard (WCAG 2.1.1)
             tabIndex={0}
-            className="overflow-x-auto overscroll-x-contain border border-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring"
+            className="min-w-0 overflow-x-auto overscroll-x-contain border border-foreground outline-none focus-visible:outline-2 focus-visible:outline-ring"
         >
             <table className="w-full min-w-3xl text-sm">
                 <caption className="sr-only">{t('table.caption')}</caption>
@@ -396,7 +396,12 @@ function Periods({ funnel }: { funnel: Funnel }) {
                                         </dt>
                                         <dd className={cn('font-mono text-lg tabular-nums', low && 'text-warn')}>
                                             {value === null ? '—' : percent(value)}
-                                            {low && <span className="sr-only"> {t('table.belowMark')}</span>}
+                                            {low && (
+                                                <>
+                                                    <span aria-hidden="true"> ↓</span>
+                                                    <span className="sr-only"> {t('table.belowMark')}</span>
+                                                </>
+                                            )}
                                         </dd>
                                     </div>
                                 )

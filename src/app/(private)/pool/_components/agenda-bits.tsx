@@ -111,5 +111,5 @@ export function ResultBadge({ result }: { result: InterviewResult | null }) {
     )
 }
 
-/** A zone's name for people: `Asia/Tbilisi` → `Asia/Tbilisi`, `America/New_York` → `America/New York`. */
+/** A zone's name for people: `Europe/Lisbon` → `Europe/Lisbon`, `America/New_York` → `America/New York`. */
 export const zoneName = (timeZone: string) => timeZone.replace(/_/g, ' ')

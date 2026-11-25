@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
+import { ticksFor } from '@/lib/agenda/funnel'
 import { type FunnelWeek } from '@/lib/api/types'
 
 const HEIGHT = 220
@@ -9,31 +10,6 @@ const TOP = 28
 const BOTTOM = 28
 const LEFT = 32
 const BAR = 24
-
-/** Clean ticks for a count axis: 0 and up to four steps of 1, 2, 5 × 10ⁿ. */
-export function ticksFor(max: number): number[] {
-    if (max <= 0)
-        return [
-            0,
-            1,
-        ]
-    const raw = max / 4
-    const power = 10 ** Math.floor(Math.log10(raw))
-    const step =
-        ([
-            1,
-            2,
-            5,
-            10,
-        ].find(factor => factor * power >= raw) ?? 10) * power
-    const top = Math.ceil(max / step) * step
-    return Array.from(
-        {
-            length: Math.round(top / step) + 1,
-        },
-        (_, index) => index * step,
-    )
-}
 
 /** A column with a 4 px rounded top and a square foot on the baseline. */
 const column = (x: number, y: number, width: number, height: number) => {

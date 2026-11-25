@@ -171,7 +171,7 @@ function Limits({ view }: { view: TodayView }) {
                     {t('settings')}
                 </Link>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
                 {GROUPS.map(group => {
                     const done = view.apply.appliedToday[group] ?? 0
                     const left = view.apply.left[group]
@@ -190,10 +190,10 @@ function Limits({ view }: { view: TodayView }) {
                     return (
                         <li
                             key={group}
-                            className="grid gap-1.5"
+                            className="grid content-start gap-1"
                         >
-                            <span className="flex items-baseline justify-between gap-2 text-sm">
-                                <span className="font-bold">
+                            <span className="grid gap-0.5 text-sm">
+                                <span className="font-bold whitespace-nowrap">
                                     {t('label', {
                                         group,
                                     })}
