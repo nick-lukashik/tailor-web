@@ -19,9 +19,7 @@ describe('intake', () => {
                 'https://jobs.example.com/b',
             ],
             rejected: [
-                'not',
-                'a',
-                'link',
+                'not a link',
                 'ftp://example.com/x',
             ],
         })

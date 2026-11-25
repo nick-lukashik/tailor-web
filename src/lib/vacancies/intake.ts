@@ -14,8 +14,9 @@ const isLink = (line: string) => {
 }
 
 /**
- * Links pasted one per line (or separated by spaces): the links in their order, each
- * once, and the lines that are not links, to say so instead of refusing all of them.
+ * Links pasted one per line (or several on a line, separated by spaces): the links in
+ * their order, each once, and the lines that are not links, to say so instead of
+ * refusing all of them.
  */
 export function parseLinks(text: string): {
     links: string[]
@@ -23,12 +24,15 @@ export function parseLinks(text: string): {
 } {
     const links: string[] = []
     const rejected: string[] = []
-    for (const part of text.split(/\s+/)) {
-        const line = part.trim()
+    for (const raw of text.split(/\r?\n/)) {
+        const line = raw.trim()
         if (!line) continue
-        if (isLink(line)) {
-            if (!links.includes(line)) links.push(line)
-        } else rejected.push(line)
+        const parts = line.split(/\s+/)
+        if (!parts.every(isLink)) {
+            rejected.push(line)
+            continue
+        }
+        for (const part of parts) if (!links.includes(part)) links.push(part)
     }
     return {
         links,

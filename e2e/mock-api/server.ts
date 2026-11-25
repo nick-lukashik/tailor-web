@@ -18,6 +18,12 @@
 //   POST /__mock/profile/clear      the local visitor has no profile (GET /profile is 404)
 //   POST /__mock/profile/bump       saves the current document again, as another tab would (a 409 for the page)
 //   POST /__mock/pdf {"mode"}       "ok" | "busy" (503 with retry-after) | "unprocessable" (422) for GET /api/v1/profile/cv.pdf
+//   GET  /__mock/vacancies/<company> {"id"} of a seeded vacancy (./vacancies.ts)
+//   POST /__mock/vacancies/clear    the base and the intake runs are empty
+//   POST /__mock/vacancies/many {"count"}  that many more open vacancies, for paging
+// Intake (./vacancies.ts): a link with "needs-text" cannot be read (403), a text with
+// "!fail" fails to parse once, a link already in the base is a duplicate; each GET of a
+// run moves its items one stage on.
 // A document whose career.headline is "!slow" never gets an answer to its PUT.
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -25,7 +31,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { z } from 'zod'
 import { type ProfileDocument, profileDocumentSchema, profileJsonSchema } from '../../src/lib/profile/schema.ts'
 import { seedDocument } from './seed.ts'
-import { handleVacancies, resetVacancies, seededVacancy } from './vacancies.ts'
+import { addMany, clearVacancies, handleVacancies, resetVacancies, seededVacancy } from './vacancies.ts'
 
 type Issue = {
     path: string
@@ -275,6 +281,17 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         return ok()
     }
     if (method === 'GET' && raw === '/__mock/requests') return send(res, 200, received, requestId)
+    if (method === 'POST' && raw === '/__mock/vacancies/clear') {
+        clearVacancies()
+        return ok()
+    }
+    if (method === 'POST' && raw === '/__mock/vacancies/many') {
+        const body = (await readJson(req).catch(() => ({}))) as {
+            count?: number
+        }
+        addMany(Math.min(Number(body.count) || 0, 500))
+        return ok()
+    }
     const seededPath = /^\/__mock\/vacancies\/(.+)$/.exec(raw)
     if (method === 'GET' && seededPath) {
         const id = seededVacancy(decodeURIComponent(seededPath[1] ?? ''))

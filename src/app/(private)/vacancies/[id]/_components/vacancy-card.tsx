@@ -445,9 +445,17 @@ export function VacancyCard({ id }: { id: string }) {
                                         {t('card.raw.hide')}
                                     </span>
                                 </summary>
-                                <pre className="max-h-[32rem] overflow-auto overscroll-contain border-t border-line p-4 font-sans text-xs leading-relaxed whitespace-pre-wrap text-soft">
-                                    {view.raw.text}
-                                </pre>
+                                <section
+                                    // Scrolls on its own: the keyboard reaches it too.
+                                    // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be focusable (WCAG 2.1.1).
+                                    tabIndex={0}
+                                    aria-label={t('card.raw.title')}
+                                    className="max-h-[32rem] overflow-auto overscroll-contain border-t border-line p-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                                >
+                                    <pre className="font-sans text-xs leading-relaxed whitespace-pre-wrap text-soft">
+                                        {view.raw.text}
+                                    </pre>
+                                </section>
                             </details>
                             {view.raw.newer && <p className="text-xs text-warn">{t('card.raw.newer')}</p>}
                         </Block>

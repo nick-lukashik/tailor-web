@@ -1257,5 +1257,32 @@ export function handleVacancies(method: string, path: string, query: Query, body
 }
 
 /** For tests: the seeded vacancies by company. */
+/** Test hook: the base is empty (the first visit). */
+export function clearVacancies() {
+    vacancies = []
+    runs = []
+}
+
+/** Test hook: `count` more open vacancies, for paging. */
+export function addMany(count: number) {
+    const start = Date.parse('2025-12-01T10:00:00.000Z')
+    for (let index = 0; index < count; index++)
+        addVacancy({
+            at: new Date(start + index * 60_000).toISOString(),
+            url: `https://jobs.example.com/filler/${index + 1}`,
+            document: documentOf({
+                title: `Filler Engineer ${index + 1}`,
+                company: `Filler ${index + 1}`,
+                role: 'backend',
+                primaryTech: 'Go',
+                remote: 'remote',
+                location: 'EU',
+                tags: [
+                    'filler',
+                ],
+            }),
+        })
+}
+
 export const seededVacancy = (company: string) =>
     vacancies.find(vacancy => (vacancy.versions.at(-1) as Version).document.company === company)?.id ?? null

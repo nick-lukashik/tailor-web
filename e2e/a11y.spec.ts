@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from './fixtures'
+import { type Page } from '@playwright/test'
+import { en, expect, mockApi, ru, test } from './fixtures'
 
 const WCAG = [
     'wcag2a',
@@ -8,22 +9,104 @@ const WCAG = [
     'wcag21aa',
     'wcag22aa',
 ]
-const pages = [
-    '/profile',
-    '/nowhere',
-]
+
+async function expectNoViolations(page: Page) {
+    const results = await new AxeBuilder({
+        page,
+    })
+        .withTags(WCAG)
+        .analyze()
+    expect(results.violations).toEqual([])
+}
 
 test.describe('accessibility', () => {
-    for (const path of pages) {
+    for (const path of [
+        '/profile',
+        '/nowhere',
+    ]) {
         test(`${path} has no axe violations`, async ({ page }) => {
             await page.goto(path)
             await page.locator('main').waitFor()
-            const results = await new AxeBuilder({
-                page,
-            })
-                .withTags(WCAG)
-                .analyze()
-            expect(results.violations).toEqual([])
+            await expectNoViolations(page)
         })
+    }
+
+    // The vacancy screens in both languages, wide and at 390 px.
+    for (const [lang, messages] of [
+        [
+            'en',
+            en,
+        ],
+        [
+            'ru',
+            ru,
+        ],
+    ] as const) {
+        for (const width of [
+            1280,
+            390,
+        ]) {
+            test.describe(`${lang}, ${width} px`, () => {
+                test.use({
+                    viewport: {
+                        width,
+                        height: 900,
+                    },
+                })
+
+                test('the base, with filters open on a phone', async ({ page }) => {
+                    await page.goto(`/vacancies?lang=${lang}&role=frontend`)
+                    await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible()
+                    if (width < 1024)
+                        await page
+                            .getByText(messages.vacancies.filters.label)
+                            .filter({
+                                visible: true,
+                            })
+                            .first()
+                            .click()
+                    await expectNoViolations(page)
+                })
+
+                test('adding, with a run waiting for a text and the dialog open', async ({ page }) => {
+                    await page.goto(`/vacancies/add?lang=${lang}`)
+                    await page
+                        .getByLabel(messages.vacancies.add.links.label)
+                        .fill(
+                            'https://jobs.example.com/needs-text/a\nhttps://jobs.example.com/quietloop/ai-product-engineer',
+                        )
+                    await page
+                        .getByRole('button', {
+                            name: messages.vacancies.add.submit,
+                            exact: true,
+                        })
+                        .click()
+                    const attach = page.getByRole('button', {
+                        name: messages.vacancies.progress.attachFor.replace(
+                            '{source}',
+                            'jobs.example.com/needs-text/a',
+                        ),
+                    })
+                    await expect(
+                        page.getByText(messages.vacancies.stages.duplicate, {
+                            exact: true,
+                        }),
+                    ).toBeVisible()
+                    await expect(attach).toBeVisible()
+                    await expectNoViolations(page)
+                    await attach.click()
+                    await expect(page.getByRole('dialog')).toBeVisible()
+                    await expectNoViolations(page)
+                })
+
+                test('the card, raw text open', async ({ page }) => {
+                    const id = await mockApi.vacancyId('Northwind Labs')
+                    await page.goto(`/vacancies/${id}?lang=${lang}`)
+                    await page.getByText(messages.vacancies.card.raw.show).click()
+                    await expect(page.getByText(messages.vacancies.card.raw.hide)).toBeVisible()
+                    await expectNoViolations(page)
+                })
+            })
+        }
     }
 })

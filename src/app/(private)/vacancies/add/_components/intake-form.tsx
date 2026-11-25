@@ -250,8 +250,8 @@ export function IntakeForm({ onStarted }: { onStarted: (progress: IntakeProgress
                         ref={fileInput}
                         type="file"
                         accept="application/json,.json"
-                        className="sr-only"
-                        tabIndex={-1}
+                        // Opened by the button below; out of the tab order and the accessibility tree.
+                        className="hidden"
                         aria-label={t('file.label')}
                         onChange={onFile}
                     />

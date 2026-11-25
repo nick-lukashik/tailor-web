@@ -53,7 +53,14 @@ function Step({ name, note, done, total }: { name: string; note: string; done: n
  * on its way. An item that waits for the person says what to do: attach the text,
  * read the link again, parse again.
  */
-export function IntakeProgressView({ runId }: { runId: string }) {
+export function IntakeProgressView({
+    runId,
+    skipped: skippedAtStart,
+}: {
+    runId: string
+    /** Entries of an imported file left out: only the import's answer names them, not a later read of the run. */
+    skipped?: number
+}) {
     const t = useTranslations('vacancies.progress')
     const reasons = useTranslations('vacancies.reasons')
     const format = useFormatter()
@@ -308,10 +315,10 @@ export function IntakeProgressView({ runId }: { runId: string }) {
                     )
                 })}
             </ul>
-            {run.data.skipped ? (
+            {(run.data.skipped ?? skippedAtStart) ? (
                 <p className="text-sm text-warn">
                     {t('skipped', {
-                        count: run.data.skipped,
+                        count: run.data.skipped ?? skippedAtStart ?? 0,
                     })}
                 </p>
             ) : null}
