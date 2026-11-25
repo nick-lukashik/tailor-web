@@ -56,7 +56,7 @@ Partial Prefetching skills do not fit this project (nonce CSP, see below).
   - `connect-src` is same-origin: browser code may only call `/api/*`. With `GTM_ID` set it also allows Google's
     hosts, for Tag Manager and Google Analytics only (`ANALYTICS_HOSTS` in `src/lib/security/csp.ts`).
   - The CSP header belongs only in the proxy. The static security headers stay in `next.config.ts` `headers()`.
-- Data path: browser → `/api/*` Route Handler → `tailor-api-profile` at `API_URL` (its routes are under
+- Data path: browser → `/api/*` Route Handler → `tailor-api-gateway` at `API_URL` (its routes are under
   `/api/v1`, `UPSTREAM_PREFIX`). Never expose `API_URL` or call the
   backend from client code. Server code uses the typed client in `src/lib/api/`.
 - Env: read `process.env` only in `src/lib/env/` (exceptions: `src/proxy.ts` and `src/instrumentation.ts` read

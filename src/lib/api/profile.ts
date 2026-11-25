@@ -7,7 +7,7 @@ import { type Me, type Profile, type ProfileVersion, type ProfileVersionSummary,
 export const MASTER_CV_PATH = '/api/profile/cv.pdf'
 
 /**
- * The caller and their profile (tailor-api-profile). The client is passed in: the
+ * The caller and their profile (tailor-api-profile, through tailor-api-gateway). The client is passed in: the
  * server's goes straight to the backend, the browser's through `/api` on this origin.
  */
 export const profileApi = {

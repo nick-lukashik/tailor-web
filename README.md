@@ -2,7 +2,7 @@
 
 The site of Tailor on `tailor.<domain>`: a CV and a cover letter for each vacancy. Open only to people whose id-api token carries the `tailor` role; anyone else is redirected to the platform's landing and sees nothing of it.
 
-Tailor is being rewritten from scratch, screen by screen. This is step 1.1: a new design (the platform's UI kit `@nick-lukashik/ui`, "Mono Brutal") and one screen, **Profile**. The screens of the old version (applications, vacancy intake, the JSON editor of the profile) are gone and come back as new screens in the next steps; `/` leads to `/profile`. The backend of this step is [`tailor-api-profile`](https://github.com/nick-lukashik/tailor-api-profile) (a copy of its OpenAPI document is `e2e/mock-api/openapi.json`; the bundled mock serves the same contract for development and tests).
+Tailor is being rewritten from scratch, screen by screen. Step 1.1 brought a new design (the platform's UI kit `@nick-lukashik/ui`, "Mono Brutal") and the **Profile** screen; step 1.2 adds **Vacancies**: adding them (links, a text, a file of the old format) with each one's progress, the base with filters, and the vacancy card. Applications and generation come back in the next steps; `/` leads to `/profile`. The site talks to one backend, [`tailor-api-gateway`](https://github.com/nick-lukashik/tailor-api-gateway), which passes the profile routes to tailor-api-profile and serves the vacancy routes from the services behind it (a copy of its OpenAPI document is `e2e/mock-api/openapi.json`; the bundled mock serves the same contract for development and tests).
 
 Created from [`next-starter`](https://github.com/nick-lukashik/next-starter) (`.template-version`) plus the API part of [`next-example`](https://github.com/nick-lukashik/next-example) (the `/api` proxy, TanStack Query, the typed client, toasts).
 
@@ -10,7 +10,7 @@ Created from [`next-starter`](https://github.com/nick-lukashik/next-starter) (`.
 
 - Next.js 16.4 (App Router, `output: 'standalone'`, React Compiler, typed routes), React 19.3, TypeScript 7 strict, Node 26, pnpm 12.
 - UI: `@nick-lukashik/ui` 0.3 (shadcn/ui on radix-ui, restyled): black and white, square corners, 1px lines, one green for "live" and focus, Martian Mono and Sofia Sans Extra Condensed. One dark theme. AA contrast, checked by axe.
-- TanStack Query 5: the profile is read on the server and handed to the editor through `HydrationBoundary`.
+- TanStack Query 5: the profile, the base and the card are read on the server and handed to the browser through `HydrationBoundary`; an intake run is polled while anything in it moves.
 - Typed API client: types from OpenAPI (`openapi-typescript`), `ApiError` for the error contract, query key factory.
 - Metadata: title/description in both languages, canonical, hreflang, Open Graph and Twitter, OG image, icons, manifest, JSON-LD, all neutral (they name only "Tailor"). Not for search engines: `robots.txt` disallows everything, every page says `noindex`, no sitemap.
 - Security: per-request nonce CSP (no `unsafe-inline` for scripts or styles in production), security headers, `/api` proxy on the same origin with a 1 MiB body cap, deadlines and a request header allow-list ([identity model](docs/auth.md)).
@@ -26,11 +26,11 @@ Requires Node 26 and pnpm 12. `@nick-lukashik/ui` comes from GitHub Packages (`.
 ```bash
 pnpm install
 pnpm env:local          # .env.local from .env.example
-pnpm mock:api           # terminal 1: mock API on :4000 (one invented profile, saved three times)
+pnpm mock:api           # terminal 1: mock API on :4001 (one invented profile, saved three times; seven invented vacancies)
 pnpm dev                # terminal 2: http://localhost:3000
 ```
 
-Without `ID_URL`, `ID_API_URL` and `SESSION_SECRET` the site has no accounts: pages and `/api` work as nobody, which is what the mock and a backend in its "open" access mode expect. To use the real backend, run `tailor-api-profile` (its README, "Getting started") on `:4000` instead of the mock. Production build locally: `pnpm build && pnpm start` (the same `server.js` as in the container).
+Without `ID_URL`, `ID_API_URL` and `SESSION_SECRET` the site has no accounts: pages and `/api` work as nobody, which is what the mock and a backend in its "open" access mode expect. To use the real backend, run `tailor-api-gateway` and the services behind it (their READMEs, "Getting started") with the gateway on `:4001` instead of the mock. Production build locally: `pnpm build && pnpm start` (the same `server.js` as in the container).
 
 ## Commands
 
@@ -58,7 +58,11 @@ Without `ID_URL`, `ID_API_URL` and `SESSION_SECRET` the site has no accounts: pa
 | Section navigation, problems, save bar, versions, import, master CV | `_components/section-nav.tsx`, `problems.tsx`, `save-bar.tsx`, `versions-sheet.tsx`, `import-dialog.tsx`, `master-cv-button.tsx` |
 | The document apart from React: paths, issues, diff, import, the schema copy | `src/lib/profile/` |
 | QueryClient: browser singleton, one per request on the server, devtools in dev only | `src/lib/query/`, `src/app/providers.tsx` |
-| API client, errors, keys and query options | `src/lib/api/` (`client.ts`, `errors.ts`, `profile.ts`, `types.ts`) |
+| Vacancies: the base with its filters, the quick add bar | `src/app/(private)/vacancies/page.tsx`, `_components/vacancy-base.tsx`, `vacancy-filters.tsx`, `quick-add.tsx` |
+| Adding vacancies: the form, a run's progress, a text for an item | `src/app/(private)/vacancies/add/_components/` (`add-screen.tsx`, `intake-form.tsx`, `intake-progress.tsx`, `attach-text-dialog.tsx`) |
+| The vacancy card: requirements, skills, how to apply, raw text, report, versions | `src/app/(private)/vacancies/[id]/_components/` (`vacancy-card.tsx`, `requirements-table.tsx`) |
+| Vacancy filters in the address, intake helpers | `src/lib/vacancies/` (`filters.ts`, `intake.ts`) |
+| API client, errors, keys and query options | `src/lib/api/` (`client.ts`, `errors.ts`, `profile.ts`, `vacancies.ts`, `types.ts`) |
 | Nothing is indexed (noindex everywhere, robots.txt disallows all) | `src/app/layout.tsx`, `src/app/robots.ts` |
 | `/api/*` → `API_URL/api/v1/*` proxy with the person's token | `src/app/api/[...path]/route.ts` |
 | Session cookie, refresh, sign-out | `src/lib/session/`, `src/proxy.ts`, `src/app/auth/` |
@@ -76,7 +80,7 @@ Without `ID_URL`, `ID_API_URL` and `SESSION_SECRET` the site has no accounts: pa
 
 ## How it works
 
-**The API proxy is a route handler, not `rewrites`.** `rewrites` in `next.config.ts` are evaluated at build time, which would bake the API address into the image. The route handler reads `API_URL` at startup (one image for every environment), forwards the request id and an allow-list of headers, enforces the body cap and deadlines below, writes a log line and answers with a contract error when the API is down. The browser talks only to its own origin: no CORS, `connect-src 'self'` in the CSP. The one exception is analytics: with `GTM_ID` set, `connect-src` also allows Google's hosts, for Tag Manager and Google Analytics only. `/api/<route>` goes to `API_URL/api/v1/<route>`, and only the routes of this step are exposed (`me`, `profile`; `UPSTREAM_ROUTES`). With accounts on, a write (`POST`, `PUT`, `PATCH`, `DELETE`) needs a session (else `401` without reaching the API) and must come from this site (`Origin`, or `Sec-Fetch-Site: same-origin`; else `403`). `src/proxy.ts` does not run for `/api`: for every request it matches, Next.js buffers the body (up to 10 MB) and waits for all of it before the route handler starts, which would defeat the cap and the body deadline.
+**The API proxy is a route handler, not `rewrites`.** `rewrites` in `next.config.ts` are evaluated at build time, which would bake the API address into the image. The route handler reads `API_URL` at startup (one image for every environment), forwards the request id and an allow-list of headers, enforces the body cap and deadlines below, writes a log line and answers with a contract error when the API is down. The browser talks only to its own origin: no CORS, `connect-src 'self'` in the CSP. The one exception is analytics: with `GTM_ID` set, `connect-src` also allows Google's hosts, for Tag Manager and Google Analytics only. `/api/<route>` goes to `API_URL/api/v1/<route>`, and only the routes the screens use are exposed (`me`, `profile`, `vacancies`; `UPSTREAM_ROUTES`). With accounts on, a write (`POST`, `PUT`, `PATCH`, `DELETE`) needs a session (else `401` without reaching the API) and must come from this site (`Origin`, or `Sec-Fetch-Site: same-origin`; else `403`). `src/proxy.ts` does not run for `/api`: for every request it matches, Next.js buffers the body (up to 10 MB) and waits for all of it before the route handler starts, which would defeat the cap and the body deadline.
 
 **Headers to the API.** The proxy and `serverApi` forward `accept`, `accept-language`, `content-type`, `user-agent`, the request id, and `x-forwarded-for` set to the one address in `x-real-ip` (written by Traefik's `real-ip` middleware, so the API's per-client rate limit still sees the visitor). Everything else is dropped, `authorization`, `cookie`, the client's `x-forwarded-*` and `x-user-*` included. The one identity header is `authorization: Bearer <access token>`, built by this server from the session cookie: [docs/auth.md](docs/auth.md).
 
@@ -109,11 +113,20 @@ The account is the one session cookie of every site under the domain (copied fro
 - **Controls** come from `src/lib/profile/form-spec.ts`: text, multiline, number, month and date, a select for a closed list, a switch for yes/no, "not set / yes / no" for an optional yes/no, a tag input for a list of short strings, repeatable items with add, remove, move up and move down (short ones as rows, long ones as cards that open), nested lists. An optional object (the phone, a bullet quota) has a switch that adds and removes it. A removed item can be taken back from the toast for 10 seconds.
 - **Case categories** are shown as the code and its name (`FE` Frontend … `AI` AI product capabilities; the names are in the catalogs under `profile.categories`).
 - **Cases** are listed under the employment each belongs to and can be narrowed by text, by category (rated above 0, strongest first) and by technology. Moving a case moves it among the cases of its employment. Renaming an employment or a project takes its cases along.
-- **Saving.** The bar at the bottom says whether there are unsaved changes and where, the saved version and when. Save sends the whole document with the version the edit started from (`PUT /api/profile`, `baseVersion`). Ctrl+S / ⌘S saves too. A `400` puts each issue at its field by its path, counts it in its section, opens and focuses the first one; editing a field clears its issue. The backend sends English sentences without codes: `src/lib/profile/issue-text.ts` recognizes them by shape and says them in the reader's language, and shows what it does not recognize as it came. A `409` says the profile was changed elsewhere, which version is saved now (`currentVersion`), and offers to load the newer version (or to export the changes first). Leaving the page with unsaved changes asks first.
+- **Saving.** The bar at the bottom says whether there are unsaved changes and where, the saved version and when. Save sends the whole document with the version the edit started from (`PUT /api/profile`, `baseVersion`). Ctrl+S / ⌘S saves too. A `400` puts each issue at its field by its path, counts it in its section, opens and focuses the first one; editing a field clears its issue. Each issue has an English sentence and a machine `code` (Zod's issue code or the backend's cross-check): `src/lib/profile/issue-text.ts` takes the family of the problem from the code and its numbers and names from the sentence, says it in the reader's language, and shows what it does not recognize as it came (a general text when the code says enough). Without a code the sentence alone decides. A `409` says the profile was changed elsewhere, which version is saved now (`currentVersion`), and offers to load the newer version (or to export the changes first). Leaving the page with unsaved changes asks first.
 - **Versions.** Every save keeps a copy. The list opens any of them in the form, read only; "Restore this version" puts it into the form as unsaved changes.
 - **Import and export.** Import takes a JSON file or pasted text (the document itself or what `GET /profile` answers), shows section by section what would change, and loads it as unsaved changes: sections of the file replace the form's, sections it does not have stay. The backend validates on save; what it would refuse is announced before loading. Export saves the document of the form as `tailor-profile-v<version>.json`.
 - **Master CV.** The backend builds the saved profile into a PDF through tailor-tex (no vacancy, up to about a minute); the browser saves it under the name the backend gives. `404`: nothing saved yet; `422`: the profile does not make a CV; `503`: the PDF tool is busy, try again.
 - **Before the first save** the form holds a blank document with every section, and Import is at hand.
+
+## Vacancies
+
+`/vacancies` is the base; `/vacancies/add` adds to it; `/vacancies/<id>` is one vacancy.
+
+- **Adding.** Links (one per line, up to 200; a line that is not a link is named and left out), the text of one vacancy (with its link, if any: the text wins over the page), or a JSON file of the old format (a list, `{ items }` or `{ vacancies }`; `url`/`link` and `text`/`rawText` are taken, entries with neither are counted as skipped). The quick bar on the base adds one link or text. Each intake is a run: its id is in the address (`?run=`), so a reload, Back and a shared link show it again, and earlier runs are listed beside the form.
+- **Progress.** Three steps (reading, parsing, base) with counts, and each item with its stage: queued → read → parsed → in the base, or needs text (the page could not be read: why, in the reader's language), not parsed (retry), duplicate (a link to the vacancy it repeats). The run is polled every 1.5 s while anything in it moves and not after. "Paste text" opens a dialog for an item that needs one; "Read again" and "Parse again" retry.
+- **The base.** Open vacancies, newest first, 30 at a time ("Show more", by the API's cursor). Filters: state, role, format, main technology and tags (toggle buttons with counts; tags must all match), location, kind, AI in the requirements, duplicates, and a text search. They live in the address (`/vacancies?role=backend,ai&q=payments`, the API's own names), so Back undoes them and a link shares them. On a phone they fold into a "Filters" disclosure with the number set.
+- **The card.** Company, title, role and main technology, format and place, salary, seniority, employment type, language, the link of the posting, close / reopen. The requirements as a table (a list on a phone): what, how much it matters (must / the work / a plus), categories (the codes of the profile, spelled out under the table), technologies and the posting's own words; requirements whose quote the parser did not find in the text are listed after the others, marked, as left out. Skills split into technologies and keywords (required filled, a plus outlined). How to apply (the form's fields, or the channels), tags (links into the filtered base), AI in the requirements and whether it is an AI role, with the parser's reason, the company, the raw text (folded), how it was parsed (model, prompt version, quotes kept, skills respelled or merged), versions (an older one opens read only, `?version=N`) and linked duplicates.
 
 ## Request limits and time budgets
 
@@ -168,7 +181,7 @@ A new field of the profile: AGENTS.md, "Conventions".
 
 | Variable | Default | Read |
 |---|---|---|
-| `API_URL` | `http://localhost:4000` | at startup; `tailor-api-profile` in the cluster (its routes are under `/api/v1`) |
+| `API_URL` | `http://localhost:4001` | at startup; `tailor-api-gateway`, the one backend of the web (its routes are under `/api/v1`). It replaces `PROFILE_API_URL`, which is no longer read |
 | `API_REQUEST_TIMEOUT_MS` | `10000` | at startup; every API call (server-side and the `/api` proxy) |
 | `API_BODY_TIMEOUT_MS` | `10000` | at startup; reading a body the `/api` proxy forwards |
 | `API_RENDER_TIMEOUT_MS` | `70000` | at startup; the `/api` proxy's call for the PDF the backend builds (the master CV) |
@@ -186,12 +199,12 @@ A new field of the profile: AGENTS.md, "Conventions".
 
 ```bash
 docker build --build-arg APP_VERSION=$(git rev-parse HEAD) -t tailor-web .
-docker run --rm -p 3000:3000 -e API_URL=http://host.docker.internal:4000 \
+docker run --rm -p 3000:3000 -e API_URL=http://host.docker.internal:4001 \
   -e SITE_URL=http://localhost:3000 tailor-web
 # as in Kubernetes: read-only root filesystem, no capabilities
 docker run --rm -p 3000:3000 --read-only --tmpfs /tmp --tmpfs /app/.next/cache \
   --cap-drop ALL --security-opt no-new-privileges --user 10001:10001 \
-  -e API_URL=http://host.docker.internal:4000 tailor-web
+  -e API_URL=http://host.docker.internal:4001 tailor-web
 ```
 
 Stages: `base` (Node image) → `deps` (pnpm, `pnpm install` with a cache mount) → `build` (`pnpm build`) → `runtime` (standalone output only). `APP_VERSION` is the only build arg: nothing environment-specific is baked in, so one image runs on stage and prod. App files are owned by root, the app runs as uid `10001` and may write only `/tmp` and `.next/cache` (mode `1777`, so a `--tmpfs` there is writable too). `HEALTHCHECK` runs `healthcheck.mjs` against `/health/ready`; Kubernetes ignores it and uses its probes. `node server.js` is PID 1 and exits on `SIGTERM` after in-flight requests finish.
@@ -212,13 +225,14 @@ Versions are pinned exactly. [Renovate](https://docs.renovatebot.com/) (`renovat
 The image follows the [service runtime contract](https://github.com/nick-lukashik/.github/blob/master/docs/service-contract.md) (kind **web**).
 
 - gitops `apps/tailor-web/prod`: `components/service`, `components/web`, `components/subdomain` (`tailor`), the image by digest.
-- ConfigMap `tailor-web-config`: `API_URL=http://tailor-api-profile.prod.svc` (it replaces `API_URL`, which is no longer read), `SITE_URL` derived from the host (`https://tailor.<domain>`), `ID_URL`, `ID_API_URL` (`HOME_URL` defaults to prod's landing); `SESSION_SECRET` from the SealedSecret `web-session` (`components/web`); egress to id-api and to tailor-api-profile (`api-client`). The smoke check follows redirects: `/` ends on the landing, so `/robots.txt` is the path that answers 200 from this site itself. tailor-api-profile lists tailor-web as its caller in its own folder.
+- ConfigMap `tailor-web-config`: `API_URL=http://tailor-api-gateway.prod.svc` (it replaces `PROFILE_API_URL`, which is no longer read), `SITE_URL` derived from the host (`https://tailor.<domain>`), `ID_URL`, `ID_API_URL` (`HOME_URL` defaults to prod's landing); `SESSION_SECRET` from the SealedSecret `web-session` (`components/web`); egress to id-api and to tailor-api-gateway (`api-client`; the web no longer calls tailor-api-profile itself). The smoke check follows redirects: `/` ends on the landing, so `/robots.txt` is the path that answers 200 from this site itself. tailor-api-gateway lists tailor-web as its caller in its own folder.
 - Probes: `/health/live` and `/health/ready` (reports the API, does not require it). Both return `x-app-version`, which the post-deploy smoke check waits for.
 
 ## Limitations
 
-- One screen. Vacancies, applications and generation are not in this version.
-- The backend's validation messages carry no code: they are recognized by their English wording, so a reworded message falls back to the backend's text until `issue-text.ts` learns it.
+- Profile and vacancies only: applications and generation are not in this version.
+- A validation issue's code names only the family of the problem (`too_small` covers an empty field, a short text and a short list): the exact kind and its numbers still come from the English sentence, so a reworded sentence falls back to a general text for its code, or to the backend's text.
+- The facets of the base count the open vacancies by role, main technology, tags and format only, and do not follow the current filters; kind, AI requirements and location have no counts, and the list has no total (the API gives neither).
 - The schema copy in `src/lib/profile/schema.ts` is kept in step with the backend by hand; the form follows the copy (a unit test), and the copy only decides what the import preview says, never whether a save goes.
 - One OG image, in English: link previews arrive without the locale cookie.
 - `openapi-typescript` 7 does not work with TypeScript 7 (no JS API), so `pnpm api:types` runs it through `pnpm dlx` with TypeScript 5.9; the versions are pinned in `scripts/api-types.mjs`.
