@@ -37,11 +37,16 @@ Official agent tooling. Optional, and the owner decides. Re-run both commands af
 - The mock validates a save with the backend's own schema (a copy in `src/lib/profile/schema.ts`), so 400s name
   real paths. Its hooks (`mockApi` in `e2e/fixtures.ts`): `clearProfile()` (404 before the first save),
   `saveElsewhere()` (the next save is a 409), `pdf('busy' | 'unprocessable')` (503 / 422 for the master CV),
-  `vacancyId(company)` (a seeded vacancy's id), `clearVacancies()`, `manyVacancies(n)` (paging), `clearPool()`. The
+  `vacancyId(company)` (a seeded vacancy's id), `clearVacancies()`, `manyVacancies(n)` (paging), `clearPool()`, `quietNorthwind()`. The
   pool's seed: seven applications on the seeded vacancies (`e2e/mock-api/pool.ts`); a match moves queued → running →
   done on each read of its application; a CV version moves queued → composing → checking → rendering → ready on each
   read of the application, its versions or the pool (Northwind Labs has two ready ones, with texts that differ and a
-  report), and `failNextCv()` makes the next one fail (`fit_failed`). Its PDF and page image are small invented files.
+  report), and `failNextCv()` makes the next one fail (`fit_failed`). Its PDF and page image are small invented files. The agenda (`e2e/mock-api/agenda.ts`): settings in
+  Europe/Berlin (follow-up 10 days, limits C 2 and D 0, weekend 10); Northwind has an HR screen today at 16:00 and a tech
+  interview tomorrow, Larkfield a past rejected one; three mail tasks (one done); the funnel is six weeks up to this
+  one with a sheet's week (applied 10) and the estimate «Sep–Nov (estimate)»; two links wait for a text (Cobalt's and a
+  standalone one). An interview ahead of its application moves its status; `quietNorthwind()` ends Northwind's
+  interviews and makes it quiet for three weeks (a "No answer?" row).
   Packs (`e2e/mock-api/packs.ts`): Northwind Labs has a ready one (twelve questions, two facts missing, consent and
   EEO left to the person); a new one moves queued → writing → checking → ready on each read of the packs. Intake rules of
   the mock: a link with `needs-text` cannot be read, a text with `!fail` fails to parse once, a link already in the
