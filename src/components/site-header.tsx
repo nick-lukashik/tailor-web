@@ -59,7 +59,7 @@ export function SiteHeader({
                 </Link>
                 <nav
                     aria-label={t('label')}
-                    className="flex items-center gap-3"
+                    className="flex flex-wrap items-center gap-x-0.5 sm:gap-x-3"
                 >
                     {links.map(link => (
                         <Link
@@ -68,7 +68,7 @@ export function SiteHeader({
                             aria-current={isCurrent(link.href) ? 'page' : undefined}
                             className={cn(
                                 quiet,
-                                'text-[0.8125rem] aria-[current=page]:font-bold aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8',
+                                'px-1.5 text-xs sm:px-2 sm:text-[0.8125rem] aria-[current=page]:font-bold aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8',
                             )}
                         >
                             {t(link.label)}
@@ -90,7 +90,10 @@ export function SiteHeader({
                                 }
                             >
                                 <LiveDot />
-                                {account.name ?? account.email ?? t('account')}
+                                {/* One row on a wide screen: a long address is cut, its full text is the title. */}
+                                <span className="max-w-[14rem] truncate">
+                                    {account.name ?? account.email ?? t('account')}
+                                </span>
                             </a>
                             <form
                                 action="/auth/sign-out"

@@ -118,8 +118,11 @@ test.describe('accessibility', () => {
                 test('an application with its match', async ({ page }) => {
                     await page.goto(`/pool?lang=${lang}&group=D`)
                     await page.getByRole('main').getByRole('listitem').getByRole('link').first().click()
-                    await expect(page.getByRole('table').or(page.getByRole('list')).first()).toBeVisible()
-                    await expect(page.getByText(messages.pool.match.baseCv.title)).toBeVisible()
+                    await expect(
+                        page.getByRole('heading', {
+                            name: messages.pool.match.title,
+                        }),
+                    ).toBeVisible()
                     await expectNoViolations(page)
                 })
 
