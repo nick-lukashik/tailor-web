@@ -120,8 +120,10 @@ export const mockApi = {
             }
         ).id
     },
-    /** The base and the intake runs are empty. */
+    /** The base, the intake runs and the pool are empty. */
     clearVacancies: () => hook('/__mock/vacancies/clear'),
+    /** The pool is empty. */
+    clearPool: () => hook('/__mock/pool/clear'),
     /** `count` more open vacancies, for paging. */
     manyVacancies: (count: number) =>
         hook('/__mock/vacancies/many', {

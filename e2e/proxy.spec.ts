@@ -225,6 +225,7 @@ test.describe('/api proxy', () => {
             '/api/vacancies?role=backend',
             '/api/vacancies/facets',
             '/api/vacancies/intake',
+            '/api/pool?status=new',
         ]) {
             expect((await request.get(path)).status(), path).toBe(200)
         }
@@ -233,6 +234,7 @@ test.describe('/api proxy', () => {
             '/api/v1/vacancies',
             '/api/v1/vacancies/facets',
             '/api/v1/vacancies/intake',
+            '/api/v1/pool',
         ])
     })
 

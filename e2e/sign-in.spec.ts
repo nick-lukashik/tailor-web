@@ -25,6 +25,9 @@ const GATED = [
     '/vacancies',
     '/vacancies/add',
     '/vacancies/00000000-0000-4000-8000-000000000000',
+    '/pool',
+    '/pool/import',
+    '/pool/00000000-0000-4000-8000-000000000000',
     '/nowhere',
     '/auth/error',
     '/manifest.webmanifest',
@@ -133,6 +136,7 @@ async function expectNothingHere(request: APIRequestContext) {
     }
     expect((await request.get('/api/me')).status()).toBe(404)
     expect((await request.get('/api/vacancies')).status()).toBe(404)
+    expect((await request.get('/api/pool')).status()).toBe(404)
     expect(
         (
             await request.post('/api/vacancies/intake', {

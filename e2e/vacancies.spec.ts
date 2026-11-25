@@ -21,6 +21,21 @@ const facet = (page: Page, name: string) =>
         .getByRole('button', {
             name: new RegExp(`^${name} \\d+$`),
         })
+/** The page is hydrated once the pool is read in the browser: a row links to its application. */
+const hydrated = (page: Page) =>
+    expect(
+        page
+            .getByRole('link', {
+                name: /^In applications: /,
+            })
+            .first(),
+    ).toBeVisible()
+const format = (page: Page) =>
+    page
+        .getByRole('group', {
+            name: v.filters.remote,
+        })
+        .first()
 const item = (page: Page, text: string) =>
     page
         .getByRole('list', {
@@ -47,7 +62,7 @@ test.describe('the base', () => {
         ).toHaveAttribute('aria-current', 'page')
         await expect(
             page.getByRole('status').filter({
-                hasText: '7 vacancies',
+                hasText: '7 of 7 vacancies',
             }),
         ).toBeVisible()
         await expect(rows(page)).toHaveCount(7)
@@ -85,6 +100,52 @@ test.describe('the base', () => {
         await expect(rows(page)).toHaveCount(7)
     })
 
+    test('facet counts follow the other filters', async ({ page }) => {
+        await page.goto('/vacancies')
+        const remote = format(page).getByRole('button', {
+            name: /^Remote \d+$/,
+        })
+        await expect(remote).toHaveAccessibleName('Remote 5')
+        await facet(page, 'Frontend').click()
+        await expect(rows(page)).toHaveCount(2)
+        // Among the frontend vacancies two are remote; the role facet itself still counts every role.
+        await expect(remote).toHaveAccessibleName('Remote 2')
+        await expect(facet(page, 'Backend')).toHaveAccessibleName('Backend 1')
+        await expect(
+            page.getByRole('status').filter({
+                hasText: '2 of 2 vacancies',
+            }),
+        ).toBeVisible()
+    })
+
+    test('a vacancy goes to the applications from its row', async ({ page }) => {
+        await page.goto('/vacancies?q=talent')
+        const row = rows(page).first()
+        await row
+            .getByRole('button', {
+                name: 'To applications: Talent pool: engineers',
+            })
+            .click()
+        await expect(page.getByText('Added to applications: Talent pool: engineers')).toBeVisible()
+        await expect(
+            row.getByRole('link', {
+                name: 'In applications: Talent pool: engineers',
+            }),
+        ).toBeVisible()
+        await row
+            .getByRole('link', {
+                name: 'In applications: Talent pool: engineers',
+            })
+            .click()
+        await expect(page).toHaveURL(/\/pool\/[0-9a-f-]+$/)
+        await expect(
+            page.getByRole('heading', {
+                level: 1,
+                name: 'Talent pool: engineers',
+            }),
+        ).toBeVisible()
+    })
+
     test('search settles into the address after typing', async ({ page }) => {
         await page.goto('/vacancies')
         await page
@@ -99,6 +160,7 @@ test.describe('the base', () => {
 
     test('state, kind and duplicates are selects', async ({ page }) => {
         await page.goto('/vacancies')
+        await hydrated(page)
         const filters = page.getByRole('complementary', {
             name: v.filters.label,
         })
@@ -138,7 +200,7 @@ test.describe('the base', () => {
         await expect(rows(page)).toHaveCount(30)
         await expect(
             page.getByRole('status').filter({
-                hasText: '30 shown, more below',
+                hasText: '30 of 47 vacancies',
             }),
         ).toBeVisible()
         await page
@@ -476,6 +538,30 @@ test.describe('the vacancy card', () => {
             .click()
         await expect(page).toHaveURL(new RegExp(`/vacancies/${id}$`))
         await expect(page.getByText(/read only$/)).toHaveCount(0)
+    })
+
+    test('parses again and shows the new version', async ({ page }) => {
+        const id = await mockApi.vacancyId('Aldercroft')
+        await page.goto(`/vacancies/${id}`)
+        const versions = page.getByRole('region', {
+            name: v.card.versions.title,
+        })
+        await expect(versions.getByText(/^Version 2/)).toHaveCount(0)
+        await page
+            .getByRole('button', {
+                name: v.card.reparse.button,
+            })
+            .click()
+        await expect(page.getByText(v.card.reparse.done)).toBeVisible()
+        await expect(versions.getByText(/^Version 2/)).toBeVisible()
+        // The posting's spelling stays; the catalog's is a hint next to it (D-140).
+        await expect(
+            page
+                .getByRole('region', {
+                    name: v.card.skills.title,
+                })
+                .getByText(/^Postgres/),
+        ).toContainText('PostgreSQL')
     })
 
     test('closes and reopens', async ({ page }) => {

@@ -100,6 +100,39 @@ test.describe('accessibility', () => {
                     await expectNoViolations(page)
                 })
 
+                test('the applications, with rows chosen', async ({ page }) => {
+                    await page.goto(`/pool?lang=${lang}`)
+                    await expect(page.getByRole('main').getByRole('checkbox').first()).toBeVisible()
+                    await page.getByRole('main').getByRole('checkbox').nth(1).check()
+                    if (width < 1024)
+                        await page
+                            .getByText(messages.pool.filters.label)
+                            .filter({
+                                visible: true,
+                            })
+                            .first()
+                            .click()
+                    await expectNoViolations(page)
+                })
+
+                test('an application with its match', async ({ page }) => {
+                    await page.goto(`/pool?lang=${lang}&group=D`)
+                    await page.getByRole('main').getByRole('listitem').getByRole('link').first().click()
+                    await expect(page.getByRole('table').or(page.getByRole('list')).first()).toBeVisible()
+                    await expect(page.getByText(messages.pool.match.baseCv.title)).toBeVisible()
+                    await expectNoViolations(page)
+                })
+
+                test('the queue import', async ({ page }) => {
+                    await page.goto(`/pool/import?lang=${lang}`)
+                    await expect(
+                        page.getByRole('heading', {
+                            level: 1,
+                        }),
+                    ).toBeVisible()
+                    await expectNoViolations(page)
+                })
+
                 test('the card, raw text open', async ({ page }) => {
                     const id = await mockApi.vacancyId('Northwind Labs')
                     await page.goto(`/vacancies/${id}?lang=${lang}`)
