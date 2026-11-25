@@ -61,6 +61,26 @@ test.describe('the CV of an application', () => {
         await expect(page.getByText(c.older)).toBeVisible()
 
         await page.getByText(c.compare.summary).click()
+        // By text first: the lines of version 1 against version 2.
+        const lines = page.getByRole('list', {
+            name: 'Version 1 against version 2, line by line',
+        })
+        await expect(
+            lines.getByRole('listitem').filter({
+                hasText: 'only in version 1: • Cut page load time in half.',
+            }),
+        ).toBeVisible()
+        await expect(
+            lines.getByRole('listitem').filter({
+                hasText: 'only in version 2: • Added idempotent webhooks to the payment flow.',
+            }),
+        ).toBeVisible()
+        await expect(page.getByText('3 lines added, 2 removed')).toBeVisible()
+        await page
+            .getByRole('button', {
+                name: c.compare.byPlan,
+            })
+            .click()
         const table = page.getByRole('table', {
             name: c.compare.caption,
         })
@@ -177,6 +197,9 @@ test.describe('CVs in the pool', () => {
             rows.filter({
                 hasText: 'AI Product Engineer',
             }),
-        ).toContainText('CV v1: Ready')
+        ).toContainText('CV v1: Ready', {
+            // The pool is read again every 5 s while a row's CV moves; the mock moves it one stage per read.
+            timeout: 30_000,
+        })
     })
 })

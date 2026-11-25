@@ -124,7 +124,10 @@ export function PackForm({
                     {t('form.copyAll')}
                 </CopyButton>
             </div>
-            <ol className="grid border border-foreground">
+            <ol
+                aria-label={t('form.listLabel')}
+                className="grid border border-foreground"
+            >
                 {answers.map((answer, index) => (
                     <Answer
                         key={answer.key}
@@ -185,7 +188,7 @@ function Answer({
         <li className={cn('grid gap-2 border-t border-line px-4 py-3 first:border-t-0', yourself && 'bg-warn-soft')}>
             <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="min-w-0 flex-1 text-sm font-bold">
-                    {answer.label}
+                    <span>{answer.label}</span>
                     {answer.required && (
                         <span className="ml-2 text-xs font-normal text-muted-foreground">· {t('form.required')}</span>
                     )}

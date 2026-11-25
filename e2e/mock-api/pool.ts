@@ -940,6 +940,8 @@ function listReply(query: URLSearchParams): Reply {
     const cursor = query.get('cursor')
     const start = cursor ? Number(Buffer.from(cursor, 'base64url').toString()) : 0
     const page = found.slice(start, start + limit)
+    // A read of the pool moves the CVs of its rows on, as a read of each application does.
+    for (const row of page) advanceCv(row)
     return {
         status: 200,
         body: {

@@ -131,8 +131,41 @@ test.describe('accessibility', () => {
                     await page.getByRole('main').getByRole('listitem').getByRole('link').first().click()
                     await page.getByText(messages.pool.cv.compare.summary).click()
                     await expect(
+                        page.getByRole('list', {
+                            name: messages.pool.cv.compare.textCaption.replace('{a}', '1').replace('{b}', '2'),
+                        }),
+                    ).toBeVisible()
+                    await expectNoViolations(page)
+                    await page
+                        .getByRole('button', {
+                            name: messages.pool.cv.compare.byPlan,
+                        })
+                        .click()
+                    await expect(
                         page.getByRole('table', {
                             name: messages.pool.cv.compare.caption,
+                        }),
+                    ).toBeVisible()
+                    await expectNoViolations(page)
+                })
+
+                test('the pack, its form and its texts', async ({ page }) => {
+                    await page.goto(`/pool?lang=${lang}&group=A&hasCv=yes`)
+                    await page.getByRole('main').getByRole('listitem').getByRole('link').first().click()
+                    await expect(
+                        page.getByRole('list', {
+                            name: messages.pool.pack.form.listLabel,
+                        }),
+                    ).toBeVisible()
+                    await expectNoViolations(page)
+                    await page
+                        .getByRole('link', {
+                            name: messages.pool.pack.tabs.texts,
+                        })
+                        .click()
+                    await expect(
+                        page.getByRole('heading', {
+                            name: messages.pool.pack.texts.coverLetter,
                         }),
                     ).toBeVisible()
                     await expectNoViolations(page)

@@ -1828,6 +1828,7 @@
                 "counts": "{answered} of {total} answered · {yours, plural, =0 {nothing left for you} one {# left for you} other {# left for you}}",
                 "none": "The vacancy has no form Tailor could read: use the texts.",
                 "required": "required",
+                "listLabel": "The form’s questions with Tailor’s answers",
                 "options": "Options: {options}",
                 "missingTitle": "Your profile lacks {count, plural, one {a fact} other {# facts}} this form asks for",
                 "missingNote": "{count, plural, one {Add it to the profile and make the pack again; until then, answer it on the form yourself.} other {Add them to the profile and make the pack again; until then, answer them on the form yourself.}}",
