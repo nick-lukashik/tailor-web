@@ -1,6 +1,7 @@
-// In-memory implementation of the tailor-api-profile contract (./openapi.json), for
+// In-memory implementation of the tailor-api-gateway contract (./openapi.json): the
+// profile here, the vacancies in ./vacancies.ts. For
 // e2e tests and for working on the frontend without a backend:
-//   pnpm mock:api                 # http://localhost:4000
+//   pnpm mock:api                 # http://localhost:4001 (the gateway's port)
 //   PORT=4010 pnpm mock:api
 // The document is validated by the same Zod schema the backend uses (a copy in
 // src/lib/profile/schema.ts), so a refused save names the same paths.
@@ -24,6 +25,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { z } from 'zod'
 import { type ProfileDocument, profileDocumentSchema, profileJsonSchema } from '../../src/lib/profile/schema.ts'
 import { seedDocument } from './seed.ts'
+import { handleVacancies, resetVacancies, seededVacancy } from './vacancies.ts'
 
 type Issue = {
     path: string
@@ -44,7 +46,7 @@ type Version = {
     document: ProfileDocument
 }
 
-const port = Number(process.env.PORT ?? 4000)
+const port = Number(process.env.PORT ?? 4001)
 const saveDelayMs = Number(process.env.MOCK_DELAY_MS ?? 200)
 const openapi = readFileSync(new URL('./openapi.json', import.meta.url), 'utf8')
 const jsonSchema = profileJsonSchema()
@@ -107,6 +109,7 @@ function store(userId: string, document: ProfileDocument, at = new Date()): Vers
 }
 
 function seed() {
+    resetVacancies()
     profiles = new Map()
     received = []
     pdfMode = 'ok'
@@ -249,6 +252,20 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         return ok()
     }
     if (method === 'GET' && raw === '/__mock/requests') return send(res, 200, received, requestId)
+    const seededPath = /^\/__mock\/vacancies\/(.+)$/.exec(raw)
+    if (method === 'GET' && seededPath) {
+        const id = seededVacancy(decodeURIComponent(seededPath[1] ?? ''))
+        return id
+            ? send(
+                  res,
+                  200,
+                  {
+                      id,
+                  },
+                  requestId,
+              )
+            : fail(res, 404, 'NOT_FOUND', 'No such seeded vacancy', requestId)
+    }
     if (method === 'POST' && raw === '/__mock/profile/clear') {
         profiles.delete(LOCAL_VISITOR)
         return ok()
@@ -298,6 +315,30 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         )
     }
     if (!who.allowed) return fail(res, 403, 'FORBIDDEN', 'Forbidden', requestId)
+
+    if (path.startsWith('/vacancies')) {
+        let body: unknown
+        if (method === 'POST') {
+            try {
+                body = await readJson(req, record)
+            } catch {
+                return fail(res, 400, 'VALIDATION_FAILED', 'Body is not JSON', requestId)
+            }
+        }
+        const reply = handleVacancies(method, path, url.searchParams, body)
+        if (reply)
+            return send(
+                res,
+                reply.status,
+                reply.body && typeof reply.body === 'object' && 'code' in reply.body
+                    ? {
+                          ...reply.body,
+                          requestId,
+                      }
+                    : reply.body,
+                requestId,
+            )
+    }
 
     const versions = profiles.get(caller) ?? []
     const current = versions.at(-1)
