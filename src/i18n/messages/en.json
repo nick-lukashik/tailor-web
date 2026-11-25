@@ -1871,6 +1871,7 @@
             "editFor": "Edit: {what}",
             "copyFor": "Copy: {what}",
             "save": "Save",
+            "saveFor": "Save: {what}",
             "cancel": "Cancel",
             "restore": "Restore Tailor’s text",
             "restoreFor": "Restore Tailor’s text: {what}",
@@ -1886,6 +1887,7 @@
             "keepKind": "Kind of question",
             "keepKindPick": "Choose…",
             "kept": "Kept in your answers bank (profile v{version}).",
+            "keptBadge": "In the answers bank",
             "keepFailed": "Could not keep it. Try again.",
             "keepNeedsKind": "Choose the kind of question first.",
             "classes": {

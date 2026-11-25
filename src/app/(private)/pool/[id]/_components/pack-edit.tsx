@@ -121,6 +121,9 @@ export function EditableText({
                         disabled={saving}
                         aria-busy={saving || undefined}
                         onClick={() => void save()}
+                        aria-label={t('saveFor', {
+                            what: name,
+                        })}
                         className="h-11"
                     >
                         {saving && (

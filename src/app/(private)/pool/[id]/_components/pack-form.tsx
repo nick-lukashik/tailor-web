@@ -225,6 +225,8 @@ function Answer({
                 >
                     {answer.edited && answer.answer.trim() !== '' && (
                         <Keep
+                            // A new text is a new answer to keep.
+                            key={answer.answer}
                             applicationId={applicationId}
                             pack={pack}
                             answer={answer}
@@ -345,6 +347,8 @@ function Keep({ applicationId, pack, answer }: { applicationId: string; pack: Pa
             ),
         onError: error => toast.error(isApiError(error) && error.status === 400 ? t('keepNeedsKind') : t('keepFailed')),
     })
+    // Kept: the answer is in the bank now; editing it again offers to keep the new text.
+    if (keep.isSuccess) return <Badge variant="ok">{t('keptBadge')}</Badge>
     return (
         <span className="flex flex-wrap items-end gap-2">
             {!known && (

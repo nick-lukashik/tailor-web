@@ -1871,6 +1871,7 @@
             "editFor": "Изменить: {what}",
             "copyFor": "Скопировать: {what}",
             "save": "Сохранить",
+            "saveFor": "Сохранить: {what}",
             "cancel": "Отмена",
             "restore": "Вернуть текст Tailor",
             "restoreFor": "Вернуть текст Tailor: {what}",
@@ -1886,6 +1887,7 @@
             "keepKind": "Вид вопроса",
             "keepKindPick": "Выберите…",
             "kept": "Сохранено в банк ответов (профиль v{version}).",
+            "keptBadge": "В банке ответов",
             "keepFailed": "Сохранить не получилось. Попробуйте ещё раз.",
             "keepNeedsKind": "Сначала выберите вид вопроса.",
             "classes": {
