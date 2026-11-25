@@ -11,7 +11,7 @@ import { useId, useState } from 'react'
 import { toast } from 'sonner'
 import { browserApi } from '@/lib/api/browser'
 import { isApiError } from '@/lib/api/errors'
-import { cvFileUrl, poolApi } from '@/lib/api/pool'
+import { coverLetterUrl, cvFileUrl, poolApi } from '@/lib/api/pool'
 import { type Cv, type Pack, type PackAnswer } from '@/lib/api/types'
 import {
     type AnswerNeed,
@@ -206,6 +206,7 @@ function Answer({
                 <FileNeed
                     which={need.which}
                     applicationId={applicationId}
+                    packId={pack.id}
                     cv={cv}
                     onTexts={onTexts}
                 />
@@ -276,11 +277,13 @@ function Need({ need, answer }: { need: AnswerNeed; answer: PackAnswer }) {
 function FileNeed({
     which,
     applicationId,
+    packId,
     cv,
     onTexts,
 }: {
     which: 'cv' | 'letter' | 'other'
     applicationId: string
+    packId: string
     cv: Cv | null
     onTexts: () => void
 }) {
@@ -301,6 +304,22 @@ function FileNeed({
                     >
                         <DownloadIcon aria-hidden="true" />
                         {t('files.downloadCv')}
+                    </a>
+                </Button>
+            )}
+            {which === 'letter' && (
+                <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="h-11 md:h-9"
+                >
+                    <a
+                        href={coverLetterUrl(applicationId, packId)}
+                        download
+                    >
+                        <DownloadIcon aria-hidden="true" />
+                        {t('files.downloadLetter')}
                     </a>
                 </Button>
             )}

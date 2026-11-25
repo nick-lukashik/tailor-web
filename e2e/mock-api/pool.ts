@@ -6,6 +6,7 @@
 // base is linked (or the same as the application the person has for it), a row with another
 // link waits for its vacancy, a row without a link has none.
 import { randomUUID } from 'node:crypto'
+import { pdfOf, pngOf } from './files.ts'
 import { type PackContext, packRoute, resetPacks, seedPack } from './packs.ts'
 import { type Reply, seededVacancy, vacancyByUrl, vacancyForPool } from './vacancies.ts'
 
@@ -445,33 +446,6 @@ function cvSummaryOf(row: Row) {
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
     }
-}
-
-/** A one-page PDF that says what it is, so a preview shows something (invented person). */
-function pdfOf(lines: string[]): Buffer {
-    const text = lines
-        .map(
-            (line, index) =>
-                `BT /F1 ${index === 0 ? 18 : 11} Tf 56 ${780 - index * 22} Td (${line.replace(/[()\\]/g, '')}) Tj ET`,
-        )
-        .join('\n')
-    const objects = [
-        '<< /Type /Catalog /Pages 2 0 R >>',
-        '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
-        `<< /Length ${Buffer.byteLength(text, 'latin1')} >>\nstream\n${text}\nendstream`,
-        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-    ]
-    let body = '%PDF-1.4\n'
-    const offsets: number[] = []
-    objects.forEach((object, index) => {
-        offsets.push(Buffer.byteLength(body, 'latin1'))
-        body += `${index + 1} 0 obj\n${object}\nendobj\n`
-    })
-    const xref = Buffer.byteLength(body, 'latin1')
-    body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map(offset => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}`
-    body += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
-    return Buffer.from(body, 'latin1')
 }
 
 const cvTitle = (row: Row) => vacancyForPool(row.vacancyId ?? '')?.summary.title ?? 'Senior Software Engineer'
@@ -1243,7 +1217,7 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
     if (method === 'POST' && path === '/pool/import') return importQueue(input)
     const packReply = handlePackRoute(method, path, input)
     if (packReply) return packReply
-    const cvPath = /^\/pool\/([^/]+)\/(cv|cvs)(?:\/([^/]+)(\/file|\/text)?)?$/.exec(path)
+    const cvPath = /^\/pool\/([^/]+)\/(cv|cvs)(?:\/([^/]+)(\/file|\/text|\/preview\.png)?)?$/.exec(path)
     if (cvPath) {
         const row = rows.find(entry => entry.id === decodeURIComponent(cvPath[1] ?? ''))
         if (!row) return fail(404, 'NOT_FOUND', 'Application not found')
@@ -1289,6 +1263,15 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
                 body: cvView(row, run),
             }
         if (run.status !== 'ready') return fail(404, 'NOT_FOUND', 'The CV is not ready')
+        if (cvPath[4] === '/preview.png')
+            return {
+                status: 200,
+                file: {
+                    type: 'image/png',
+                    disposition: 'inline',
+                    bytes: pngOf(),
+                },
+            }
         if (cvPath[4] === '/text')
             return {
                 status: 200,

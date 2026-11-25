@@ -1744,6 +1744,8 @@
                 "failed": "Could not load the texts.",
                 "retry": "Try again"
             },
+            "previewNoteImage": "Page 1 as the employer sees it: tap it for the whole PDF.",
+            "previewImage": "Page 1 of CV version {version}: opens the PDF",
             "report": {
                 "summary": "How it was checked and fitted",
                 "clear": "nothing flagged",
@@ -1862,10 +1864,11 @@
             "fact": "Your profile has no {fact}.",
             "files": {
                 "cv": "Upload the CV as a PDF.",
-                "letter": "Upload the cover letter, or paste its text from Texts.",
+                "letter": "Upload the cover letter as a PDF; its text is in Texts.",
                 "other": "Upload the file the form asks for.",
                 "downloadCv": "Download the CV PDF",
-                "toTexts": "Go to the texts"
+                "toTexts": "Go to the texts",
+                "downloadLetter": "Download the letter PDF"
             },
             "edited": "Edited",
             "edit": "Edit",
@@ -1901,7 +1904,9 @@
             "empty": "No answer",
             "texts": {
                 "coverLetter": "Cover letter",
-                "coverLetterNote": "As a file only when the form asks for one: paste the text, or save it as a PDF.",
+                "coverLetterNote": "Paste the text, or upload the PDF where the form asks for a file. The PDF follows your edits.",
+                "letterPdf": "Download the PDF",
+                "letterPdfFor": "Download the cover letter as a PDF",
                 "email": "E-mail",
                 "emailSubject": "Subject",
                 "emailBody": "Text",

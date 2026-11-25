@@ -1,8 +1,9 @@
 'use client'
 
 import { Button } from '@nick-lukashik/ui/button'
-import { MailIcon } from 'lucide-react'
+import { DownloadIcon, MailIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { coverLetterUrl } from '@/lib/api/pool'
 import { type Pack, type PackContent, type PackTextKind } from '@/lib/api/types'
 import { lengthOf, mailtoOf, TEXT_LIMITS } from '@/lib/pack/pack'
 import { cn } from '@/lib/utils'
@@ -54,6 +55,23 @@ export function PackTexts({
                         ...texts.coverLetter.text,
                     ].length,
                 })}
+                action={
+                    <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="h-11"
+                    >
+                        <a
+                            href={coverLetterUrl(applicationId, pack.id)}
+                            download
+                            aria-label={t('texts.letterPdfFor')}
+                        >
+                            <DownloadIcon aria-hidden="true" />
+                            {t('texts.letterPdf')}
+                        </a>
+                    </Button>
+                }
             >
                 {text('coverLetter', t('texts.coverLetter'))}
             </Card>

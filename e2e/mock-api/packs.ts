@@ -5,6 +5,7 @@
 // packs; Northwind Labs starts with a ready one. An edit keeps the person's text beside the made one
 // (an empty text restores it); keeping an answer needs a kind of question and a non-empty answer.
 import { randomUUID } from 'node:crypto'
+import { pdfOf } from './files.ts'
 import { type Reply } from './vacancies.ts'
 
 type Source = 'profile' | 'facts' | 'bank' | 'generated' | 'missing' | 'file'
@@ -328,6 +329,20 @@ export function packRoute(
                 ]
                     .reverse()
                     .map(run => packView(context, run)),
+            },
+        }
+    }
+    const letter = /^\/packs\/([^/]+)\/cover-letter\.pdf$/.exec(rest)
+    if (letter && method === 'GET') {
+        const run = list.find(entry => entry.id === decodeURIComponent(letter[1] ?? ''))
+        if (run?.status !== 'ready') return fail(404, 'NOT_FOUND', 'No ready pack')
+        const text = run.edits.get('coverLetter') ?? run.texts.coverLetter
+        return {
+            status: 200,
+            file: {
+                type: 'application/pdf',
+                disposition: 'attachment; filename="Alex-Example-Cover-Letter.pdf"',
+                bytes: pdfOf(text.split('\n').filter(line => line.trim() !== '')),
             },
         }
     }

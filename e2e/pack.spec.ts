@@ -153,6 +153,12 @@ test.describe('the pack', () => {
         const href = (await mail.getAttribute('href')) ?? ''
         expect(href.startsWith('mailto:?subject=Senior%20Full-Stack%20Engineer')).toBe(true)
         expect(new URLSearchParams(href.split('?')[1]).get('body')).toContain('My CV:\nhttps://cv.example.com/')
+        const letter = page.getByRole('link', {
+            name: p.texts.letterPdfFor,
+        })
+        const pdf = await page.request.get((await letter.getAttribute('href')) ?? '')
+        expect(pdf.headers()['content-type']).toBe('application/pdf')
+        expect(pdf.headers()['content-disposition']).toContain('Cover-Letter.pdf')
         await expect(page.getByText(/^\d+ of 600 characters, the link aside$/)).toBeVisible()
         await expect(page.getByText(/^\d+ of 300 characters$/)).toBeVisible()
         // A reload keeps the part that was open.

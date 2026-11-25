@@ -10,7 +10,7 @@ import { useId, useState } from 'react'
 import { toast } from 'sonner'
 import { browserApi } from '@/lib/api/browser'
 import { isApiError } from '@/lib/api/errors'
-import { cvFileUrl, cvMoving, poolApi, poolKeys, poolQueries } from '@/lib/api/pool'
+import { cvFileUrl, cvMoving, cvPreviewUrl, poolApi, poolKeys, poolQueries } from '@/lib/api/pool'
 import { type ApplicationView, type Cv } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
 import { Compare, useToggleText } from './cv-compare'
@@ -257,14 +257,37 @@ function Newest({
             <div className="grid content-start gap-2">
                 <iframe
                     // The PDF from this site, shown inline (`?inline=1`); the browser's own viewer draws it.
+                    // Phones mostly show no PDF in a frame: they get page 1 as an image instead.
                     src={`${cvFileUrl(applicationId, cv.id, true)}#view=FitH&toolbar=0`}
                     title={t('preview', {
                         version: cv.version,
                     })}
                     loading="lazy"
-                    className="aspect-[1/1.414] w-full border border-foreground bg-white"
+                    className="hidden aspect-[1/1.414] w-full border border-foreground bg-white md:block"
                 />
-                <p className="text-xs text-muted-foreground">{t('previewNote')}</p>
+                <a
+                    href={cvFileUrl(applicationId, cv.id, true)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block border border-foreground bg-white md:hidden"
+                >
+                    {/* biome-ignore lint/performance/noImgElement: next/image writes a style attribute the CSP refuses; the PNG has its own size */}
+                    <img
+                        src={cvPreviewUrl(applicationId, cv.id)}
+                        alt={t('previewImage', {
+                            version: cv.version,
+                        })}
+                        width={1200}
+                        height={1697}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-auto w-full"
+                    />
+                </a>
+                <p className="text-xs text-muted-foreground">
+                    <span className="hidden md:inline">{t('previewNote')}</span>
+                    <span className="md:hidden">{t('previewNoteImage')}</span>
+                </p>
             </div>
             <dl className="grid content-start gap-3 text-sm">
                 <div className="grid gap-0.5">

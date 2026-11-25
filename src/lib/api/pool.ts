@@ -153,6 +153,14 @@ export const poolKeys = {
 export const cvFileUrl = (applicationId: string, cvId: string, inline = false) =>
     `/api/pool/${encodeURIComponent(applicationId)}/cvs/${encodeURIComponent(cvId)}/file${inline ? '?inline=1' : ''}`
 
+/** Page 1 of a ready CV version as a PNG (about 1200 px wide), for phones where a PDF frame shows nothing. */
+export const cvPreviewUrl = (applicationId: string, cvId: string) =>
+    `/api/pool/${encodeURIComponent(applicationId)}/cvs/${encodeURIComponent(cvId)}/preview.png`
+
+/** The pack's cover letter (edited, else as made) as a one-page PDF, for an upload field. */
+export const coverLetterUrl = (applicationId: string, packId: string) =>
+    `/api/pool/${encodeURIComponent(applicationId)}/packs/${encodeURIComponent(packId)}/cover-letter.pdf`
+
 /** Stages of a CV on its way; `ready` and `failed` end it. */
 export const cvMoving = (cv: Pick<Cv, 'status'> | null | undefined) =>
     cv?.status === 'queued' || cv?.status === 'composing' || cv?.status === 'checking' || cv?.status === 'rendering'

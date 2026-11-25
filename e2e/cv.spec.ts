@@ -178,6 +178,27 @@ test.describe('the CV of an application', () => {
     })
 })
 
+test.describe('the CV on a phone', () => {
+    test.use({
+        viewport: {
+            width: 390,
+            height: 900,
+        },
+    })
+
+    test('shows page 1 as an image that opens the PDF', async ({ page }) => {
+        await openApplication(page, 'Senior Full-Stack Engineer')
+        const image = page.getByRole('img', {
+            name: 'Page 1 of CV version 2: opens the PDF',
+        })
+        await image.scrollIntoViewIfNeeded()
+        await expect(image).toBeVisible()
+        await expect(image).toHaveJSProperty('complete', true)
+        expect(await image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+        await expect(page.getByTitle('CV version 2, a preview')).toBeHidden()
+    })
+})
+
 test.describe('CVs in the pool', () => {
     test('filters by a ready CV and makes CVs for the rows chosen', async ({ page }) => {
         await page.goto('/pool?hasCv=yes')
