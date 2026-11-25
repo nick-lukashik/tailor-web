@@ -626,7 +626,13 @@ function Compare({ items }: { items: Cv[] }) {
                     {pick(left, setLeft, t('left'), 'a')}
                     {pick(right, setRight, t('right'), 'b')}
                 </div>
-                <div className="overflow-x-auto overscroll-x-contain">
+                <section
+                    // Scrolls sideways on a phone, so it takes the keyboard too.
+                    aria-label={t('caption')}
+                    // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard (WCAG 2.1.1)
+                    tabIndex={0}
+                    className="overflow-x-auto overscroll-x-contain outline-none focus-visible:outline-2 focus-visible:outline-ring"
+                >
                     <table className="w-full min-w-md text-sm [&_td]:break-words">
                         <caption className="sr-only">{t('caption')}</caption>
                         <thead>
@@ -674,7 +680,7 @@ function Compare({ items }: { items: Cv[] }) {
                             ))}
                         </tbody>
                     </table>
-                </div>
+                </section>
             </div>
         </details>
     )
