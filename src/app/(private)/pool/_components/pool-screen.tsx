@@ -18,11 +18,13 @@ import { type Application, type ApplicationStatus } from '@/lib/api/types'
 import {
     activePoolCount,
     applyPoolFilters,
+    checksOf,
     facetOf,
     type PoolFilters,
     type PoolSort,
     poolFiltersFrom,
     poolFiltersToSearch,
+    redFlagsOf,
     type SetKey,
     SORTS,
     STATUSES,
@@ -578,7 +580,8 @@ function PoolRow({ row, ticked, onTick }: { row: Application; ticked: boolean; o
     const format = useFormatter()
     const place = usePlace()
     const title = row.vacancy?.title ?? row.label ?? t('list.untitled')
-    const flags = row.match?.redFlags.length ?? 0
+    const flags = redFlagsOf(row).length
+    const checks = checksOf(row).length
     return (
         <li
             className={cn(
@@ -640,6 +643,13 @@ function PoolRow({ row, ticked, onTick }: { row: Application; ticked: boolean; o
                             <TriangleAlertIcon aria-hidden="true" />
                             {t('flags', {
                                 count: flags,
+                            })}
+                        </Badge>
+                    )}
+                    {checks > 0 && (
+                        <Badge variant="warn">
+                            {t('checks', {
+                                count: checks,
                             })}
                         </Badge>
                     )}

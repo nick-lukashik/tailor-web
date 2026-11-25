@@ -1399,8 +1399,10 @@
         },
         "flagsFilter": {
             "yes": "With red flags",
-            "no": "No red flags"
+            "check": "Something to check",
+            "no": "No flags"
         },
+        "checks": "{count, plural, one {# to check} other {# to check}}",
         "cvVariants": {
             "with_ai_only": "With the AI part",
             "without_ai_only": "Without the AI part",
@@ -1418,7 +1420,7 @@
             "priority": "Priority",
             "fit": "Fit",
             "baseCv": "Base CV",
-            "flags": "Red flags",
+            "flags": "Flags",
             "cv": "CV variant",
             "vacancy": "Vacancy",
             "search": "Search applications",
@@ -1537,13 +1539,14 @@
                 "skills": "Skills it does not name: {list}"
             },
             "flags": {
-                "title": "{count, plural, =0 {Red flags} one {# red flag} other {# red flags}}",
-                "none": "No red flags.",
+                "title": "{count, plural, =0 {Flags} one {# flag} other {# flags}}",
+                "none": "No flags.",
                 "by": {
                     "code": "found by a rule",
                     "model": "found by the model"
                 },
                 "kinds": {
+                    "check": "To check",
                     "office": "Office",
                     "location": "Location",
                     "salary": "Salary",

@@ -69,6 +69,7 @@ export const VALUES: Record<Exclude<SetKey, 'priority'>, readonly string[]> = {
     ],
     flags: [
         'yes',
+        'check',
         'no',
     ],
     cv: [
@@ -82,6 +83,13 @@ export const VALUES: Record<Exclude<SetKey, 'priority'>, readonly string[]> = {
         'same',
     ],
 }
+
+/**
+ * The generator's flags: `check` is something to ask before applying, not a reason against;
+ * every other kind (office, location, salary, profession, language, other) is a red flag.
+ */
+export const redFlagsOf = (row: Application) => (row.match?.redFlags ?? []).filter(kind => kind !== 'check')
+export const checksOf = (row: Application) => (row.match?.redFlags ?? []).filter(kind => kind === 'check')
 
 /** The value a row has for a set filter. */
 export function rowValue(row: Application, key: SetKey): string {
@@ -97,7 +105,7 @@ export function rowValue(row: Application, key: SetKey): string {
         case 'baseCv':
             return row.match ? (row.match.baseCvCoversMusts ? 'yes' : 'no') : 'unknown'
         case 'flags':
-            return row.match && row.match.redFlags.length > 0 ? 'yes' : 'no'
+            return redFlagsOf(row).length > 0 ? 'yes' : checksOf(row).length > 0 ? 'check' : 'no'
         case 'cv':
             return row.cvVariant ?? 'none'
         case 'vacancy':

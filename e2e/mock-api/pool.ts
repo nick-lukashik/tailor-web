@@ -27,7 +27,8 @@ type Coverage = 'closed' | 'partial' | 'missing'
 type CvVariant = 'with_ai_only' | 'without_ai_only'
 
 type RedFlag = {
-    kind: 'office' | 'location' | 'salary' | 'profession' | 'language' | 'other'
+    /** `check` is sent by the generator, not listed by the gateway's OpenAPI document yet. */
+    kind: 'office' | 'location' | 'salary' | 'profession' | 'language' | 'other' | 'check'
     text: string
     quote: string | null
     by: 'code' | 'model'
@@ -179,8 +180,14 @@ function resultOf(run: MatchRun) {
     const fit: Fit = closed === musts.length ? 'strong' : score >= 0.5 ? 'partial' : 'weak'
     const uncovered = musts.filter(item => !(item.coverage === 'closed' && item.inBaseCv)).map(item => item.id)
     const coversMusts = uncovered.length === 0 && run.plan.missingSkills.length === 0
-    const ruling = run.plan.redFlags.find(flag => flag.kind !== 'other' && flag.kind !== 'language')
-    const group: Group = ruling ? 'D' : coversMusts && run.plan.redFlags.length === 0 ? 'A' : 'B'
+    const ruling = run.plan.redFlags.find(
+        flag => flag.kind !== 'other' && flag.kind !== 'language' && flag.kind !== 'check',
+    )
+    const group: Group = ruling
+        ? 'D'
+        : coversMusts && run.plan.redFlags.every(flag => flag.kind === 'check')
+          ? 'A'
+          : 'B'
     const groupRule = ruling
         ? `D: a red flag rules it out (${ruling.kind})`
         : group === 'A'
@@ -513,7 +520,14 @@ export function resetPool() {
                 'closed',
             ],
             modelGroup: 'A',
-            redFlags: [],
+            redFlags: [
+                {
+                    kind: 'check',
+                    text: 'Applicants must be authorized to work in the EU: ask whether they hire from abroad.',
+                    quote: 'Applicants must be authorized to work in the EU',
+                    by: 'model',
+                },
+            ],
             missingSkills: [
                 'LangChain',
             ],

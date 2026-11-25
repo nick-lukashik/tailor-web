@@ -22,6 +22,12 @@ const COVERAGE_VARIANT = {
     missing: 'danger',
 } as const satisfies Record<MatchRequirement['coverage'], string>
 
+/**
+ * `check`: something to ask before applying, not a reason against. The generator sends it,
+ * the OpenAPI document does not list it yet (a contract mismatch), so it is compared as a string.
+ */
+const isCheck = (kind: string) => kind === 'check'
+
 /** Case ids to "title · company" from the profile, for the match's evidence. */
 function useCaseNames() {
     const profile = useQuery(profileQueries.current(browserApi))
@@ -316,10 +322,19 @@ function Verdict({
                         {result.redFlags.map(flag => (
                             <li
                                 key={`${flag.kind}-${flag.text}`}
-                                className="grid gap-1 border border-destructive/50 bg-danger-soft px-4 py-3 text-sm"
+                                className={cn(
+                                    'grid gap-1 border px-4 py-3 text-sm',
+                                    isCheck(flag.kind)
+                                        ? 'border-warn/50 bg-warn-soft'
+                                        : 'border-destructive/50 bg-danger-soft',
+                                )}
                             >
                                 <span className="flex flex-wrap items-center gap-2">
-                                    <Badge variant="danger">{t(`flags.kinds.${flag.kind}`)}</Badge>
+                                    <Badge variant={isCheck(flag.kind) ? 'warn' : 'danger'}>
+                                        {t.has(`flags.kinds.${flag.kind}` as never)
+                                            ? t(`flags.kinds.${flag.kind}` as never)
+                                            : flag.kind}
+                                    </Badge>
                                     <span className="text-xs text-muted-foreground">{t(`flags.by.${flag.by}`)}</span>
                                 </span>
                                 <span>{flag.text}</span>
