@@ -39,7 +39,9 @@ Official agent tooling. Optional, and the owner decides. Re-run both commands af
   `saveElsewhere()` (the next save is a 409), `pdf('busy' | 'unprocessable')` (503 / 422 for the master CV),
   `vacancyId(company)` (a seeded vacancy's id), `clearVacancies()`, `manyVacancies(n)` (paging), `clearPool()`. The
   pool's seed: seven applications on the seeded vacancies (`e2e/mock-api/pool.ts`); a match moves queued → running →
-  done on each read of its application. Intake rules of
+  done on each read of its application; a CV version moves queued → composing → rendering → ready on each read of
+  the application or its versions (Northwind Labs has two ready ones), and `failNextCv()` makes the next one fail
+  (`fit_failed`). Its PDF is a small invented one-page file. Intake rules of
   the mock: a link with `needs-text` cannot be read, a text with `!fail` fails to parse once, a link already in the
   base is a duplicate; each read of a run moves its items one stage on.
 
