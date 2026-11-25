@@ -24,7 +24,8 @@ export function AttachTextDialog({
     pending,
     problem,
 }: {
-    item: IntakeItem | null
+    /** An intake item, or a raw item of the pool's "needs text" list: its link and why it could not be read. */
+    item: Pick<IntakeItem, 'url' | 'reason'> | null
     onClose: () => void
     onAttach: (text: string) => void
     pending: boolean
