@@ -1,0 +1,96 @@
+import { type IntakeEntry, type IntakeItem, type IntakeStage } from '@/lib/api/types'
+
+/** At most this many entries go in one intake (the API's limit). */
+export const INTAKE_MAX = 200
+/** The longest text the API takes. */
+export const TEXT_MAX = 100_000
+
+const isLink = (line: string) => {
+    try {
+        return /^https?:$/.test(new URL(line).protocol)
+    } catch {
+        return false
+    }
+}
+
+/**
+ * Links pasted one per line (or separated by spaces): the links in their order, each
+ * once, and the lines that are not links, to say so instead of refusing all of them.
+ */
+export function parseLinks(text: string): {
+    links: string[]
+    rejected: string[]
+} {
+    const links: string[] = []
+    const rejected: string[] = []
+    for (const part of text.split(/\s+/)) {
+        const line = part.trim()
+        if (!line) continue
+        if (isLink(line)) {
+            if (!links.includes(line)) links.push(line)
+        } else rejected.push(line)
+    }
+    return {
+        links,
+        rejected,
+    }
+}
+
+/** One entry of the quick add bar: a link if it is one, else the text of a vacancy. */
+export function quickEntry(value: string): IntakeEntry | null {
+    const trimmed = value.trim()
+    if (!trimmed) return null
+    return isLink(trimmed)
+        ? {
+              url: trimmed,
+          }
+        : {
+              text: trimmed,
+          }
+}
+
+/** Where an item stands, from the person's side. */
+export type StageGroup = 'moving' | 'waitsForPerson' | 'done'
+
+export function stageGroup(stage: IntakeStage): StageGroup {
+    if (stage === 'needs_text' || stage === 'failed') return 'waitsForPerson'
+    if (stage === 'in_catalog' || stage === 'duplicate') return 'done'
+    return 'moving'
+}
+
+/** How many items passed each step: read (has a text), parsed, in the base. */
+export function steps(items: IntakeItem[]) {
+    const read = items.filter(
+        item =>
+            ![
+                'queued',
+                'needs_text',
+            ].includes(item.stage),
+    ).length
+    const parsed = items.filter(item =>
+        [
+            'parsed',
+            'in_catalog',
+            'duplicate',
+        ].includes(item.stage),
+    ).length
+    const based = items.filter(item => item.stage === 'in_catalog' || item.stage === 'duplicate').length
+    return {
+        total: items.length,
+        read,
+        parsed,
+        based,
+        waiting: items.filter(item => stageGroup(item.stage) === 'waitsForPerson').length,
+    }
+}
+
+/** A link shortened for a row: host and path, no scheme, no `www.`. */
+export function shortLink(url: string): string {
+    try {
+        const parsed = new URL(url)
+        const path = parsed.pathname.replace(/\/$/, '')
+        return `${parsed.host.replace(/^www\./, '')}${path}`
+    } catch {
+        return url
+    }
+}

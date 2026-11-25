@@ -10,8 +10,12 @@ import { type Account } from '@/lib/session/session'
 import { cn } from '@/lib/utils'
 import { LocaleSwitch } from './locale-switch'
 
-/** The screens of Tailor; the next ones (vacancies, applications) join this list as they are built. */
+/** The screens of Tailor; the next ones (applications) join this list as they are built. */
 const links = [
+    {
+        href: '/vacancies',
+        label: 'vacancies',
+    },
     {
         href: '/profile',
         label: 'profile',

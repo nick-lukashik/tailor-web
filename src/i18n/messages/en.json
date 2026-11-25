@@ -9,6 +9,7 @@
         "skip": "Skip to content",
         "label": "Main",
         "language": "Language",
+        "vacancies": "Vacancies",
         "profile": "Profile",
         "account": "Account",
         "signOut": "Sign out",
@@ -993,6 +994,340 @@
         "undo": {
             "removed": "Removed: {name}",
             "action": "Undo"
+        }
+    },
+    "vacancies": {
+        "meta": {
+            "title": "Vacancies",
+            "description": "The base of vacancies: add, filter, open."
+        },
+        "heading": "Vacancies",
+        "lead": "Every vacancy you add is read, parsed and kept here.",
+        "total": "{count, plural, one {# open vacancy in the base} other {# open vacancies in the base}}",
+        "quickAdd": {
+            "label": "A link or the text of a vacancy",
+            "placeholder": "A link or the text of a vacancy…",
+            "submit": "Add",
+            "batch": "In a batch",
+            "empty": "Paste a link or the text of a vacancy first.",
+            "failed": "Could not add the vacancy. Try again."
+        },
+        "stages": {
+            "queued": "Queued",
+            "fetched": "Read · parsing",
+            "needs_text": "Needs text",
+            "failed": "Not parsed",
+            "parsed": "Parsed · to the base",
+            "in_catalog": "In the base",
+            "duplicate": "Duplicate"
+        },
+        "remote": {
+            "remote": "Remote",
+            "hybrid": "Hybrid",
+            "onsite": "On site",
+            "unknown": "Not stated"
+        },
+        "roles": {
+            "frontend": "Frontend",
+            "backend": "Backend",
+            "fullstack": "Full-stack",
+            "ai": "AI",
+            "mobile": "Mobile",
+            "devops": "DevOps",
+            "data": "Data",
+            "qa": "QA",
+            "management": "Management",
+            "other": "Other"
+        },
+        "kinds": {
+            "general": "General",
+            "specific": "Specific role"
+        },
+        "badges": {
+            "aiRole": "AI role",
+            "aiRequirements": "AI in requirements",
+            "closed": "Closed",
+            "duplicate": "Duplicate"
+        },
+        "importance": {
+            "must": "must",
+            "responsibility": "the work",
+            "preferred": "a plus"
+        },
+        "employment": {
+            "full-time": "Full time",
+            "part-time": "Part time",
+            "contract": "Contract",
+            "freelance": "Freelance",
+            "internship": "Internship",
+            "temporary": "Temporary"
+        },
+        "reasons": {
+            "http_401": "the site asks to sign in (401)",
+            "http_403": "the site did not let the reader in (403)",
+            "http_404": "the page is gone (404)",
+            "http_410": "the vacancy was removed (410)",
+            "http_429": "the site asked to slow down (429)",
+            "http_5xx": "the site failed (5xx)",
+            "not_found": "the page is gone",
+            "timeout": "the site did not answer in time",
+            "too_short": "the page gave almost no text",
+            "no_content": "the page gave no text",
+            "too_large": "the page is too large",
+            "network": "the site could not be reached",
+            "blocked": "this address cannot be read",
+            "unsupported": "this kind of page cannot be read",
+            "model_output_invalid": "the model gave an answer that does not fit",
+            "provider_unavailable": "the model is not available",
+            "text_too_short": "the text is too short to parse"
+        },
+        "filters": {
+            "label": "Filters",
+            "search": "Search the base",
+            "searchPlaceholder": "Words of a title, company, skill or tag…",
+            "state": "State",
+            "states": {
+                "open": "Open",
+                "closed": "Closed",
+                "all": "All"
+            },
+            "role": "Role",
+            "remote": "Format",
+            "primaryTech": "Main technology",
+            "tags": "Tags · all of them",
+            "location": "Location",
+            "locationPlaceholder": "A city or a country…",
+            "kind": "Kind",
+            "any": "Any",
+            "aiRequirements": "AI in requirements",
+            "aiYes": "Required",
+            "aiNo": "Not required",
+            "duplicates": "Duplicates",
+            "duplicatesShow": "Show",
+            "duplicatesHide": "Hide",
+            "reset": "Reset filters",
+            "more": "{count, plural, one {Show # more} other {Show # more}}",
+            "fewer": "Show fewer"
+        },
+        "list": {
+            "shown": "{more, select, yes {{count} shown, more below} other {{count, plural, one {# vacancy} other {# vacancies}}}}",
+            "loading": "Loading vacancies…",
+            "failed": "Could not load the vacancies.",
+            "retry": "Try again",
+            "nothingFound": "No vacancy matches these filters.",
+            "empty": "The base is empty: add the first vacancy.",
+            "addFirst": "Add vacancies",
+            "more": "Show more",
+            "untitled": "No title"
+        },
+        "add": {
+            "meta": {
+                "title": "Add vacancies",
+                "description": "Links, a text or a file: each vacancy is read and parsed."
+            },
+            "crumb": "Add",
+            "heading": "Add vacancies",
+            "lead": "Links, the text of a vacancy or a file of the old format. Each one is read, parsed and put in the base; you see where each one is.",
+            "modeLabel": "What to add",
+            "modes": {
+                "links": "Links",
+                "text": "Text",
+                "file": "JSON file"
+            },
+            "links": {
+                "label": "Links, one per line",
+                "placeholder": "https://boards.greenhouse.io/…\nhttps://jobs.lever.co/…",
+                "help": "{count, plural, =0 {Paste up to 200 links.} one {# link ready.} other {# links ready.}}",
+                "rejected": "{count, plural, one {# line is not a link and is left out: {lines}} other {# lines are not links and are left out: {lines}}}"
+            },
+            "text": {
+                "label": "The text of the vacancy",
+                "placeholder": "Paste it as it is, no formatting needed…",
+                "help": "Your text wins over the page: parsing goes by it.",
+                "link": "Its link, if there is one"
+            },
+            "file": {
+                "help": "A JSON file of the old format: a list of vacancies, { items } or { vacancies }, each with a url and a text. Other fields are left out.",
+                "label": "JSON file of vacancies",
+                "chosen": "File: {name}",
+                "choose": "Choose a file"
+            },
+            "submit": "Add",
+            "note": "Raw material is kept as it came; duplicates are found by the link.",
+            "errors": {
+                "tooLarge": "Too much at once: send at most 1 MB.",
+                "refused": "Not added: {details}",
+                "failed": "Could not add. Try again.",
+                "noLinks": "There is no link here yet.",
+                "tooMany": "At most {max} links at once.",
+                "noText": "Paste the text of the vacancy first.",
+                "badLink": "This is not a link: start with https://",
+                "notJson": "This file is not valid JSON."
+            },
+            "runs": "Earlier intakes",
+            "noRuns": "Nothing added yet.",
+            "runItems": "{count, plural, one {# vacancy} other {# vacancies}}",
+            "runsFailed": "Could not load the earlier intakes."
+        },
+        "attach": {
+            "label": "Needs text",
+            "title": "The page cannot be read",
+            "lead": "{link}: {reason}. Paste the text of the vacancy and parsing goes on from it; the link stays on the card.",
+            "leadNoLink": "Paste the text of the vacancy and parsing goes on from it.",
+            "close": "Close",
+            "field": "The text of the vacancy",
+            "empty": "Paste the text first.",
+            "help": "As it is, copied from the page.",
+            "cancel": "Cancel",
+            "submit": "Parse"
+        },
+        "progress": {
+            "stepCount": "{done} of {total}",
+            "attached": "Text attached: parsing goes on.",
+            "busy": "The link is being read just now: try in a moment.",
+            "attachFailed": "Could not attach the text. Try again.",
+            "retried": "Trying again.",
+            "retryFailed": "Could not try again.",
+            "loading": "Loading the intake…",
+            "notFound": "There is no such intake.",
+            "failed": "Could not load the intake.",
+            "retry": "Try again",
+            "title": "{count, plural, one {# vacancy on its way} other {# vacancies on their way}}",
+            "working": "Working…",
+            "waiting": "{count, plural, one {# waits for you} other {# wait for you}}",
+            "finished": "Done",
+            "unavailable": "Not answering just now: {services}. The stages may be behind.",
+            "steps": {
+                "read": "Reading",
+                "readNote": "the page or your text",
+                "parse": "Parsing",
+                "parseNote": "role, stack, requirements, place",
+                "base": "Base",
+                "baseNote": "duplicates by link and by company"
+            },
+            "items": "The vacancies of this intake",
+            "textSource": "Text · {length, number} characters",
+            "attempt": "attempt {attempt}",
+            "attach": "Paste text",
+            "attachFor": "Paste the text for {source}",
+            "reread": "Read again",
+            "rereadFor": "Read {source} again",
+            "reparse": "Parse again",
+            "reparseFor": "Parse {source} again",
+            "skipped": "{count, plural, one {# entry of the file had neither a link nor a text and was skipped.} other {# entries of the file had neither a link nor a text and were skipped.}}",
+            "requirements": "{count, plural, one {# requirement found} other {# requirements found}}",
+            "duplicateOf": "Already in the base: <link>{name}</link>",
+            "untitled": "No title"
+        },
+        "card": {
+            "meta": {
+                "title": "Vacancy",
+                "description": "A vacancy of the base: requirements, skills, how to apply."
+            },
+            "requirements": {
+                "title": "{count, plural, one {# requirement} other {# requirements}}",
+                "caption": "Requirements of the vacancy",
+                "id": "ID",
+                "text": "Requirement and the words of the posting",
+                "importance": "Importance",
+                "categories": "Categories",
+                "technologies": "Technologies",
+                "unverified": "quote not found",
+                "none": "The parser found no requirements.",
+                "unverifiedNote": "{count, plural, one {# requirement is left out of the vacancy: its quote is not in the text.} other {# requirements are left out of the vacancy: their quotes are not in the text.}}"
+            },
+            "skills": {
+                "title": "Skills",
+                "technology": "Technologies",
+                "keyword": "Keywords",
+                "none": "None.",
+                "canonical": "Usually written {name}",
+                "required": "required",
+                "optional": "a plus",
+                "legend": "Filled: required. Outlined: a plus."
+            },
+            "salaryFrom": "from {amount}",
+            "salaryUpTo": "up to {amount}",
+            "salaryPer": "{amount} {period, select, hour {an hour} day {a day} week {a week} month {a month} year {a year} other {}}",
+            "closed": "Closed: the vacancy left the default list.",
+            "reopened": "Reopened.",
+            "stateFailed": "Could not change it. Try again.",
+            "loading": "Loading the vacancy…",
+            "notFound": "There is no such vacancy in the base.",
+            "failed": "Could not load the vacancy.",
+            "back": "All vacancies",
+            "original": "The posting",
+            "newTab": "(opens in a new tab)",
+            "reopen": "Reopen",
+            "close": "Close",
+            "closedAt": "Closed {date}",
+            "duplicateOf": "A duplicate of <link>{name}</link>: the same company, title and place under another link.",
+            "anotherVacancy": "another vacancy",
+            "viewingVersion": "Version {version} of {date}, read only",
+            "backToCurrent": "Back to the current version",
+            "unavailable": "Not answering just now: {services}. Part of the card may be missing.",
+            "raw": {
+                "title": "Raw text",
+                "summary": "{length, number} characters · read by {reader} · revision {revision}",
+                "show": "Show",
+                "hide": "Hide",
+                "newer": "A newer text of this vacancy has come; it is being parsed."
+            },
+            "report": {
+                "title": "How it was parsed",
+                "model": "Model",
+                "prompt": "Prompt",
+                "versions": "version {prompt} · format {format}",
+                "quotes": "Quotes found",
+                "kept": "{kept} of {total}",
+                "skills": "Skills kept",
+                "respelled": "Respelled: {list}",
+                "rekinded": "Kind changed: {list}",
+                "merged": "Merged: {list}",
+                "noReport": "The parser is not answering: no report just now."
+            },
+            "ai": {
+                "title": "AI",
+                "requirements": "AI in the requirements",
+                "role": "An AI role"
+            },
+            "yes": "yes",
+            "no": "no",
+            "kind": "Kind",
+            "tags": "Tags",
+            "company": "Company",
+            "regions": "Regions: {regions}",
+            "versions": {
+                "title": "Versions",
+                "item": "Version {version}",
+                "current": "current",
+                "meta": "prompt {prompt} · {model}"
+            },
+            "duplicates": {
+                "title": "{count, plural, one {# linked duplicate} other {# linked duplicates}}"
+            },
+            "apply": {
+                "title": "How to apply",
+                "none": "The posting names no way to apply.",
+                "form": "Form · {source}",
+                "required": "required",
+                "fieldTypes": {
+                    "text": "text",
+                    "textarea": "long text",
+                    "select": "choice",
+                    "multiselect": "several choices",
+                    "boolean": "yes / no",
+                    "file": "file",
+                    "other": "other"
+                },
+                "channels": {
+                    "form": "Form",
+                    "email": "Email",
+                    "telegram": "Telegram",
+                    "link": "Link",
+                    "other": "Other"
+                }
+            }
         }
     }
 }
