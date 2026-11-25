@@ -35,10 +35,17 @@ rest. The components are shadcn/ui (radix-ui) restyled, plus the kit's own (`Mon
   `aria-label`; do not use `Spinner` (its `aria-label="Loading"`), use a `lucide-react` icon.
 - Links styled as buttons: `<Button asChild><Link href="/">...</Link></Button>`.
 
+## Focus rings
+
+- The kit's controls pair `outline-none` with `focus-visible:outline-2`. In Tailwind 4 `outline-none` sets the outline
+  style to none and `outline-2` keeps it, so a focused button showed no ring. `src/app/globals.css` gives a focused
+  element `--tw-outline-style: solid` (unlayered); write new controls the same way (`outline-none focus-visible:outline-2
+  focus-visible:outline-ring`) and they get the ring. To be fixed in the kit (`outline-hidden`).
+
 ## CSP
 
 - Production `style-src` has a nonce and no `'unsafe-inline'`: a `style` attribute in server-rendered HTML is
-  blocked. Styles React sets in the browser (after hydration, through the DOM) are not.
+  blocked. That is why the CV's page image is a plain `<img>` with its size, not `next/image` (which writes one). Styles React sets in the browser (after hydration, through the DOM) are not.
 - Radix parts that render `style` on the server: `Switch` and `Checkbox` (their hidden input), `VisuallyHidden`
   (and what uses it, such as `Select`'s native fallback: use `NativeSelect`), Popper-positioned content open on
   first render, ScrollArea, Tabs. The profile form has switches, so it is rendered in the browser only
