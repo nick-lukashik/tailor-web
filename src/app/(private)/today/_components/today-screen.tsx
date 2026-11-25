@@ -159,7 +159,6 @@ function Section({
 /** Today's applications per group against the day's limits, as a row of meters. */
 function Limits({ view }: { view: TodayView }) {
     const t = useTranslations('today.limits')
-    const applied = Object.values(view.apply.appliedToday).reduce((sum, count) => sum + count, 0)
     return (
         <div className="grid gap-3 border border-foreground p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -220,7 +219,8 @@ function Limits({ view }: { view: TodayView }) {
             </ul>
             <p className="text-xs text-soft">
                 {t('day', {
-                    count: applied,
+                    // With the applications that have no group yet.
+                    count: view.apply.appliedTodayTotal,
                 })}
                 {view.apply.dayLeft !== null
                     ? ` · ${t('dayLeft', {

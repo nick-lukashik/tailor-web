@@ -452,11 +452,14 @@ function today(pool: PoolAccess, limit: number) {
         C: 0,
         D: 0,
     }
+    // Every application sent today counts towards the day; one without a group towards no group.
+    let appliedAll = 0
     for (const row of rows)
         for (const [to, at] of row.applied)
             if (to === 'applied' && dayIn(at) === day) {
-                const group = row.group ?? row.matchGroup ?? 'D'
-                appliedToday[group] = (appliedToday[group] ?? 0) + 1
+                appliedAll += 1
+                const group = row.group ?? row.matchGroup
+                if (group) appliedToday[group] = (appliedToday[group] ?? 0) + 1
             }
     const left: Record<string, number | null> = Object.fromEntries(
         [
@@ -473,7 +476,6 @@ function today(pool: PoolAccess, limit: number) {
         }),
     )
     const cap = weekend ? settings.weekendTotal : settings.weekdayTotal
-    const appliedAll = Object.values(appliedToday).reduce((sum, value) => sum + value, 0)
     const dayLeft = cap === null ? null : Math.max(0, cap - appliedAll)
     const open = rows.filter(row => (row.status === 'new' || row.status === 'to_apply') && row.vacancyId)
     const grouped = open.filter(row => row.group ?? row.matchGroup)
@@ -520,6 +522,7 @@ function today(pool: PoolAccess, limit: number) {
         apply: {
             items: items.slice(0, limit).map(id => pool.view(id)),
             appliedToday,
+            appliedTodayTotal: appliedAll,
             left,
             dayLeft,
             overLimit,

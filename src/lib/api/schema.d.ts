@@ -1668,6 +1668,7 @@ export interface components {
                 appliedToday: {
                     [key: string]: number;
                 };
+                appliedTodayTotal: number;
                 left: {
                     [key: string]: number | null;
                 };

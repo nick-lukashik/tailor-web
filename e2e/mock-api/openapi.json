@@ -8873,6 +8873,11 @@
                                 },
                                 "required": ["A", "B", "C", "D"]
                             },
+                            "appliedTodayTotal": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
                             "left": {
                                 "type": "object",
                                 "additionalProperties": {
@@ -8905,7 +8910,16 @@
                                 "maximum": 9007199254740991
                             }
                         },
-                        "required": ["items", "appliedToday", "left", "dayLeft", "overLimit", "more", "untriaged"],
+                        "required": [
+                            "items",
+                            "appliedToday",
+                            "appliedTodayTotal",
+                            "left",
+                            "dayLeft",
+                            "overLimit",
+                            "more",
+                            "untriaged"
+                        ],
                         "additionalProperties": false
                     },
                     "followUps": {
