@@ -736,7 +736,8 @@ function PoolRow({
                 />
                 <span className="sr-only">
                     {t('bulk.tick', {
-                        name: title,
+                        // Titles repeat across companies: the company tells the rows apart.
+                        name: row.vacancy?.company ? `${title}, ${row.vacancy.company}` : title,
                     })}
                 </span>
             </label>

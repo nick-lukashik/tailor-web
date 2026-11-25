@@ -165,8 +165,8 @@ test.describe('CVs in the pool', () => {
         await expect(rows).toHaveCount(1)
         await expect(rows.first()).toContainText('CV v2: Ready')
         await page.goto('/pool')
-        await page.getByLabel('Choose AI Product Engineer').check()
-        await page.getByLabel('Choose Platform Engineer').check()
+        await page.getByLabel('Choose AI Product Engineer, Quietloop').check()
+        await page.getByLabel('Choose Platform Engineer, Aldercroft').check()
         await page
             .getByRole('button', {
                 name: 'Make 1 CV',

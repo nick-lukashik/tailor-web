@@ -96,7 +96,7 @@ test.describe('the applications', () => {
 
     test('changes the status of the rows chosen', async ({ page }) => {
         await page.goto('/pool?status=new')
-        await page.getByLabel('Choose Platform Engineer').check()
+        await page.getByLabel('Choose Platform Engineer, Aldercroft').check()
         await page.getByLabel('Choose Cobalt — Staff Frontend Engineer').check()
         const bar = page.getByRole('region', {
             name: p.bulk.label,
