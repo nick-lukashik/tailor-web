@@ -37,7 +37,9 @@ Official agent tooling. Optional, and the owner decides. Re-run both commands af
 - The mock validates a save with the backend's own schema (a copy in `src/lib/profile/schema.ts`), so 400s name
   real paths. Its hooks (`mockApi` in `e2e/fixtures.ts`): `clearProfile()` (404 before the first save),
   `saveElsewhere()` (the next save is a 409), `pdf('busy' | 'unprocessable')` (503 / 422 for the master CV),
-  `vacancyId(company)` (a seeded vacancy's id), `clearVacancies()`, `manyVacancies(n)` (paging). Intake rules of
+  `vacancyId(company)` (a seeded vacancy's id), `clearVacancies()`, `manyVacancies(n)` (paging), `clearPool()`. The
+  pool's seed: seven applications on the seeded vacancies (`e2e/mock-api/pool.ts`); a match moves queued → running →
+  done on each read of its application. Intake rules of
   the mock: a link with `needs-text` cannot be read, a text with `!fail` fails to parse once, a link already in the
   base is a duplicate; each read of a run moves its items one stage on.
 

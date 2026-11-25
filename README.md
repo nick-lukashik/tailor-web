@@ -2,7 +2,7 @@
 
 The site of Tailor on `tailor.<domain>`: a CV and a cover letter for each vacancy. Open only to people whose id-api token carries the `tailor` role; anyone else is redirected to the platform's landing and sees nothing of it.
 
-Tailor is being rewritten from scratch, screen by screen. Step 1.1 brought a new design (the platform's UI kit `@nick-lukashik/ui`, "Mono Brutal") and the **Profile** screen; step 1.2 adds **Vacancies**: adding them (links, a text, a file of the old format) with each one's progress, the base with filters, and the vacancy card. Applications and generation come back in the next steps; `/` leads to `/profile`. The site talks to one backend, [`tailor-api-gateway`](https://github.com/nick-lukashik/tailor-api-gateway), which passes the profile routes to tailor-api-profile and serves the vacancy routes from the services behind it (a copy of its OpenAPI document is `e2e/mock-api/openapi.json`; the bundled mock serves the same contract for development and tests).
+Tailor is being rewritten from scratch, screen by screen. Step 1.1 brought a new design (the platform's UI kit `@nick-lukashik/ui`, "Mono Brutal") and the **Profile** screen; step 1.2 added **Vacancies**: adding them (links, a text, a file of the old format) with each one's progress, the base with filters, and the vacancy card; step 1.3 adds **Applications** (`/pool`): the person's pool with its statuses, groups and the match of each vacancy with the profile, and the import of the old queue sheet. Generation of a CV and a letter comes back in the next steps; `/` leads to `/profile`. The site talks to one backend, [`tailor-api-gateway`](https://github.com/nick-lukashik/tailor-api-gateway), which passes the profile routes to tailor-api-profile and serves the vacancy routes from the services behind it (a copy of its OpenAPI document is `e2e/mock-api/openapi.json`; the bundled mock serves the same contract for development and tests).
 
 Created from [`next-starter`](https://github.com/nick-lukashik/next-starter) (`.template-version`) plus the API part of [`next-example`](https://github.com/nick-lukashik/next-example) (the `/api` proxy, TanStack Query, the typed client, toasts).
 
@@ -10,7 +10,7 @@ Created from [`next-starter`](https://github.com/nick-lukashik/next-starter) (`.
 
 - Next.js 16.4 (App Router, `output: 'standalone'`, React Compiler, typed routes), React 19.3, TypeScript 7 strict, Node 26, pnpm 12.
 - UI: `@nick-lukashik/ui` 0.3 (shadcn/ui on radix-ui, restyled): black and white, square corners, 1px lines, one green for "live" and focus, Martian Mono and Sofia Sans Extra Condensed. One dark theme. AA contrast, checked by axe.
-- TanStack Query 5: the profile, the base and the card are read on the server and handed to the browser through `HydrationBoundary`; an intake run is polled while anything in it moves.
+- TanStack Query 5: the profile, the base, the card, the pool and an application are read on the server and handed to the browser through `HydrationBoundary`; an intake run, a new parse and a match are polled while they move.
 - Typed API client: types from OpenAPI (`openapi-typescript`), `ApiError` for the error contract, query key factory.
 - Metadata: title/description in both languages, canonical, hreflang, Open Graph and Twitter, OG image, icons, manifest, JSON-LD, all neutral (they name only "Tailor"). Not for search engines: `robots.txt` disallows everything, every page says `noindex`, no sitemap.
 - Security: per-request nonce CSP (no `unsafe-inline` for scripts or styles in production), security headers, `/api` proxy on the same origin with a 1 MiB body cap, deadlines and a request header allow-list ([identity model](docs/auth.md)).
@@ -62,7 +62,12 @@ Without `ID_URL`, `ID_API_URL` and `SESSION_SECRET` the site has no accounts: pa
 | Adding vacancies: the form, a run's progress, a text for an item | `src/app/(private)/vacancies/add/_components/` (`add-screen.tsx`, `intake-form.tsx`, `intake-progress.tsx`, `attach-text-dialog.tsx`) |
 | The vacancy card: requirements, skills, how to apply, raw text, report, versions | `src/app/(private)/vacancies/[id]/_components/` (`vacancy-card.tsx`, `requirements-table.tsx`) |
 | Vacancy filters in the address, intake helpers | `src/lib/vacancies/` (`filters.ts`, `intake.ts`) |
-| API client, errors, keys and query options | `src/lib/api/` (`client.ts`, `errors.ts`, `profile.ts`, `vacancies.ts`, `types.ts`) |
+| Applications: the pool with counts, filters, sorting, a bulk status change | `src/app/(private)/pool/page.tsx`, `_components/pool-screen.tsx`, `pool-badges.tsx` |
+| An application: what the person sets, history, earlier applications, the match | `src/app/(private)/pool/[id]/_components/` (`application-screen.tsx`, `match-view.tsx`) |
+| The import of the queue sheet | `src/app/(private)/pool/import/_components/queue-import.tsx` |
+| «В отклики» from the base and the card; «Разобрать заново» on the card | `src/app/(private)/vacancies/_components/add-to-pool.tsx`, `[id]/_components/reparse.tsx` |
+| Pool filters, counts and sorting in the address | `src/lib/pool/filters.ts` |
+| API client, errors, keys and query options | `src/lib/api/` (`client.ts`, `errors.ts`, `profile.ts`, `vacancies.ts`, `pool.ts`, `types.ts`) |
 | Nothing is indexed (noindex everywhere, robots.txt disallows all) | `src/app/layout.tsx`, `src/app/robots.ts` |
 | `/api/*` → `API_URL/api/v1/*` proxy with the person's token | `src/app/api/[...path]/route.ts` |
 | Session cookie, refresh, sign-out | `src/lib/session/`, `src/proxy.ts`, `src/app/auth/` |
@@ -127,6 +132,16 @@ The account is the one session cookie of every site under the domain (copied fro
 - **Progress.** Three steps (reading, parsing, base) with counts, and each item with its stage: queued → read → parsed → in the base, or needs text (the page could not be read: why, in the reader's language), not parsed (retry), duplicate (a link to the vacancy it repeats). The run is polled every 1.5 s while anything in it moves and not after. "Paste text" opens a dialog for an item that needs one; "Read again" and "Parse again" retry.
 - **The base.** Open vacancies, newest first, 30 at a time ("Show more", by the API's cursor). Filters: state, role, format, main technology and tags (toggle buttons with counts; tags must all match), location, kind, AI in the requirements, duplicates, and a text search. They live in the address (`/vacancies?role=backend,ai&q=payments`, the API's own names), so Back undoes them and a link shares them. On a phone they fold into a "Filters" disclosure with the number set.
 - **The card.** Company, title, role and main technology, format and place, salary, seniority, employment type, language, the link of the posting, close / reopen. The requirements as a table (a list on a phone): what, how much it matters (must / the work / a plus), categories (the codes of the profile, spelled out under the table), technologies and the posting's own words; requirements whose quote the parser did not find in the text are listed after the others, marked, as left out. Skills split into technologies and keywords (required filled, a plus outlined). How to apply (the form's fields, or the channels), tags (links into the filtered base), AI in the requirements and whether it is an AI role, with the parser's reason, the company, the raw text (folded), how it was parsed (model, prompt version, quotes kept, skills respelled or merged), versions (an older one opens read only, `?version=N`) and linked duplicates.
+
+## Applications
+
+`/pool` is the person's pool: the vacancies they took from the base (or imported from the old queue sheet), one application each; `/pool/<id>` is one application; `/pool/import` imports the sheet.
+
+- **The pool.** Counts per status on top (toggles), and filters beside the list: group A–D, priority, fit (strong, partial, weak, not matched), whether the base CV covers the must requirements, flags (red flags, something to check, none), the CV variant (with or without the AI part), and whether the vacancy is in the base, still awaited, or the row repeats another; a text search over the title, company, notes and skills. Each count is among what the other filters select. Sorting: the queue (group, then priority, the API's order), priority, newest, best fit. Everything is in the address (`/pool?status=new&group=A&sort=fit`). Ticking rows opens a bar that changes their status at once (each change with its `baseRevision`; a row changed elsewhere stays ticked and is reported). The whole pool is read once (pages of 200) and narrowed in the browser: the API filters by status, group, fit and text only and has no counts.
+- **«В отклики».** A row of the base and the card take the vacancy into the pool; when it is there they link to its application.
+- **An application.** The vacancy (a link to its card and to the posting), status, group, priority, the CV variant and notes (saved together, with `baseRevision`; a change made elsewhere is a 409 that asks to reload), the history in words, earlier applications to the same company (at or past "applied") and the rows that repeat it. The match: fit and the share of must requirements closed, the summary, the group Tailor suggests (its rule) next to the one set and the model's own (one click sets the suggested group), whether the base CV covers the musts and what it lacks, flags (red, or "to check") with the posting's words, missing skills, and every requirement with its coverage, the cases that close it (title and employment from the profile, a link to the profile's cases), why, and whether the base CV prints it; then the versions (prompt, format, model, profile, vacancy). "Match again" starts a new match (`force`); the page follows it until it lands.
+- **The import.** A JSON export of the sheet (`{ rows: [{ number, … }] }`); links either only those the pool has no raw item for, or all; the result: new and refreshed rows, how many were linked, wait for their vacancy, repeat another or have no link, the intake runs (links to their progress) and the rows not sent.
+- **«Разобрать заново»** on the card starts a new parse of the vacancy's newest text and follows it through its raw item; the card is read again when it ends.
 
 ## Request limits and time budgets
 
@@ -230,9 +245,10 @@ The image follows the [service runtime contract](https://github.com/nick-lukashi
 
 ## Limitations
 
-- Profile and vacancies only: applications and generation are not in this version.
+- Profile, vacancies and applications: generation of a CV and a letter is not in this version.
 - A validation issue's code names only the family of the problem (`too_small` covers an empty field, a short text and a short list): the exact kind and its numbers still come from the English sentence, so a reworded sentence falls back to a general text for its code, or to the backend's text.
-- The facets of the base count the open vacancies by role, main technology, tags and format only, and do not follow the current filters; kind, AI requirements and location have no counts, and the list has no total (the API gives neither).
+- The pool is read whole and filtered in the browser: the API filters by status, group, fit and text only (no priority, base CV, flags or CV variant) and gives no counts per value. Fine for a person's pool (hundreds of rows; at most 2000 are read).
+- A case of the match links to the profile's cases section, not to the case itself (the profile screen has no address for one case).
 - The schema copy in `src/lib/profile/schema.ts` is kept in step with the backend by hand; the form follows the copy (a unit test), and the copy only decides what the import preview says, never whether a save goes.
 - One OG image, in English: link previews arrive without the locale cookie.
 - `openapi-typescript` 7 does not work with TypeScript 7 (no JS API), so `pnpm api:types` runs it through `pnpm dlx` with TypeScript 5.9; the versions are pinned in `scripts/api-types.mjs`.
