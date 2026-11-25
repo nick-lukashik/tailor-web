@@ -444,8 +444,9 @@ function Where({ view }: { view: ApplicationView }) {
         enabled: Boolean(vacancyId),
     })
     const form = vacancy.data?.applyForm ?? null
+    // The form Tailor read stands first; a "form" channel then says the same.
     const channels = (vacancy.data?.document.applyChannels ?? []).filter(
-        channel => !(channel.kind === 'form' && form?.url && channel.value === form.url),
+        channel => !(channel.kind === 'form' && form?.url),
     )
     const href = (kind: string, value: string) => {
         if (/^https?:\/\//.test(value)) return value

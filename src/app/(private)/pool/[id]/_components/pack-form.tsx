@@ -82,7 +82,11 @@ export function PackForm({
                             count: facts.length,
                         })}
                     </p>
-                    <p className="text-soft">{t('form.missingNote')}</p>
+                    <p className="text-soft">
+                        {t('form.missingNote', {
+                            count: facts.length,
+                        })}
+                    </p>
                     <ul className="flex flex-wrap gap-2">
                         {facts.map(need => (
                             <li key={need.fact}>
@@ -202,30 +206,7 @@ function Answer({
                     cv={cv}
                     onTexts={onTexts}
                 />
-            ) : need?.kind === 'yourself' && !answer.edited ? (
-                <p className="text-sm text-soft">
-                    {need.why === 'eeo'
-                        ? t('yourself.eeo', {
-                              answer: answer.answer || '—',
-                          })
-                        : t(`yourself.${need.why}`)}
-                </p>
-            ) : need?.kind === 'fact' && !answer.edited ? (
-                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-soft">
-                    {t('fact', {
-                        fact: t(`facts.${factKey(need.fact)}`),
-                    })}
-                    <Link
-                        href={profileFieldHref(need.field) as '/profile'}
-                        className="underline underline-offset-4 hover:text-foreground"
-                    >
-                        {t('form.addFact', {
-                            fact: t(`facts.${factKey(need.fact)}`),
-                        })}
-                    </Link>
-                </p>
-            ) : null}
-            {need?.kind !== 'file' && (
+            ) : (
                 <EditableText
                     value={need?.kind === 'yourself' && need.why === 'eeo' && !answer.edited ? '' : answer.answer}
                     edited={answer.edited}
@@ -233,7 +214,14 @@ function Answer({
                     saving={saving}
                     onSave={onSave}
                     multiline={answer.type === 'textarea'}
-                    quietWhenEmpty={need?.kind === 'yourself' || need?.kind === 'fact'}
+                    placeholder={
+                        need?.kind === 'yourself' || need?.kind === 'fact' ? (
+                            <Need
+                                need={need}
+                                answer={answer}
+                            />
+                        ) : undefined
+                    }
                 >
                     {answer.edited && answer.answer.trim() !== '' && (
                         <Keep
@@ -246,6 +234,38 @@ function Answer({
             )}
         </li>
     )
+}
+
+/** What the person does about a question Tailor leaves to them. */
+function Need({ need, answer }: { need: AnswerNeed; answer: PackAnswer }) {
+    const t = useTranslations('pool.pack')
+    if (need?.kind === 'yourself')
+        return (
+            <p className="text-sm text-soft">
+                {need.why === 'eeo'
+                    ? t('yourself.eeo', {
+                          answer: answer.answer || '—',
+                      })
+                    : t(`yourself.${need.why}`)}
+            </p>
+        )
+    if (need?.kind === 'fact')
+        return (
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-soft">
+                {t('fact', {
+                    fact: t(`facts.${factKey(need.fact)}`),
+                })}
+                <Link
+                    href={profileFieldHref(need.field) as '/profile'}
+                    className="underline underline-offset-4 hover:text-foreground"
+                >
+                    {t('form.addFact', {
+                        fact: t(`facts.${factKey(need.fact)}`),
+                    })}
+                </Link>
+            </p>
+        )
+    return null
 }
 
 function FileNeed({

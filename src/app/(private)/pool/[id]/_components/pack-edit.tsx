@@ -52,7 +52,7 @@ export function EditableText({
     onSave,
     saving,
     multiline = true,
-    quietWhenEmpty = false,
+    placeholder,
     className,
     children,
 }: {
@@ -62,8 +62,8 @@ export function EditableText({
     onSave: (text: string) => Promise<unknown>
     saving: boolean
     multiline?: boolean
-    /** Say nothing when there is no text (the line above already says what to do). */
-    quietWhenEmpty?: boolean
+    /** What stands in place of an empty text: what the person should do. */
+    placeholder?: React.ReactNode
     className?: string
     /** Extra actions beside copy and edit. */
     children?: React.ReactNode
@@ -143,18 +143,23 @@ export function EditableText({
                 </div>
             </div>
         )
+    const extras = edited || children
     return (
         <div className="grid gap-2">
-            <div className={cn('flex items-start gap-2', !value && quietWhenEmpty && 'hidden')}>
-                <p
-                    className={cn(
-                        'min-w-0 flex-1 text-sm break-words whitespace-pre-wrap',
-                        value ? 'text-foreground' : 'text-muted-foreground',
-                        className,
-                    )}
-                >
-                    {value || t('empty')}
-                </p>
+            <div className="flex items-start gap-1">
+                {value || !placeholder ? (
+                    <p
+                        className={cn(
+                            'min-w-0 flex-1 pt-2.5 text-sm break-words whitespace-pre-wrap',
+                            value ? 'text-foreground' : 'text-muted-foreground',
+                            className,
+                        )}
+                    >
+                        {value || t('empty')}
+                    </p>
+                ) : (
+                    <div className="min-w-0 flex-1 pt-2.5">{placeholder}</div>
+                )}
                 {value && (
                     <CopyButton
                         text={value}
@@ -163,40 +168,41 @@ export function EditableText({
                         })}
                     />
                 )}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-                {edited && <Badge variant="info">{t('edited')}</Badge>}
                 <Button
                     type="button"
-                    variant="outline"
-                    size="sm"
+                    variant="ghost"
+                    size="icon"
                     onClick={() => setDraft(value)}
                     aria-label={t('editFor', {
                         what: name,
                     })}
-                    className="h-11 md:h-9"
+                    className="size-11 shrink-0"
                 >
                     <PencilIcon aria-hidden="true" />
-                    {t('edit')}
                 </Button>
-                {edited && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        disabled={saving}
-                        onClick={() => void onSave('').catch(() => undefined)}
-                        aria-label={t('restoreFor', {
-                            what: name,
-                        })}
-                        className="h-11 md:h-9"
-                    >
-                        <Undo2Icon aria-hidden="true" />
-                        {t('restore')}
-                    </Button>
-                )}
-                {children}
             </div>
+            {extras && (
+                <div className="flex flex-wrap items-center gap-2">
+                    {edited && <Badge variant="info">{t('edited')}</Badge>}
+                    {edited && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={saving}
+                            onClick={() => void onSave('').catch(() => undefined)}
+                            aria-label={t('restoreFor', {
+                                what: name,
+                            })}
+                            className="h-11 md:h-9"
+                        >
+                            <Undo2Icon aria-hidden="true" />
+                            {t('restore')}
+                        </Button>
+                    )}
+                    {children}
+                </div>
+            )}
         </div>
     )
 }

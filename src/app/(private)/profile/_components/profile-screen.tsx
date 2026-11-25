@@ -195,9 +195,11 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
         element?.scrollIntoView({
             block: 'center',
         })
+        // `focusVisible`: a button reached from a link shows its ring too, not only a text field.
         element?.focus({
             preventScroll: true,
-        })
+            focusVisible: true,
+        } as FocusOptions)
     }, [
         focus,
     ])

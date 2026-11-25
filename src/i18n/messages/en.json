@@ -1830,7 +1830,7 @@
                 "required": "required",
                 "options": "Options: {options}",
                 "missingTitle": "Your profile lacks {count, plural, one {a fact} other {# facts}} this form asks for",
-                "missingNote": "Add them to the profile and make the pack again; until then, answer them on the form yourself.",
+                "missingNote": "{count, plural, one {Add it to the profile and make the pack again; until then, answer it on the form yourself.} other {Add them to the profile and make the pack again; until then, answer them on the form yourself.}}",
                 "addFact": "Add {fact} to the profile"
             },
             "facts": {
