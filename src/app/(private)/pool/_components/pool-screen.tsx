@@ -83,12 +83,13 @@ export function PoolScreen() {
     // Whether each row has a ready CV: asked only of rows that can have one (a vacancy and a match).
     const candidates = (pool.data?.items ?? []).filter(row => row.vacancyId && row.match)
     const latestCvs = useQueries({
-        queries: candidates.map(row => poolQueries.latestCv(browserApi, row.id)),
+        // The versions list answers 200 with none, where "the newest ready" answers 404.
+        queries: candidates.map(row => poolQueries.cvs(browserApi, row.id)),
     })
     const cvOf = new Map(
         candidates.map((row, index) => [
             row.id,
-            latestCvs[index]?.data ?? null,
+            latestCvs[index]?.data?.items.find(item => item.status === 'ready') ?? null,
         ]),
     )
     const all: Row[] = (pool.data?.items ?? []).map(row => ({

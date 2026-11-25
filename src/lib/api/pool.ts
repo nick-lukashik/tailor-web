@@ -1,6 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
 import { type ApiClient } from './client'
-import { isApiError } from './errors'
 import {
     type Application,
     type ApplicationList,
@@ -58,17 +57,6 @@ export const poolApi = {
                 matchId: null,
             },
         }),
-    /** The newest ready CV of the application; null when there is none (the API's 404). */
-    latestCv: async (api: ApiClient, id: string, signal?: AbortSignal) => {
-        try {
-            return await api.request<Cv>(`${api.prefix}/pool/${encodeURIComponent(id)}/cv`, {
-                signal,
-            })
-        } catch (error) {
-            if (isApiError(error) && error.status === 404) return null
-            throw error
-        }
-    },
     /** Every CV version of the application, newest first, with what each was made from. */
     cvs: (api: ApiClient, id: string, signal?: AbortSignal) =>
         api.request<CvList>(`${api.prefix}/pool/${encodeURIComponent(id)}/cvs`, {
@@ -110,11 +98,6 @@ export const poolKeys = {
         [
             ...poolKeys.application(id),
             'cvs',
-        ] as const,
-    latestCv: (id: string) =>
-        [
-            ...poolKeys.application(id),
-            'latest-cv',
         ] as const,
 }
 
@@ -176,11 +159,6 @@ export const poolQueries = {
             queryFn: ({ signal }) => poolApi.get(api, id, signal),
             refetchInterval: query =>
                 matchMoving(query.state.data) || cvMoving(query.state.data?.cvUnderWay) ? 2000 : false,
-        }),
-    latestCv: (api: ApiClient, id: string) =>
-        queryOptions({
-            queryKey: poolKeys.latestCv(id),
-            queryFn: ({ signal }) => poolApi.latestCv(api, id, signal),
         }),
     cvs: (api: ApiClient, id: string) =>
         queryOptions({
