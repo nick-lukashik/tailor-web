@@ -38,7 +38,7 @@ describe('filters in the address', () => {
             q: 'node & postgres',
             remote: 'remote,hybrid',
             aiRequirements: 'true',
-        }
+        } as const
         expect(filtersFrom(new URLSearchParams(filtersToSearch(filters)))).toEqual(filters)
     })
 })

@@ -58,9 +58,9 @@ describe('vacancy queries', () => {
                 [
                     page,
                 ],
-                undefined,
+                null,
                 [
-                    undefined,
+                    null,
                 ],
             ),
         ).toBe('c2')
