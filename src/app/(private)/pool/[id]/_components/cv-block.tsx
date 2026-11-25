@@ -448,13 +448,23 @@ function Versions({
                                 </span>
                             </span>
                             <span className="text-xs text-soft">
-                                {t('versions.from', {
-                                    profile: item.versions.profile ?? '—',
-                                    vacancy: item.versions.vacancy ?? '—',
-                                    prompt: item.versions.prompt,
-                                })}
-                                {' · '}
-                                {item.matchId === matchId ? t('versions.currentMatch') : t('versions.olderMatch')}
+                                {[
+                                    // A queued version has no profile or vacancy version yet: say only what is known.
+                                    item.versions.profile != null
+                                        && t('versions.profile', {
+                                            version: item.versions.profile,
+                                        }),
+                                    item.versions.vacancy != null
+                                        && t('versions.vacancy', {
+                                            version: item.versions.vacancy,
+                                        }),
+                                    t('versions.prompt', {
+                                        version: item.versions.prompt,
+                                    }),
+                                    item.matchId === matchId ? t('versions.currentMatch') : t('versions.olderMatch'),
+                                ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
                             </span>
                             <span className="text-xs text-muted-foreground">{toggle(item)}</span>
                         </div>
@@ -609,60 +619,62 @@ function Compare({ items }: { items: Cv[] }) {
         <details className="group border border-line">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                 <span>{t('summary')}</span>
-                <span className="label text-muted-foreground">{t('note')}</span>
+                <span className="label text-right text-muted-foreground">{t('note')}</span>
             </summary>
             <div className="grid gap-4 border-t border-line p-4">
                 <div className="flex flex-wrap gap-4">
                     {pick(left, setLeft, t('left'), 'a')}
                     {pick(right, setRight, t('right'), 'b')}
                 </div>
-                <table className="w-full text-sm">
-                    <caption className="sr-only">{t('caption')}</caption>
-                    <thead>
-                        <tr className="text-left">
-                            <th
-                                scope="col"
-                                className="label w-1/4 py-2 pr-3 text-[0.6875rem] text-muted-foreground"
-                            >
-                                {t('what')}
-                            </th>
-                            <th
-                                scope="col"
-                                className="label py-2 pr-3 text-[0.6875rem] text-muted-foreground"
-                            >
-                                {t('option', {
-                                    version: a?.version ?? '—',
-                                })}
-                            </th>
-                            <th
-                                scope="col"
-                                className="label py-2 text-[0.6875rem] text-muted-foreground"
-                            >
-                                {t('option', {
-                                    version: b?.version ?? '—',
-                                })}
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {rows.map(row => (
-                            <tr
-                                key={row.label}
-                                className={cn('border-t border-line align-top', row.a !== row.b && 'bg-warn-soft')}
-                            >
+                <div className="overflow-x-auto overscroll-x-contain">
+                    <table className="w-full min-w-md text-sm [&_td]:break-words">
+                        <caption className="sr-only">{t('caption')}</caption>
+                        <thead>
+                            <tr className="text-left">
                                 <th
-                                    scope="row"
-                                    className="py-2 pr-3 text-left text-xs font-normal text-muted-foreground"
+                                    scope="col"
+                                    className="label w-1/4 py-2 pr-3 text-[0.6875rem] text-muted-foreground"
                                 >
-                                    {row.label}
-                                    {row.a !== row.b && <span className="sr-only"> {t('differs')}</span>}
+                                    {t('what')}
                                 </th>
-                                <td className="py-2 pr-3 text-xs">{row.a}</td>
-                                <td className="py-2 text-xs">{row.b}</td>
+                                <th
+                                    scope="col"
+                                    className="label py-2 pr-3 text-[0.6875rem] text-muted-foreground"
+                                >
+                                    {t('option', {
+                                        version: a?.version ?? '—',
+                                    })}
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="label py-2 text-[0.6875rem] text-muted-foreground"
+                                >
+                                    {t('option', {
+                                        version: b?.version ?? '—',
+                                    })}
+                                </th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {rows.map(row => (
+                                <tr
+                                    key={row.label}
+                                    className={cn('border-t border-line align-top', row.a !== row.b && 'bg-warn-soft')}
+                                >
+                                    <th
+                                        scope="row"
+                                        className="py-2 pr-3 text-left text-xs font-normal text-muted-foreground"
+                                    >
+                                        {row.label}
+                                        {row.a !== row.b && <span className="sr-only"> {t('differs')}</span>}
+                                    </th>
+                                    <td className="py-2 pr-3 text-xs">{row.a}</td>
+                                    <td className="py-2 text-xs">{row.b}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </details>
     )

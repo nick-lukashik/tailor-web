@@ -1699,7 +1699,9 @@
             "rowState": "CV v{version}: {status}",
             "versions": {
                 "title": "{count, plural, one {# version} other {# versions}}",
-                "from": "profile v{profile} · vacancy v{vacancy} · prompt {prompt}",
+                "profile": "profile v{version}",
+                "vacancy": "vacancy v{version}",
+                "prompt": "prompt {version}",
                 "currentMatch": "the current match",
                 "olderMatch": "an older match",
                 "show": "Show",

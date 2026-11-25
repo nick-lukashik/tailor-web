@@ -1699,7 +1699,9 @@
             "rowState": "Резюме v{version}: {status}",
             "versions": {
                 "title": "{count, plural, one {# версия} few {# версии} many {# версий} other {# версии}}",
-                "from": "профиль v{profile} · вакансия v{vacancy} · промпт {prompt}",
+                "profile": "профиль v{version}",
+                "vacancy": "вакансия v{version}",
+                "prompt": "промпт {version}",
                 "currentMatch": "текущее совпадение",
                 "olderMatch": "прежнее совпадение",
                 "show": "Показать",
