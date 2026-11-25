@@ -142,7 +142,7 @@ test.describe('an application', () => {
         const caseLink = table.getByRole('link', {
             name: /Rebuilt the checkout on React/,
         })
-        await expect(caseLink).toHaveAttribute('href', '/profile?section=cases')
+        await expect(caseLink).toHaveAttribute('href', '/profile?section=cases&case=c1')
         await expect(caseLink).toContainText('Acme Print')
         await expect(page.getByText('Hybrid in Berlin: two days a week in the office')).toBeVisible()
         await expect(page.getByText(p.match.baseCv.no)).toBeVisible()

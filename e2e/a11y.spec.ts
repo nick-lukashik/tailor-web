@@ -126,6 +126,24 @@ test.describe('accessibility', () => {
                     await expectNoViolations(page)
                 })
 
+                test('an application with its CVs, two compared', async ({ page }) => {
+                    await page.goto(`/pool?lang=${lang}&group=A&hasCv=yes`)
+                    await page.getByRole('main').getByRole('listitem').getByRole('link').first().click()
+                    await page.getByText(messages.pool.cv.compare.summary).click()
+                    await expect(
+                        page.getByRole('table', {
+                            name: messages.pool.cv.compare.caption,
+                        }),
+                    ).toBeVisible()
+                    await expectNoViolations(page)
+                })
+
+                test('one case opened by its address', async ({ page }) => {
+                    await page.goto(`/profile?lang=${lang}&section=cases&case=c3`)
+                    await expect(page.locator(':focus')).toHaveValue('Cut page load time in half')
+                    await expectNoViolations(page)
+                })
+
                 test('the queue import', async ({ page }) => {
                     await page.goto(`/pool/import?lang=${lang}`)
                     await expect(

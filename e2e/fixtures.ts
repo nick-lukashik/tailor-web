@@ -124,6 +124,8 @@ export const mockApi = {
     clearVacancies: () => hook('/__mock/vacancies/clear'),
     /** The pool is empty. */
     clearPool: () => hook('/__mock/pool/clear'),
+    /** The next CV version fails (`fit_failed`). */
+    failNextCv: () => hook('/__mock/cv/fail'),
     /** `count` more open vacancies, for paging. */
     manyVacancies: (count: number) =>
         hook('/__mock/vacancies/many', {
