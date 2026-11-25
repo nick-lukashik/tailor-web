@@ -28,6 +28,7 @@ import { usePlace } from '../../../vacancies/_components/vacancy-facts'
 import { FitBadge, GroupBadge, StatusBadge } from '../../_components/pool-badges'
 import { CvBlock } from './cv-block'
 import { MatchView } from './match-view'
+import { PackBlock } from './pack-block'
 
 const GROUPS = [
     'A',
@@ -210,6 +211,8 @@ function ApplicationPage({ view }: { view: ApplicationView }) {
 
             <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
                 <div className="grid min-w-0 content-start gap-10">
+                    <JumpLinks />
+                    <PackBlock view={view} />
                     <CvBlock view={view} />
                     <MatchView view={view} />
                 </div>
@@ -596,5 +599,44 @@ function History({ history }: { history: ApplicationEvent[] }) {
                 })}
             </ol>
         </Block>
+    )
+}
+
+/** The page is long: the pack, the CV and the match are one tap away. */
+function JumpLinks() {
+    const t = useTranslations('pool.pack.jump')
+    return (
+        <nav
+            aria-label={t('label')}
+            className="-mb-4"
+        >
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                {(
+                    [
+                        [
+                            'pack',
+                            'pack-title',
+                        ],
+                        [
+                            'cv',
+                            'cv-title',
+                        ],
+                        [
+                            'match',
+                            'match-title',
+                        ],
+                    ] as const
+                ).map(([key, target]) => (
+                    <li key={key}>
+                        <a
+                            href={`#${target}`}
+                            className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-muted-foreground md:min-h-6"
+                        >
+                            {t(key)}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
     )
 }
