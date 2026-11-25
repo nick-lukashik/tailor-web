@@ -367,7 +367,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The pool with filters (status, group, fit, waiting, words) and paging
+         * The pool with filters (status, group, fit, waiting, words) and paging, each row with its newest CV
          * @description Several comma-separated values of one filter are OR; filters combine with AND. `sort=queue` (default): group A first, then priority, then the oldest. `total` counts every page.
          */
         get: operations["PoolController_list_v1"];
@@ -522,6 +522,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pool/{id}/cvs/{cvId}/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A ready CV version as plain text in print order: to compare versions and read on a phone */
+        get: operations["PoolController_cvText_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pool/{id}/cvs/{cvId}/file": {
         parameters: {
             query?: never;
@@ -533,6 +550,84 @@ export interface paths {
         get: operations["PoolController_cvFile_v1"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/{id}/pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The newest ready pack of the application with the person’s edits in; 404 when there is none */
+        get: operations["PoolController_latestPack_v1"];
+        put?: never;
+        /**
+         * Make (or make again) the application’s pack: the apply-form answers and the texts
+         * @description Facts only from the profile (a missing one stays empty), kept answers from the answers bank, one model call for the texts and the rest, a claim check against the CV. The newest ready CV’s link goes into the texts. 409 while the application has no vacancy. Follow it at `GET /pool/{id}/pack`.
+         */
+        post: operations["PoolController_makePack_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/{id}/packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every pack version of the application, newest first */
+        get: operations["PoolController_packs_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/{id}/packs/{packId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Replace a text (`kind`) or a form answer (`kind: answer`, `key`) with the person’s own
+         * @description An empty text goes back to the made one. 409 while the pack is not ready.
+         */
+        patch: operations["PoolController_editPack_v1"];
+        trace?: never;
+    };
+    "/api/v1/pool/{id}/packs/{packId}/answers/{key}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep a form answer of the pack in the profile’s answers bank (a new profile version)
+         * @description The answer as the person edited it, else as made. It replaces the bank answer it came from, else it is added under its kind of question (`questionClass`, by default the one Tailor recognised; 400 when there is none). 409 for an empty answer.
+         */
+        post: operations["PoolController_keepAnswer_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1285,10 +1380,118 @@ export interface components {
             userId: string;
             allowed: boolean;
         };
-        ApplicationList: {
-            items: components["schemas"]["Application"][];
+        PoolList: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                vacancyId: string | null;
+                /** Format: uuid */
+                rawId: string | null;
+                label: string | null;
+                /** @enum {string} */
+                status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
+                /** @enum {string|null} */
+                group: "A" | "B" | "C" | "D" | null;
+                priority: number | null;
+                notes: string;
+                /** @enum {string|null} */
+                cvVariant: "with_ai_only" | "without_ai_only" | null;
+                externalRef: string | null;
+                /** Format: uuid */
+                sameAs: string | null;
+                vacancy: components["schemas"]["PoolVacancy"] | null;
+                match: components["schemas"]["MatchSummary"] | null;
+                imported: {
+                    source: string;
+                    ref: string;
+                    columns: {
+                        [key: string]: string | number | boolean | (null);
+                    };
+                } | null;
+                revision: number;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                updatedAt: string;
+                /** Format: date-time */
+                statusChangedAt: string;
+                cv: components["schemas"]["CvSummary"] | null;
+            }[];
             total: number;
             nextCursor: string | null;
+            unavailable: "generator"[];
+        };
+        PoolVacancy: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            state: string;
+            url: string | null;
+            title: string | null;
+            company: string | null;
+            role: string;
+            primaryTech: string | null;
+            remote: string;
+            location: string | null;
+            aiRequirements: boolean;
+            technologies: string[];
+            /** Format: uuid */
+            duplicateOf: string | null;
+        };
+        MatchSummary: {
+            /** Format: uuid */
+            matchId: string;
+            vacancyVersion: number;
+            profileVersion: number;
+            /** @enum {string} */
+            group: "A" | "B" | "C" | "D";
+            /** @enum {string} */
+            fit: "strong" | "partial" | "weak";
+            score: number;
+            baseCvCoversMusts: boolean;
+            missingSkills: string[];
+            redFlags: string[];
+            /** Format: date-time */
+            finishedAt: string;
+        };
+        CvSummary: {
+            /** Format: uuid */
+            applicationId: string;
+            /** Format: uuid */
+            id: string;
+            version: number;
+            /** @enum {string} */
+            status: "queued" | "composing" | "checking" | "rendering" | "ready" | "failed";
+            pages: number | null;
+            title: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+        };
+        CreateApplication: {
+            /** Format: uuid */
+            vacancyId: string;
+            /**
+             * @default new
+             * @enum {string}
+             */
+            status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            group: "A" | "B" | "C" | "D" | null;
+            /** @default null */
+            priority: number | null;
+            /** @default  */
+            notes: string;
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            cvVariant: "with_ai_only" | "without_ai_only" | null;
         };
         Application: {
             /** Format: uuid */
@@ -1325,62 +1528,6 @@ export interface components {
             updatedAt: string;
             /** Format: date-time */
             statusChangedAt: string;
-        };
-        PoolVacancy: {
-            /** Format: uuid */
-            id: string;
-            version: number;
-            state: string;
-            url: string | null;
-            title: string | null;
-            company: string | null;
-            role: string;
-            primaryTech: string | null;
-            remote: string;
-            location: string | null;
-            aiRequirements: boolean;
-            technologies: string[];
-            /** Format: uuid */
-            duplicateOf: string | null;
-        };
-        MatchSummary: {
-            /** Format: uuid */
-            matchId: string;
-            vacancyVersion: number;
-            profileVersion: number;
-            /** @enum {string} */
-            group: "A" | "B" | "C" | "D";
-            /** @enum {string} */
-            fit: "strong" | "partial" | "weak";
-            score: number;
-            baseCvCoversMusts: boolean;
-            missingSkills: string[];
-            redFlags: string[];
-            /** Format: date-time */
-            finishedAt: string;
-        };
-        CreateApplication: {
-            /** Format: uuid */
-            vacancyId: string;
-            /**
-             * @default new
-             * @enum {string}
-             */
-            status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
-            /**
-             * @default null
-             * @enum {string|null}
-             */
-            group: "A" | "B" | "C" | "D" | null;
-            /** @default null */
-            priority: number | null;
-            /** @default  */
-            notes: string;
-            /**
-             * @default null
-             * @enum {string|null}
-             */
-            cvVariant: "with_ai_only" | "without_ai_only" | null;
         };
         AppliedBefore: {
             companyKey: string | null;
@@ -1550,7 +1697,7 @@ export interface components {
             vacancyId: string;
             version: number;
             /** @enum {string} */
-            status: "queued" | "composing" | "rendering" | "ready" | "failed";
+            status: "queued" | "composing" | "checking" | "rendering" | "ready" | "failed";
             failureCode: string | null;
             /** Format: uuid */
             matchId: string;
@@ -1563,6 +1710,7 @@ export interface components {
             title: string | null;
             withAiOnly: boolean | null;
             inputs: components["schemas"]["CvInputs"] | null;
+            report: components["schemas"]["CvReport"] | null;
             pages: number | null;
             file: {
                 name: string;
@@ -1587,6 +1735,7 @@ export interface components {
             employments: {
                 employmentId: string;
                 target: number;
+                extras: number;
                 min: number;
                 suggested: string[];
                 offered: string[];
@@ -1598,6 +1747,26 @@ export interface components {
                 /** @enum {string} */
                 kind?: "technology" | "keyword";
             }[];
+        };
+        CvReport: {
+            check: {
+                rounds: number;
+                checked: number;
+                flagged: {
+                    caseId: string;
+                    problems: string[];
+                    /** @enum {string} */
+                    outcome: "rewritten" | "case_text";
+                }[];
+                answers: unknown[];
+            };
+            fit: {
+                builds: number;
+                nearMiss: boolean;
+                extrasOffered: number;
+                extrasAdded: string[];
+                lastPageFill: number;
+            } | null;
         };
         UpdateApplication: {
             baseRevision?: number;
@@ -1623,6 +1792,112 @@ export interface components {
         };
         CvList: {
             items: components["schemas"]["Cv"][];
+        };
+        Pack: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            applicationId: string;
+            /** Format: uuid */
+            vacancyId: string;
+            version: number;
+            /** @enum {string} */
+            status: "queued" | "writing" | "checking" | "ready" | "failed";
+            failureCode: string | null;
+            /** Format: uuid */
+            matchId: string | null;
+            /** Format: uuid */
+            cvId: string | null;
+            versions: {
+                prompt: number;
+                model: string;
+                profile: number | null;
+                vacancy: number | null;
+            };
+            content: {
+                /** @enum {string} */
+                language: "en" | "ru";
+                cvUrl: string | null;
+                texts: {
+                    coverLetter: {
+                        text: string;
+                        edited: boolean;
+                    };
+                    emailSubject: {
+                        text: string;
+                        edited: boolean;
+                    };
+                    emailBody: {
+                        text: string;
+                        edited: boolean;
+                    };
+                    telegram: {
+                        text: string;
+                        edited: boolean;
+                    };
+                    linkedin: {
+                        text: string;
+                        edited: boolean;
+                    };
+                };
+                answers: {
+                    key: string;
+                    label: string;
+                    /** @enum {string} */
+                    type: "text" | "textarea" | "select" | "multiselect" | "boolean" | "file" | "other";
+                    required: boolean;
+                    options?: string[];
+                    answer: string;
+                    /** @enum {string} */
+                    source: "profile" | "facts" | "bank" | "generated" | "missing" | "file";
+                    bankAnswerId: string | null;
+                    questionClass: string | null;
+                    edited: boolean;
+                }[];
+                warnings: {
+                    target: string;
+                    problems: string[];
+                }[];
+            } | null;
+            check: {
+                rounds: number;
+                checked: number;
+                flagged: {
+                    target: string;
+                    problems: string[];
+                    /** @enum {string} */
+                    outcome: "rewritten" | "kept_with_warning" | "emptied";
+                }[];
+            } | null;
+            origin: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+            /** Format: date-time */
+            editedAt: string | null;
+        };
+        PackList: {
+            items: components["schemas"]["Pack"][];
+        };
+        EditPack: {
+            /** @enum {string} */
+            kind: "coverLetter" | "emailSubject" | "emailBody" | "telegram" | "linkedin";
+            text: string;
+        } | {
+            /** @enum {string} */
+            kind: "answer";
+            key: string;
+            text: string;
+        };
+        KeepAnswer: {
+            questionClass?: string;
+        };
+        SavedAnswer: {
+            id: string;
+            version: number;
+            /** Format: date-time */
+            updatedAt: string;
         };
     };
     responses: never;
@@ -3300,7 +3575,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApplicationList"];
+                    "application/json": components["schemas"]["PoolList"];
                 };
             };
             /** @description Validation failed (VALIDATION_FAILED) */
@@ -4208,6 +4483,83 @@ export interface operations {
             };
         };
     };
+    PoolController_cvText_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                cvId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The text */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     PoolController_cvFile_v1: {
         parameters: {
             query?: never;
@@ -4249,6 +4601,428 @@ export interface operations {
             };
             /** @description Not found (NOT_FOUND) */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PoolController_latestPack_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pack"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PoolController_makePack_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pack"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not in a state that allows this, or based on a version that is no longer current (CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PoolController_packs_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackList"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PoolController_editPack_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                packId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditPack"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pack"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not in a state that allows this, or based on a version that is no longer current (CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PoolController_keepAnswer_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                packId: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeepAnswer"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedAnswer"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not in a state that allows this, or based on a version that is no longer current (CONFLICT) */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

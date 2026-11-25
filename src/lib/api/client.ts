@@ -33,6 +33,8 @@ export type RequestOptions = {
     signal?: AbortSignal
     /** This call's own timeout, for a route the gateway gives longer than the default. */
     timeoutMs?: number
+    /** `text` for a plain-text answer (a CV as text): the body comes back as it is. */
+    as?: 'json' | 'text'
 }
 
 export type ApiClient = {
@@ -59,7 +61,7 @@ function parse(text: string): unknown {
 }
 
 /**
- * Typed fetch for the backend contract: JSON in and out, a timeout on every
+ * Typed fetch for the backend contract: JSON in and out (plain text when asked), a timeout on every
  * call, non-2xx answers and network failures turned into ApiError.
  */
 export function createApiClient(options: ApiClientOptions): ApiClient {
@@ -70,7 +72,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         prefix: options.prefix ?? '',
         async request<T>(
             path: string,
-            { method = 'GET', query, body, signal, timeoutMs: callTimeoutMs }: RequestOptions = {},
+            { method = 'GET', query, body, signal, timeoutMs: callTimeoutMs, as = 'json' }: RequestOptions = {},
         ) {
             const url = `${options.baseUrl}${path}${search(query)}`
             const started = performance.now()
@@ -81,7 +83,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
                 response = await doFetch(url, {
                     method,
                     headers: {
-                        accept: 'application/json',
+                        accept: as === 'text' ? 'text/plain, application/json' : 'application/json',
                         ...(body !== undefined
                             ? {
                                   'content-type': 'application/json',
@@ -114,7 +116,9 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
                 requestId,
             })
 
-            const data = response.status === 204 ? undefined : parse(await response.text())
+            const raw = response.status === 204 ? '' : await response.text()
+            if (as === 'text' && response.ok) return raw as T
+            const data = response.status === 204 ? undefined : parse(raw)
             if (!response.ok) throw toApiError(response.status, data, requestId)
             if (data === undefined && response.status !== 204) {
                 throw new ApiError(response.status, 'INTERNAL', 'Invalid JSON in response', [], requestId)

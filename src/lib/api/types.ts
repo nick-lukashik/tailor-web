@@ -55,13 +55,16 @@ export type VacancyParse = JsonOf<paths['/api/v1/vacancies/{id}/reparse']['post'
 // The pool: the person's applications (tailor-api-tracker) and their matches (tailor-api-generator).
 
 export type ApplicationList = JsonOf<paths['/api/v1/pool']['get']['responses'][200]>
-export type Application = ApplicationList['items'][number]
+/** A row of the pool: the application with its newest CV version (`cv`). */
+export type PoolItem = ApplicationList['items'][number]
+export type CvSummary = NonNullable<PoolItem['cv']>
 export type ApplicationStatus = Application['status']
 export type ApplicationGroup = NonNullable<Application['group']>
 export type PoolQuery = NonNullable<paths['/api/v1/pool']['get']['parameters']['query']>
 export type CreateApplicationInput = JsonOf<paths['/api/v1/pool']['post']['requestBody']>
 export type UpdateApplicationInput = JsonOf<paths['/api/v1/pool/{id}']['patch']['requestBody']>
 export type ApplicationView = JsonOf<paths['/api/v1/pool/{id}']['get']['responses'][200]>
+export type Application = ApplicationView['application']
 export type ApplicationEvent = ApplicationView['history'][number]
 export type Match = NonNullable<ApplicationView['match']>
 export type MatchResult = NonNullable<Match['result']>
@@ -77,3 +80,18 @@ export type Cv = JsonOf<paths['/api/v1/pool/{id}/cv']['get']['responses'][200]>
 export type CvStatus = Cv['status']
 export type CvInputs = NonNullable<Cv['inputs']>
 export type CvList = JsonOf<paths['/api/v1/pool/{id}/cvs']['get']['responses'][200]>
+export type CvReport = NonNullable<Cv['report']>
+
+// The pack of an application: the apply-form answers and the texts (tailor-api-generator through the gateway).
+
+export type Pack = JsonOf<paths['/api/v1/pool/{id}/pack']['get']['responses'][200]>
+export type PackStatus = Pack['status']
+export type PackContent = NonNullable<Pack['content']>
+export type PackAnswer = PackContent['answers'][number]
+export type PackAnswerSource = PackAnswer['source']
+export type PackTextKind = keyof PackContent['texts']
+export type PackCheck = NonNullable<Pack['check']>
+export type PackList = JsonOf<paths['/api/v1/pool/{id}/packs']['get']['responses'][200]>
+export type EditPackInput = JsonOf<paths['/api/v1/pool/{id}/packs/{packId}']['patch']['requestBody']>
+export type KeepAnswerInput = JsonOf<paths['/api/v1/pool/{id}/packs/{packId}/answers/{key}/keep']['post']['requestBody']>
+export type SavedAnswer = JsonOf<paths['/api/v1/pool/{id}/packs/{packId}/answers/{key}/keep']['post']['responses'][200]>

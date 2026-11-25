@@ -2280,7 +2280,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ApplicationList"
+                                    "$ref": "#/components/schemas/PoolList"
                                 }
                             }
                         }
@@ -2351,7 +2351,7 @@
                         "bearer": []
                     }
                 ],
-                "summary": "The pool with filters (status, group, fit, waiting, words) and paging",
+                "summary": "The pool with filters (status, group, fit, waiting, words) and paging, each row with its newest CV",
                 "tags": ["pool"]
             },
             "post": {
@@ -3438,6 +3438,108 @@
                 "tags": ["pool"]
             }
         },
+        "/api/v1/pool/{id}/cvs/{cvId}/text": {
+            "get": {
+                "operationId": "PoolController_cvText_v1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "cvId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The text",
+                        "content": {
+                            "text/plain": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No valid access token, or no service token on an internal route (UNAUTHORIZED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the tailor role (FORBIDDEN)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found (NOT_FOUND)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error (INTERNAL)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "Request over its budget, 10 s unless the route says otherwise (TIMEOUT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "A ready CV version as plain text in print order: to compare versions and read on a phone",
+                "tags": ["pool"]
+            }
+        },
         "/api/v1/pool/{id}/cvs/{cvId}/file": {
             "get": {
                 "operationId": "PoolController_cvFile_v1",
@@ -3538,6 +3640,561 @@
                     }
                 ],
                 "summary": "The PDF of a ready CV version, as a download named `<First>-<Last>-<Role>-CV.pdf`",
+                "tags": ["pool"]
+            }
+        },
+        "/api/v1/pool/{id}/pack": {
+            "post": {
+                "description": "Facts only from the profile (a missing one stays empty), kept answers from the answers bank, one model call for the texts and the rest, a claim check against the CV. The newest ready CV’s link goes into the texts. 409 while the application has no vacancy. Follow it at `GET /pool/{id}/pack`.",
+                "operationId": "PoolController_makePack_v1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Pack"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No valid access token, or no service token on an internal route (UNAUTHORIZED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the tailor role (FORBIDDEN)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found (NOT_FOUND)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Not in a state that allows this, or based on a version that is no longer current (CONFLICT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error (INTERNAL)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "Request over its budget, 10 s unless the route says otherwise (TIMEOUT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Make (or make again) the application’s pack: the apply-form answers and the texts",
+                "tags": ["pool"]
+            },
+            "get": {
+                "operationId": "PoolController_latestPack_v1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Pack"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No valid access token, or no service token on an internal route (UNAUTHORIZED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the tailor role (FORBIDDEN)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found (NOT_FOUND)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error (INTERNAL)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "Request over its budget, 10 s unless the route says otherwise (TIMEOUT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "The newest ready pack of the application with the person’s edits in; 404 when there is none",
+                "tags": ["pool"]
+            }
+        },
+        "/api/v1/pool/{id}/packs": {
+            "get": {
+                "operationId": "PoolController_packs_v1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PackList"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No valid access token, or no service token on an internal route (UNAUTHORIZED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the tailor role (FORBIDDEN)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error (INTERNAL)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "Request over its budget, 10 s unless the route says otherwise (TIMEOUT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Every pack version of the application, newest first",
+                "tags": ["pool"]
+            }
+        },
+        "/api/v1/pool/{id}/packs/{packId}": {
+            "patch": {
+                "description": "An empty text goes back to the made one. 409 while the pack is not ready.",
+                "operationId": "PoolController_editPack_v1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "packId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EditPack"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Pack"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed (VALIDATION_FAILED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No valid access token, or no service token on an internal route (UNAUTHORIZED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the tailor role (FORBIDDEN)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found (NOT_FOUND)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Not in a state that allows this, or based on a version that is no longer current (CONFLICT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error (INTERNAL)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "Request over its budget, 10 s unless the route says otherwise (TIMEOUT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Replace a text (`kind`) or a form answer (`kind: answer`, `key`) with the person’s own",
+                "tags": ["pool"]
+            }
+        },
+        "/api/v1/pool/{id}/packs/{packId}/answers/{key}/keep": {
+            "post": {
+                "description": "The answer as the person edited it, else as made. It replaces the bank answer it came from, else it is added under its kind of question (`questionClass`, by default the one Tailor recognised; 400 when there is none). 409 for an empty answer.",
+                "operationId": "PoolController_keepAnswer_v1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "packId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "key",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/KeepAnswer"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SavedAnswer"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed (VALIDATION_FAILED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No valid access token, or no service token on an internal route (UNAUTHORIZED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the tailor role (FORBIDDEN)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found (NOT_FOUND)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Not in a state that allows this, or based on a version that is no longer current (CONFLICT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error (INTERNAL)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "Request over its budget, 10 s unless the route says otherwise (TIMEOUT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Keep a form answer of the pack in the profile’s answers bank (a new profile version)",
                 "tags": ["pool"]
             }
         }
@@ -6411,13 +7068,181 @@
                 "required": ["userId", "allowed"],
                 "additionalProperties": false
             },
-            "ApplicationList": {
+            "PoolList": {
                 "type": "object",
                 "properties": {
                     "items": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/Application"
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "vacancyId": {
+                                    "nullable": true,
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "rawId": {
+                                    "nullable": true,
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "label": {
+                                    "nullable": true,
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "new",
+                                        "to_apply",
+                                        "applied",
+                                        "hr",
+                                        "tech",
+                                        "final",
+                                        "offer",
+                                        "rejected",
+                                        "ghosted",
+                                        "skipped"
+                                    ]
+                                },
+                                "group": {
+                                    "nullable": true,
+                                    "type": "string",
+                                    "enum": ["A", "B", "C", "D"]
+                                },
+                                "priority": {
+                                    "nullable": true,
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                },
+                                "notes": {
+                                    "type": "string"
+                                },
+                                "cvVariant": {
+                                    "nullable": true,
+                                    "type": "string",
+                                    "enum": ["with_ai_only", "without_ai_only"]
+                                },
+                                "externalRef": {
+                                    "nullable": true,
+                                    "type": "string"
+                                },
+                                "sameAs": {
+                                    "nullable": true,
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "vacancy": {
+                                    "nullable": true,
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/PoolVacancy"
+                                        }
+                                    ]
+                                },
+                                "match": {
+                                    "nullable": true,
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/MatchSummary"
+                                        }
+                                    ]
+                                },
+                                "imported": {
+                                    "nullable": true,
+                                    "type": "object",
+                                    "properties": {
+                                        "source": {
+                                            "type": "string"
+                                        },
+                                        "ref": {
+                                            "type": "string"
+                                        },
+                                        "columns": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "anyOf": [
+                                                    {
+                                                        "type": "string"
+                                                    },
+                                                    {
+                                                        "type": "number"
+                                                    },
+                                                    {
+                                                        "type": "boolean"
+                                                    },
+                                                    {
+                                                        "type": "string",
+                                                        "nullable": true,
+                                                        "enum": [null]
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": ["source", "ref", "columns"],
+                                    "additionalProperties": false
+                                },
+                                "revision": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                },
+                                "createdAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                "updatedAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                "statusChangedAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                },
+                                "cv": {
+                                    "nullable": true,
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/CvSummary"
+                                        }
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "vacancyId",
+                                "rawId",
+                                "label",
+                                "status",
+                                "group",
+                                "priority",
+                                "notes",
+                                "cvVariant",
+                                "externalRef",
+                                "sameAs",
+                                "vacancy",
+                                "match",
+                                "imported",
+                                "revision",
+                                "createdAt",
+                                "updatedAt",
+                                "statusChangedAt",
+                                "cv"
+                            ],
+                            "additionalProperties": false
                         }
                     },
                     "total": {
@@ -6428,9 +7253,254 @@
                     "nextCursor": {
                         "nullable": true,
                         "type": "string"
+                    },
+                    "unavailable": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": ["generator"]
+                        }
                     }
                 },
-                "required": ["items", "total", "nextCursor"],
+                "required": ["items", "total", "nextCursor", "unavailable"],
+                "additionalProperties": false
+            },
+            "PoolVacancy": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "title": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "company": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string"
+                    },
+                    "primaryTech": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "remote": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "aiRequirements": {
+                        "type": "boolean"
+                    },
+                    "technologies": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "duplicateOf": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                },
+                "required": [
+                    "id",
+                    "version",
+                    "state",
+                    "url",
+                    "title",
+                    "company",
+                    "role",
+                    "primaryTech",
+                    "remote",
+                    "location",
+                    "aiRequirements",
+                    "technologies",
+                    "duplicateOf"
+                ],
+                "additionalProperties": false
+            },
+            "MatchSummary": {
+                "type": "object",
+                "properties": {
+                    "matchId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "vacancyVersion": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                    },
+                    "profileVersion": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                    },
+                    "group": {
+                        "type": "string",
+                        "enum": ["A", "B", "C", "D"]
+                    },
+                    "fit": {
+                        "type": "string",
+                        "enum": ["strong", "partial", "weak"]
+                    },
+                    "score": {
+                        "type": "number"
+                    },
+                    "baseCvCoversMusts": {
+                        "type": "boolean"
+                    },
+                    "missingSkills": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "redFlags": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "finishedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                },
+                "required": [
+                    "matchId",
+                    "vacancyVersion",
+                    "profileVersion",
+                    "group",
+                    "fit",
+                    "score",
+                    "baseCvCoversMusts",
+                    "missingSkills",
+                    "redFlags",
+                    "finishedAt"
+                ],
+                "additionalProperties": false
+            },
+            "CvSummary": {
+                "type": "object",
+                "properties": {
+                    "applicationId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["queued", "composing", "checking", "rendering", "ready", "failed"]
+                    },
+                    "pages": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                    },
+                    "title": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "finishedAt": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                },
+                "required": ["applicationId", "id", "version", "status", "pages", "title", "createdAt", "finishedAt"],
+                "additionalProperties": false
+            },
+            "CreateApplication": {
+                "type": "object",
+                "properties": {
+                    "vacancyId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "status": {
+                        "default": "new",
+                        "type": "string",
+                        "enum": [
+                            "new",
+                            "to_apply",
+                            "applied",
+                            "hr",
+                            "tech",
+                            "final",
+                            "offer",
+                            "rejected",
+                            "ghosted",
+                            "skipped"
+                        ]
+                    },
+                    "group": {
+                        "default": null,
+                        "nullable": true,
+                        "type": "string",
+                        "enum": ["A", "B", "C", "D"]
+                    },
+                    "priority": {
+                        "default": null,
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                    },
+                    "notes": {
+                        "default": "",
+                        "type": "string",
+                        "maxLength": 20000
+                    },
+                    "cvVariant": {
+                        "default": null,
+                        "nullable": true,
+                        "type": "string",
+                        "enum": ["with_ai_only", "without_ai_only"]
+                    }
+                },
+                "required": ["vacancyId"],
                 "additionalProperties": false
             },
             "Application": {
@@ -6593,197 +7663,6 @@
                     "updatedAt",
                     "statusChangedAt"
                 ],
-                "additionalProperties": false
-            },
-            "PoolVacancy": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "version": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                    },
-                    "state": {
-                        "type": "string"
-                    },
-                    "url": {
-                        "nullable": true,
-                        "type": "string"
-                    },
-                    "title": {
-                        "nullable": true,
-                        "type": "string"
-                    },
-                    "company": {
-                        "nullable": true,
-                        "type": "string"
-                    },
-                    "role": {
-                        "type": "string"
-                    },
-                    "primaryTech": {
-                        "nullable": true,
-                        "type": "string"
-                    },
-                    "remote": {
-                        "type": "string"
-                    },
-                    "location": {
-                        "nullable": true,
-                        "type": "string"
-                    },
-                    "aiRequirements": {
-                        "type": "boolean"
-                    },
-                    "technologies": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "duplicateOf": {
-                        "nullable": true,
-                        "type": "string",
-                        "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    }
-                },
-                "required": [
-                    "id",
-                    "version",
-                    "state",
-                    "url",
-                    "title",
-                    "company",
-                    "role",
-                    "primaryTech",
-                    "remote",
-                    "location",
-                    "aiRequirements",
-                    "technologies",
-                    "duplicateOf"
-                ],
-                "additionalProperties": false
-            },
-            "MatchSummary": {
-                "type": "object",
-                "properties": {
-                    "matchId": {
-                        "type": "string",
-                        "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "vacancyVersion": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                    },
-                    "profileVersion": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                    },
-                    "group": {
-                        "type": "string",
-                        "enum": ["A", "B", "C", "D"]
-                    },
-                    "fit": {
-                        "type": "string",
-                        "enum": ["strong", "partial", "weak"]
-                    },
-                    "score": {
-                        "type": "number"
-                    },
-                    "baseCvCoversMusts": {
-                        "type": "boolean"
-                    },
-                    "missingSkills": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "redFlags": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "finishedAt": {
-                        "type": "string",
-                        "format": "date-time",
-                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
-                    }
-                },
-                "required": [
-                    "matchId",
-                    "vacancyVersion",
-                    "profileVersion",
-                    "group",
-                    "fit",
-                    "score",
-                    "baseCvCoversMusts",
-                    "missingSkills",
-                    "redFlags",
-                    "finishedAt"
-                ],
-                "additionalProperties": false
-            },
-            "CreateApplication": {
-                "type": "object",
-                "properties": {
-                    "vacancyId": {
-                        "type": "string",
-                        "format": "uuid",
-                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "status": {
-                        "default": "new",
-                        "type": "string",
-                        "enum": [
-                            "new",
-                            "to_apply",
-                            "applied",
-                            "hr",
-                            "tech",
-                            "final",
-                            "offer",
-                            "rejected",
-                            "ghosted",
-                            "skipped"
-                        ]
-                    },
-                    "group": {
-                        "default": null,
-                        "nullable": true,
-                        "type": "string",
-                        "enum": ["A", "B", "C", "D"]
-                    },
-                    "priority": {
-                        "default": null,
-                        "nullable": true,
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 100
-                    },
-                    "notes": {
-                        "default": "",
-                        "type": "string",
-                        "maxLength": 20000
-                    },
-                    "cvVariant": {
-                        "default": null,
-                        "nullable": true,
-                        "type": "string",
-                        "enum": ["with_ai_only", "without_ai_only"]
-                    }
-                },
-                "required": ["vacancyId"],
                 "additionalProperties": false
             },
             "AppliedBefore": {
@@ -7517,7 +8396,7 @@
                     },
                     "status": {
                         "type": "string",
-                        "enum": ["queued", "composing", "rendering", "ready", "failed"]
+                        "enum": ["queued", "composing", "checking", "rendering", "ready", "failed"]
                     },
                     "failureCode": {
                         "nullable": true,
@@ -7568,6 +8447,14 @@
                         "allOf": [
                             {
                                 "$ref": "#/components/schemas/CvInputs"
+                            }
+                        ]
+                    },
+                    "report": {
+                        "nullable": true,
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CvReport"
                             }
                         ]
                     },
@@ -7624,6 +8511,7 @@
                     "title",
                     "withAiOnly",
                     "inputs",
+                    "report",
                     "pages",
                     "file",
                     "origin",
@@ -7671,6 +8559,11 @@
                                     "minimum": -9007199254740991,
                                     "maximum": 9007199254740991
                                 },
+                                "extras": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                },
                                 "min": {
                                     "type": "integer",
                                     "minimum": -9007199254740991,
@@ -7689,7 +8582,7 @@
                                     }
                                 }
                             },
-                            "required": ["employmentId", "target", "min", "suggested", "offered"],
+                            "required": ["employmentId", "target", "extras", "min", "suggested", "offered"],
                             "additionalProperties": false
                         }
                     },
@@ -7727,6 +8620,87 @@
                     "employments",
                     "vacancySkills"
                 ],
+                "additionalProperties": false
+            },
+            "CvReport": {
+                "type": "object",
+                "properties": {
+                    "check": {
+                        "type": "object",
+                        "properties": {
+                            "rounds": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "checked": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "flagged": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "caseId": {
+                                            "type": "string"
+                                        },
+                                        "problems": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "outcome": {
+                                            "type": "string",
+                                            "enum": ["rewritten", "case_text"]
+                                        }
+                                    },
+                                    "required": ["caseId", "problems", "outcome"],
+                                    "additionalProperties": false
+                                }
+                            },
+                            "answers": {
+                                "type": "array",
+                                "items": {}
+                            }
+                        },
+                        "required": ["rounds", "checked", "flagged", "answers"],
+                        "additionalProperties": false
+                    },
+                    "fit": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                            "builds": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "nearMiss": {
+                                "type": "boolean"
+                            },
+                            "extrasOffered": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "extrasAdded": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "lastPageFill": {
+                                "type": "number"
+                            }
+                        },
+                        "required": ["builds", "nearMiss", "extrasOffered", "extrasAdded", "lastPageFill"],
+                        "additionalProperties": false
+                    }
+                },
+                "required": ["check", "fit"],
                 "additionalProperties": false
             },
             "UpdateApplication": {
@@ -7809,6 +8783,411 @@
                     }
                 },
                 "required": ["items"],
+                "additionalProperties": false
+            },
+            "Pack": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "applicationId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "vacancyId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["queued", "writing", "checking", "ready", "failed"]
+                    },
+                    "failureCode": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "matchId": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "cvId": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "versions": {
+                        "type": "object",
+                        "properties": {
+                            "prompt": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "model": {
+                                "type": "string"
+                            },
+                            "profile": {
+                                "nullable": true,
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "vacancy": {
+                                "nullable": true,
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            }
+                        },
+                        "required": ["prompt", "model", "profile", "vacancy"],
+                        "additionalProperties": false
+                    },
+                    "content": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                            "language": {
+                                "type": "string",
+                                "enum": ["en", "ru"]
+                            },
+                            "cvUrl": {
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "texts": {
+                                "type": "object",
+                                "properties": {
+                                    "coverLetter": {
+                                        "type": "object",
+                                        "properties": {
+                                            "text": {
+                                                "type": "string"
+                                            },
+                                            "edited": {
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "required": ["text", "edited"],
+                                        "additionalProperties": false
+                                    },
+                                    "emailSubject": {
+                                        "type": "object",
+                                        "properties": {
+                                            "text": {
+                                                "type": "string"
+                                            },
+                                            "edited": {
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "required": ["text", "edited"],
+                                        "additionalProperties": false
+                                    },
+                                    "emailBody": {
+                                        "type": "object",
+                                        "properties": {
+                                            "text": {
+                                                "type": "string"
+                                            },
+                                            "edited": {
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "required": ["text", "edited"],
+                                        "additionalProperties": false
+                                    },
+                                    "telegram": {
+                                        "type": "object",
+                                        "properties": {
+                                            "text": {
+                                                "type": "string"
+                                            },
+                                            "edited": {
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "required": ["text", "edited"],
+                                        "additionalProperties": false
+                                    },
+                                    "linkedin": {
+                                        "type": "object",
+                                        "properties": {
+                                            "text": {
+                                                "type": "string"
+                                            },
+                                            "edited": {
+                                                "type": "boolean"
+                                            }
+                                        },
+                                        "required": ["text", "edited"],
+                                        "additionalProperties": false
+                                    }
+                                },
+                                "required": ["coverLetter", "emailSubject", "emailBody", "telegram", "linkedin"],
+                                "additionalProperties": false
+                            },
+                            "answers": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "key": {
+                                            "type": "string"
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "type": {
+                                            "type": "string",
+                                            "enum": [
+                                                "text",
+                                                "textarea",
+                                                "select",
+                                                "multiselect",
+                                                "boolean",
+                                                "file",
+                                                "other"
+                                            ]
+                                        },
+                                        "required": {
+                                            "type": "boolean"
+                                        },
+                                        "options": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "answer": {
+                                            "type": "string"
+                                        },
+                                        "source": {
+                                            "type": "string",
+                                            "enum": ["profile", "facts", "bank", "generated", "missing", "file"]
+                                        },
+                                        "bankAnswerId": {
+                                            "nullable": true,
+                                            "type": "string"
+                                        },
+                                        "questionClass": {
+                                            "nullable": true,
+                                            "type": "string"
+                                        },
+                                        "edited": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "key",
+                                        "label",
+                                        "type",
+                                        "required",
+                                        "answer",
+                                        "source",
+                                        "bankAnswerId",
+                                        "questionClass",
+                                        "edited"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            },
+                            "warnings": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "target": {
+                                            "type": "string"
+                                        },
+                                        "problems": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": ["target", "problems"],
+                                    "additionalProperties": false
+                                }
+                            }
+                        },
+                        "required": ["language", "cvUrl", "texts", "answers", "warnings"],
+                        "additionalProperties": false
+                    },
+                    "check": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                            "rounds": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "checked": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "flagged": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "target": {
+                                            "type": "string"
+                                        },
+                                        "problems": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "outcome": {
+                                            "type": "string",
+                                            "enum": ["rewritten", "kept_with_warning", "emptied"]
+                                        }
+                                    },
+                                    "required": ["target", "problems", "outcome"],
+                                    "additionalProperties": false
+                                }
+                            }
+                        },
+                        "required": ["rounds", "checked", "flagged"],
+                        "additionalProperties": false
+                    },
+                    "origin": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "finishedAt": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "editedAt": {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                },
+                "required": [
+                    "id",
+                    "applicationId",
+                    "vacancyId",
+                    "version",
+                    "status",
+                    "failureCode",
+                    "matchId",
+                    "cvId",
+                    "versions",
+                    "content",
+                    "check",
+                    "origin",
+                    "createdAt",
+                    "finishedAt",
+                    "editedAt"
+                ],
+                "additionalProperties": false
+            },
+            "PackList": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Pack"
+                        }
+                    }
+                },
+                "required": ["items"],
+                "additionalProperties": false
+            },
+            "EditPack": {
+                "anyOf": [
+                    {
+                        "type": "object",
+                        "properties": {
+                            "kind": {
+                                "type": "string",
+                                "enum": ["coverLetter", "emailSubject", "emailBody", "telegram", "linkedin"]
+                            },
+                            "text": {
+                                "type": "string",
+                                "maxLength": 20000
+                            }
+                        },
+                        "required": ["kind", "text"],
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "kind": {
+                                "type": "string",
+                                "enum": ["answer"]
+                            },
+                            "key": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300
+                            },
+                            "text": {
+                                "type": "string",
+                                "maxLength": 20000
+                            }
+                        },
+                        "required": ["kind", "key", "text"],
+                        "additionalProperties": false
+                    }
+                ]
+            },
+            "KeepAnswer": {
+                "type": "object",
+                "properties": {
+                    "questionClass": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+                    }
+                },
+                "additionalProperties": false
+            },
+            "SavedAnswer": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                },
+                "required": ["id", "version", "updatedAt"],
                 "additionalProperties": false
             }
         }
