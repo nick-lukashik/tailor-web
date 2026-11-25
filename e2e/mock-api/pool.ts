@@ -27,7 +27,7 @@ type Coverage = 'closed' | 'partial' | 'missing'
 type CvVariant = 'with_ai_only' | 'without_ai_only'
 
 type RedFlag = {
-    /** `check` is sent by the generator, not listed by the gateway's OpenAPI document yet. */
+    /** `check`: something to ask before applying, not a reason against. */
     kind: 'office' | 'location' | 'salary' | 'profession' | 'language' | 'other' | 'check'
     text: string
     quote: string | null
@@ -197,7 +197,7 @@ function resultOf(run: MatchRun) {
                 ...run.plan.missingSkills,
             ].join(', ')}`
     return {
-        formatVersion: 1 as const,
+        formatVersion: 3 as const,
         requirements,
         counts: {
             must: musts.length,

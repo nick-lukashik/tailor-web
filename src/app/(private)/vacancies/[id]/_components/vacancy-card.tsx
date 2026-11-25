@@ -71,6 +71,19 @@ function Skills({ skills }: { skills: VacancySkill[] }) {
         'technology',
         'keyword',
     ] as const
+    // Skills of which any one will do share a label ("database": PostgreSQL or MySQL).
+    const anyOf = [
+        ...Map.groupBy(
+            skills.filter(skill => skill.oneOf),
+            skill => skill.oneOf as string,
+        ),
+    ].map(
+        ([label, list]) =>
+            [
+                label,
+                list.map(skill => skill.name),
+            ] as const,
+    )
     return (
         <div className="grid gap-4 sm:grid-cols-2">
             {groups.map(kind => {
@@ -116,6 +129,18 @@ function Skills({ skills }: { skills: VacancySkill[] }) {
                     </div>
                 )
             })}
+            {anyOf.length > 0 && (
+                <ul className="grid gap-1 text-xs text-soft sm:col-span-2">
+                    {anyOf.map(([label, names]) => (
+                        <li key={label}>
+                            {t('anyOf', {
+                                label,
+                                names: names.join(' / '),
+                            })}
+                        </li>
+                    ))}
+                </ul>
+            )}
             <p className="text-xs text-muted-foreground sm:col-span-2">{t('legend')}</p>
         </div>
     )

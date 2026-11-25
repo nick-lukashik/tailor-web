@@ -22,7 +22,7 @@ type Requirement = {
 }
 
 type Document = {
-    formatVersion: 1
+    formatVersion: 3
     promptVersion: number
     kind: 'general' | 'specific'
     kindReason: string
@@ -51,6 +51,8 @@ type Document = {
         canonical: string
         required: boolean
         kind: 'technology' | 'keyword'
+        /** The label shared by skills of which any one will do ("database" for PostgreSQL or MySQL). */
+        oneOf: string | null
     }[]
     requirements: string[]
     responsibilities: string[]
@@ -185,6 +187,12 @@ function requirement(
     }
 }
 
+/** A skill as a seed writes it: the catalog's spelling and the any-one label are filled in. */
+type SkillInput = Omit<Document['skills'][number], 'canonical' | 'oneOf'> & {
+    canonical?: string
+    oneOf?: string | null
+}
+
 /** The catalog's spelling of a few names a posting may write its own way (D-140: the card shows the posting's). */
 const CANONICAL: Record<string, string> = {
     Postgres: 'PostgreSQL',
@@ -192,7 +200,7 @@ const CANONICAL: Record<string, string> = {
     K8s: 'Kubernetes',
 }
 
-const defaultSkills = (primaryTech: string): Document['skills'] => [
+const defaultSkills = (primaryTech: string): SkillInput[] => [
     {
         name: primaryTech,
         canonical: '',
@@ -204,6 +212,14 @@ const defaultSkills = (primaryTech: string): Document['skills'] => [
         canonical: '',
         required: false,
         kind: 'technology',
+        oneOf: 'database',
+    },
+    {
+        name: 'MySQL',
+        canonical: '',
+        required: false,
+        kind: 'technology',
+        oneOf: 'database',
     },
     {
         name: 'System design',
@@ -216,9 +232,7 @@ const defaultSkills = (primaryTech: string): Document['skills'] => [
 function documentOf(
     input: Partial<Omit<Document, 'skills'>> &
         Pick<Document, 'title' | 'company' | 'role'> & {
-            skills?: (Omit<Document['skills'][number], 'canonical'> & {
-                canonical?: string
-            })[]
+            skills?: SkillInput[]
         },
 ): Document {
     const requirementItems = input.requirementItems ?? [
@@ -250,7 +264,7 @@ function documentOf(
         ),
     ]
     return {
-        formatVersion: 1,
+        formatVersion: 3,
         promptVersion: 2,
         kind: 'specific',
         kindReason: 'The posting names one role with concrete requirements.',
@@ -283,6 +297,7 @@ function documentOf(
         skills: (input.skills ?? defaultSkills(input.primaryTech ?? 'TypeScript')).map(skill => ({
             ...skill,
             canonical: skill.canonical || (CANONICAL[skill.name] ?? skill.name),
+            oneOf: skill.oneOf ?? null,
         })),
     }
 }

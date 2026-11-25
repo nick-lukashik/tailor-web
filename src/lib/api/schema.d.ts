@@ -1046,7 +1046,7 @@ export interface components {
         };
         Vacancy: {
             /** @enum {number} */
-            formatVersion: 2;
+            formatVersion: 3;
             promptVersion: number;
             /** @enum {string} */
             kind: "general" | "specific";
@@ -1089,6 +1089,7 @@ export interface components {
                 required: boolean;
                 /** @enum {string} */
                 kind: "technology" | "keyword";
+                oneOf: string | null;
             }[];
             requirements: string[];
             responsibilities: string[];
@@ -1418,7 +1419,7 @@ export interface components {
         };
         MatchResult: {
             /** @enum {number} */
-            formatVersion: 1;
+            formatVersion: 3;
             requirements: {
                 id: string;
                 text: string;
@@ -1448,7 +1449,7 @@ export interface components {
             };
             redFlags: {
                 /** @enum {string} */
-                kind: "office" | "location" | "salary" | "profession" | "language" | "other";
+                kind: "office" | "location" | "salary" | "profession" | "check" | "language" | "other";
                 text: string;
                 quote: string | null;
                 /** @enum {string} */

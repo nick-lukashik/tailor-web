@@ -5231,7 +5231,7 @@
                 "properties": {
                     "formatVersion": {
                         "type": "number",
-                        "enum": [2]
+                        "enum": [3]
                     },
                     "promptVersion": {
                         "type": "integer",
@@ -5387,9 +5387,13 @@
                                 "kind": {
                                     "type": "string",
                                     "enum": ["technology", "keyword"]
+                                },
+                                "oneOf": {
+                                    "nullable": true,
+                                    "type": "string"
                                 }
                             },
-                            "required": ["name", "canonical", "required", "kind"],
+                            "required": ["name", "canonical", "required", "kind", "oneOf"],
                             "additionalProperties": false
                         }
                     },
@@ -6787,7 +6791,7 @@
                 "properties": {
                     "formatVersion": {
                         "type": "number",
-                        "enum": [1]
+                        "enum": [3]
                     },
                     "requirements": {
                         "type": "array",
@@ -6902,7 +6906,7 @@
                             "properties": {
                                 "kind": {
                                     "type": "string",
-                                    "enum": ["office", "location", "salary", "profession", "language", "other"]
+                                    "enum": ["office", "location", "salary", "profession", "check", "language", "other"]
                                 },
                                 "text": {
                                     "type": "string"

@@ -22,10 +22,7 @@ const COVERAGE_VARIANT = {
     missing: 'danger',
 } as const satisfies Record<MatchRequirement['coverage'], string>
 
-/**
- * `check`: something to ask before applying, not a reason against. The generator sends it,
- * the OpenAPI document does not list it yet (a contract mismatch), so it is compared as a string.
- */
+/** `check`: something to ask before applying, not a reason against. */
 const isCheck = (kind: string) => kind === 'check'
 
 /** Case ids to "title · company" from the profile, for the match's evidence. */

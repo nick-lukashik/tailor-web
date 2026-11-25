@@ -1246,7 +1246,8 @@
                 "canonical": "Usually written {name}",
                 "required": "required",
                 "optional": "a plus",
-                "legend": "Filled: required. Outlined: a plus."
+                "legend": "Filled: required. Outlined: a plus.",
+                "anyOf": "Any one of ({label}): {names}"
             },
             "salaryFrom": "from {amount}",
             "salaryUpTo": "up to {amount}",

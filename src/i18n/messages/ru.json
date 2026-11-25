@@ -1246,7 +1246,8 @@
                 "canonical": "Обычно пишется {name}",
                 "required": "обязательно",
                 "optional": "плюс",
-                "legend": "Залитые: обязательно. В рамке: плюс."
+                "legend": "Залитые: обязательно. В рамке: плюс.",
+                "anyOf": "Любая одна ({label}): {names}"
             },
             "salaryFrom": "от {amount}",
             "salaryUpTo": "до {amount}",
