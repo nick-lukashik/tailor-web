@@ -8,17 +8,17 @@ import { accounts } from './session'
 
 /**
  * Whether this request may see Tailor's pages. src/proxy.ts already sent away anyone
- * without a session or without the `tailor` role in the token; this asks tailor-api-profile,
+ * without a session or without the `tailor` role in the token; this asks tailor-api-gateway,
  * which verifies the token:
  * - `open`: the site has no accounts (local work against the mock), nothing is checked;
- * - `denied`: no session, a token tailor-api-profile refuses, or no `tailor` role;
- * - `allowed`: in. Also when tailor-api-profile cannot say: the page then shows its own error.
+ * - `denied`: no session, a token tailor-api-gateway refuses, or no `tailor` role;
+ * - `allowed`: in. Also when tailor-api-gateway cannot say: the page then shows its own error.
  */
 export type Access = {
     state: 'open' | 'denied' | 'allowed'
 }
 
-/** One call to tailor-api-profile `GET /me` per request (React cache), only with a session. */
+/** One call to tailor-api-gateway `GET /me` per request (React cache), only with a session. */
 export const requestAccess = cache(async (): Promise<Access> => {
     if (!accounts)
         return {

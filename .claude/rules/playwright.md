@@ -21,7 +21,7 @@ Official agent tooling. Optional, and the owner decides. Re-run both commands af
 ## Project setup
 
 - Tests live in `e2e/` and run against the production build (standalone server). `webServer` in
-  `playwright.config.ts` starts it together with the mock API that `PROFILE_API_URL` points to. Don't switch e2e to
+  `playwright.config.ts` starts it together with the mock API that `API_URL` points to. Don't switch e2e to
   `next dev`.
 - `page.route()` intercepts only browser requests. Server-side calls (RSC prefetch, and the `/api/*` handler
   calling the backend) reach the mock API server, so change server-side data there.

@@ -60,7 +60,7 @@ Without `ID_URL`, `ID_API_URL` and `SESSION_SECRET` the site has no accounts: pa
 | QueryClient: browser singleton, one per request on the server, devtools in dev only | `src/lib/query/`, `src/app/providers.tsx` |
 | API client, errors, keys and query options | `src/lib/api/` (`client.ts`, `errors.ts`, `profile.ts`, `types.ts`) |
 | Nothing is indexed (noindex everywhere, robots.txt disallows all) | `src/app/layout.tsx`, `src/app/robots.ts` |
-| `/api/*` → `PROFILE_API_URL/api/v1/*` proxy with the person's token | `src/app/api/[...path]/route.ts` |
+| `/api/*` → `API_URL/api/v1/*` proxy with the person's token | `src/app/api/[...path]/route.ts` |
 | Session cookie, refresh, sign-out | `src/lib/session/`, `src/proxy.ts`, `src/app/auth/` |
 | Only the `tailor` role: the redirect to the landing, the 404 of `/api` | `src/proxy.ts`, `src/lib/session/claims.ts`, `src/app/api/[...path]/route.ts`, `src/app/(private)/layout.tsx`, `src/lib/session/access.ts` |
 | Body cap, request header allow-list | `src/lib/http/body-limit.ts`, `src/lib/http/forwarded-headers.ts` |
@@ -76,11 +76,11 @@ Without `ID_URL`, `ID_API_URL` and `SESSION_SECRET` the site has no accounts: pa
 
 ## How it works
 
-**The API proxy is a route handler, not `rewrites`.** `rewrites` in `next.config.ts` are evaluated at build time, which would bake the API address into the image. The route handler reads `PROFILE_API_URL` at startup (one image for every environment), forwards the request id and an allow-list of headers, enforces the body cap and deadlines below, writes a log line and answers with a contract error when the API is down. The browser talks only to its own origin: no CORS, `connect-src 'self'` in the CSP. The one exception is analytics: with `GTM_ID` set, `connect-src` also allows Google's hosts, for Tag Manager and Google Analytics only. `/api/<route>` goes to `PROFILE_API_URL/api/v1/<route>`, and only the routes of this step are exposed (`me`, `profile`; `UPSTREAM_ROUTES`). With accounts on, a write (`POST`, `PUT`, `PATCH`, `DELETE`) needs a session (else `401` without reaching the API) and must come from this site (`Origin`, or `Sec-Fetch-Site: same-origin`; else `403`). `src/proxy.ts` does not run for `/api`: for every request it matches, Next.js buffers the body (up to 10 MB) and waits for all of it before the route handler starts, which would defeat the cap and the body deadline.
+**The API proxy is a route handler, not `rewrites`.** `rewrites` in `next.config.ts` are evaluated at build time, which would bake the API address into the image. The route handler reads `API_URL` at startup (one image for every environment), forwards the request id and an allow-list of headers, enforces the body cap and deadlines below, writes a log line and answers with a contract error when the API is down. The browser talks only to its own origin: no CORS, `connect-src 'self'` in the CSP. The one exception is analytics: with `GTM_ID` set, `connect-src` also allows Google's hosts, for Tag Manager and Google Analytics only. `/api/<route>` goes to `API_URL/api/v1/<route>`, and only the routes of this step are exposed (`me`, `profile`; `UPSTREAM_ROUTES`). With accounts on, a write (`POST`, `PUT`, `PATCH`, `DELETE`) needs a session (else `401` without reaching the API) and must come from this site (`Origin`, or `Sec-Fetch-Site: same-origin`; else `403`). `src/proxy.ts` does not run for `/api`: for every request it matches, Next.js buffers the body (up to 10 MB) and waits for all of it before the route handler starts, which would defeat the cap and the body deadline.
 
 **Headers to the API.** The proxy and `serverApi` forward `accept`, `accept-language`, `content-type`, `user-agent`, the request id, and `x-forwarded-for` set to the one address in `x-real-ip` (written by Traefik's `real-ip` middleware, so the API's per-client rate limit still sees the visitor). Everything else is dropped, `authorization`, `cookie`, the client's `x-forwarded-*` and `x-user-*` included. The one identity header is `authorization: Bearer <access token>`, built by this server from the session cookie: [docs/auth.md](docs/auth.md).
 
-**Data.** Query options take the client as the first argument: Server Components pass `await serverApi()` (straight to `PROFILE_API_URL`), client components pass `browserApi` (through `/api`). Same key, same cache.
+**Data.** Query options take the client as the first argument: Server Components pass `await serverApi()` (straight to `API_URL`), client components pass `browserApi` (through `/api`). Same key, same cache.
 
 **Locale.** `?lang=en|ru` > `nl_locale` cookie, on the whole domain > `en`; the browser's language does not decide. `?lang=` rewrites the cookie. `src/proxy.ts` picks the locale and the server renders `<html lang>`. Every URL of the hreflang cluster is its own canonical: `/path?lang=<locale>` points to itself, the bare path to the bare path. hreflang lists both languages, `x-default` is the path without the parameter.
 
@@ -168,7 +168,7 @@ A new field of the profile: AGENTS.md, "Conventions".
 
 | Variable | Default | Read |
 |---|---|---|
-| `PROFILE_API_URL` | `http://localhost:4000` | at startup; `tailor-api-profile` in the cluster (its routes are under `/api/v1`) |
+| `API_URL` | `http://localhost:4000` | at startup; `tailor-api-profile` in the cluster (its routes are under `/api/v1`) |
 | `API_REQUEST_TIMEOUT_MS` | `10000` | at startup; every API call (server-side and the `/api` proxy) |
 | `API_BODY_TIMEOUT_MS` | `10000` | at startup; reading a body the `/api` proxy forwards |
 | `API_RENDER_TIMEOUT_MS` | `70000` | at startup; the `/api` proxy's call for the PDF the backend builds (the master CV) |
@@ -186,12 +186,12 @@ A new field of the profile: AGENTS.md, "Conventions".
 
 ```bash
 docker build --build-arg APP_VERSION=$(git rev-parse HEAD) -t tailor-web .
-docker run --rm -p 3000:3000 -e PROFILE_API_URL=http://host.docker.internal:4000 \
+docker run --rm -p 3000:3000 -e API_URL=http://host.docker.internal:4000 \
   -e SITE_URL=http://localhost:3000 tailor-web
 # as in Kubernetes: read-only root filesystem, no capabilities
 docker run --rm -p 3000:3000 --read-only --tmpfs /tmp --tmpfs /app/.next/cache \
   --cap-drop ALL --security-opt no-new-privileges --user 10001:10001 \
-  -e PROFILE_API_URL=http://host.docker.internal:4000 tailor-web
+  -e API_URL=http://host.docker.internal:4000 tailor-web
 ```
 
 Stages: `base` (Node image) → `deps` (pnpm, `pnpm install` with a cache mount) → `build` (`pnpm build`) → `runtime` (standalone output only). `APP_VERSION` is the only build arg: nothing environment-specific is baked in, so one image runs on stage and prod. App files are owned by root, the app runs as uid `10001` and may write only `/tmp` and `.next/cache` (mode `1777`, so a `--tmpfs` there is writable too). `HEALTHCHECK` runs `healthcheck.mjs` against `/health/ready`; Kubernetes ignores it and uses its probes. `node server.js` is PID 1 and exits on `SIGTERM` after in-flight requests finish.
@@ -212,7 +212,7 @@ Versions are pinned exactly. [Renovate](https://docs.renovatebot.com/) (`renovat
 The image follows the [service runtime contract](https://github.com/nick-lukashik/.github/blob/master/docs/service-contract.md) (kind **web**).
 
 - gitops `apps/tailor-web/prod`: `components/service`, `components/web`, `components/subdomain` (`tailor`), the image by digest.
-- ConfigMap `tailor-web-config`: `PROFILE_API_URL=http://tailor-api-profile.prod.svc` (it replaces `API_URL`, which is no longer read), `SITE_URL` derived from the host (`https://tailor.<domain>`), `ID_URL`, `ID_API_URL` (`HOME_URL` defaults to prod's landing); `SESSION_SECRET` from the SealedSecret `web-session` (`components/web`); egress to id-api and to tailor-api-profile (`api-client`). The smoke check follows redirects: `/` ends on the landing, so `/robots.txt` is the path that answers 200 from this site itself. tailor-api-profile lists tailor-web as its caller in its own folder.
+- ConfigMap `tailor-web-config`: `API_URL=http://tailor-api-profile.prod.svc` (it replaces `API_URL`, which is no longer read), `SITE_URL` derived from the host (`https://tailor.<domain>`), `ID_URL`, `ID_API_URL` (`HOME_URL` defaults to prod's landing); `SESSION_SECRET` from the SealedSecret `web-session` (`components/web`); egress to id-api and to tailor-api-profile (`api-client`). The smoke check follows redirects: `/` ends on the landing, so `/robots.txt` is the path that answers 200 from this site itself. tailor-api-profile lists tailor-web as its caller in its own folder.
 - Probes: `/health/live` and `/health/ready` (reports the API, does not require it). Both return `x-app-version`, which the post-deploy smoke check waits for.
 
 ## Limitations

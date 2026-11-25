@@ -15,7 +15,7 @@ afterEach(() => {
 describe('serverEnv', () => {
     it('falls back to local defaults for unset or blank values', async () => {
         const env = await load({
-            PROFILE_API_URL: '',
+            API_URL: '',
             SITE_URL: ' ',
             APP_VERSION: '',
             LOG_LEVEL: '',
@@ -28,14 +28,14 @@ describe('serverEnv', () => {
             SESSION_SECRET: '',
         })
         expect(env).toMatchObject({
-            PROFILE_API_URL: 'http://localhost:4000',
+            API_URL: 'http://localhost:4001',
             SITE_URL: 'http://localhost:3000',
             APP_VERSION: 'dev',
             LOG_LEVEL: 'info',
             // Service contract time budgets.
             API_REQUEST_TIMEOUT_MS: 10_000,
             API_BODY_TIMEOUT_MS: 10_000,
-            // tailor-api-profile builds the master CV PDF in up to 65 s.
+            // the master CV PDF takes up to 68 s at the gateway.
             API_RENDER_TIMEOUT_MS: 70_000,
             HOME_URL: 'https://nick-lukashik.com',
         })
@@ -62,11 +62,11 @@ describe('serverEnv', () => {
 
     it('drops trailing slashes and coerces numbers', async () => {
         const env = await load({
-            PROFILE_API_URL: 'https://api.example.com/',
+            API_URL: 'https://api.example.com/',
             SITE_URL: 'https://example.com//',
             API_REQUEST_TIMEOUT_MS: '2500',
         })
-        expect(env.PROFILE_API_URL).toBe('https://api.example.com')
+        expect(env.API_URL).toBe('https://api.example.com')
         expect(env.SITE_URL).toBe('https://example.com')
         expect(env.API_REQUEST_TIMEOUT_MS).toBe(2500)
     })
@@ -74,13 +74,13 @@ describe('serverEnv', () => {
     it('names every invalid variable', async () => {
         await expect(
             load({
-                PROFILE_API_URL: 'not a url',
+                API_URL: 'not a url',
                 LOG_LEVEL: 'loud',
                 HOME_URL: 'nowhere',
                 SESSION_SECRET: 'short',
             }),
         ).rejects.toThrow(
-            /Invalid server environment[\s\S]*PROFILE_API_URL[\s\S]*SESSION_SECRET[\s\S]*HOME_URL[\s\S]*LOG_LEVEL/,
+            /Invalid server environment[\s\S]*API_URL[\s\S]*SESSION_SECRET[\s\S]*HOME_URL[\s\S]*LOG_LEVEL/,
         )
     })
 })

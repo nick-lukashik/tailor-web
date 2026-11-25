@@ -13,7 +13,7 @@ TanStack's official skills loader is TanStack Intent (`npx @tanstack/intent@late
   builders, in `src/lib/api/` or the feature folder. Hooks, prefetches and invalidations all import these.
   Never write the same key inline twice.
 - Here: `src/lib/api/profile.ts` has `profileKeys` and `profileQueries.*(api, ...)`. The options take the API client
-  as their first argument: Server Components pass `await serverApi()` (PROFILE_API_URL, request id forwarded), client
+  as their first argument: Server Components pass `await serverApi()` (API_URL, request id forwarded), client
   components pass `browserApi` (same-origin `/api`). Same key, same cache entry, different transport. A route is
   written as `${api.prefix}/profile`: the prefix is `/api` in the browser and `/api/v1` on the server.
 - The profile query never goes stale by itself (`staleTime: Infinity`): the editor owns the document while it is

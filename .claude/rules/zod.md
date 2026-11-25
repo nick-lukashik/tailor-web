@@ -29,7 +29,7 @@ already does.
 
 ## Env validation (`src/lib/env/`)
 
-- One schema, server only: `server.ts` (starts with `import 'server-only'`, e.g. `PROFILE_API_URL: z.url()`), read at
+- One schema, server only: `server.ts` (starts with `import 'server-only'`, e.g. `API_URL: z.url()`), read at
   runtime. Export the parsed, typed object. Other code imports it and never touches `process.env`.
 - No `NEXT_PUBLIC_*` value that differs between environments: Next inlines them at build time, and one image
   runs on stage and prod. A build-time constant, if ever needed, gets its own schema built from literal

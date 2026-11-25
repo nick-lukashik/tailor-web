@@ -13,7 +13,7 @@ const API_TIMEOUT_MS = 2000
 
 async function apiState(): Promise<'ok' | 'down'> {
     try {
-        const answer = await fetch(`${serverEnv.PROFILE_API_URL}/health/ready`, {
+        const answer = await fetch(`${serverEnv.API_URL}/health/ready`, {
             cache: 'no-store',
             signal: AbortSignal.timeout(API_TIMEOUT_MS),
         })
