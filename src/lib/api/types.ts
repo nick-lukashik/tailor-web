@@ -93,5 +93,7 @@ export type PackTextKind = keyof PackContent['texts']
 export type PackCheck = NonNullable<Pack['check']>
 export type PackList = JsonOf<paths['/api/v1/pool/{id}/packs']['get']['responses'][200]>
 export type EditPackInput = JsonOf<paths['/api/v1/pool/{id}/packs/{packId}']['patch']['requestBody']>
-export type KeepAnswerInput = JsonOf<paths['/api/v1/pool/{id}/packs/{packId}/answers/{key}/keep']['post']['requestBody']>
+export type KeepAnswerInput = JsonOf<
+    paths['/api/v1/pool/{id}/packs/{packId}/answers/{key}/keep']['post']['requestBody']
+>
 export type SavedAnswer = JsonOf<paths['/api/v1/pool/{id}/packs/{packId}/answers/{key}/keep']['post']['responses'][200]>

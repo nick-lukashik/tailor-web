@@ -671,15 +671,7 @@ function CvState({ cv }: { cv: CvSummary }) {
     )
 }
 
-function PoolRow({
-    row,
-    ticked,
-    onTick,
-}: {
-    row: PoolItem
-    ticked: boolean
-    onTick: () => void
-}) {
+function PoolRow({ row, ticked, onTick }: { row: PoolItem; ticked: boolean; onTick: () => void }) {
     const t = useTranslations('pool')
     const format = useFormatter()
     const place = usePlace()
