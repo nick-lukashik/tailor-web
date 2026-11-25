@@ -1721,6 +1721,7 @@
                 "match": "Совпадение",
                 "toggle": "Toggle и AI-части",
                 "pages": "Страницы",
+                "skills": "Навыки из вакансии",
                 "cases": "Кейсы · {employment}",
                 "differs": "(отличается)"
             }

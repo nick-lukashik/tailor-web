@@ -1721,6 +1721,7 @@
                 "match": "Match",
                 "toggle": "Toggle and AI parts",
                 "pages": "Pages",
+                "skills": "Skills of the vacancy",
                 "cases": "Cases · {employment}",
                 "differs": "(differs)"
             }

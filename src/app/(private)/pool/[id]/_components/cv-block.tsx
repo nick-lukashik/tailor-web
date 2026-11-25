@@ -2,8 +2,8 @@
 
 import { Badge } from '@nick-lukashik/ui/badge'
 import { Button } from '@nick-lukashik/ui/button'
-import { Input } from '@nick-lukashik/ui/input'
 import { NativeSelect, NativeSelectOption } from '@nick-lukashik/ui/native-select'
+import { Textarea } from '@nick-lukashik/ui/textarea'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRightIcon, CheckIcon, CopyIcon, DownloadIcon, Loader2Icon, RotateCwIcon } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
@@ -319,14 +319,16 @@ function Newest({
                         <dd className="grid gap-2">
                             {publicUrl && (
                                 <>
-                                    <Input
+                                    <Textarea
+                                        // Wraps, so the file name at the end of a long link stays in sight.
                                         id={`${id}-link`}
                                         readOnly
+                                        rows={3}
                                         value={publicUrl}
                                         translate="no"
                                         spellCheck={false}
                                         onFocus={event => event.currentTarget.select()}
-                                        className="h-11 text-base md:text-xs"
+                                        className="min-h-0 resize-none break-all text-base md:text-xs"
                                     />
                                     <p className="text-xs text-muted-foreground">{t('publicNote')}</p>
                                     <div className="flex flex-wrap gap-2">
@@ -510,6 +512,7 @@ function Compare({ items }: { items: Cv[] }) {
     const b = items.find(item => item.id === right)
     const caseList = (cv: Cv | undefined, employmentId: string) =>
         cv?.inputs?.employments.find(item => item.employmentId === employmentId)?.suggested ?? []
+    const skillList = (cv: Cv) => cv.inputs?.vacancySkills.map(skill => skill.name).join('; ') || '—'
     const employmentIds = [
         ...new Set(
             [
@@ -554,6 +557,11 @@ function Compare({ items }: { items: Cv[] }) {
                       label: t('pages'),
                       a: String(a.pages ?? '—'),
                       b: String(b.pages ?? '—'),
+                  },
+                  {
+                      label: t('skills'),
+                      a: skillList(a),
+                      b: skillList(b),
                   },
                   ...employmentIds.map(employmentId => ({
                       label: t('cases', {
