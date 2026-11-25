@@ -1907,7 +1907,7 @@
                 "coverLetter": "Cover letter",
                 "coverLetterNote": "Paste the text, or upload the PDF where the form asks for a file. The PDF follows your edits.",
                 "letterPdf": "Download the PDF",
-                "letterPdfFor": "Download the cover letter as a PDF",
+                "letterPdfFor": "Download the PDF: cover letter",
                 "email": "E-mail",
                 "emailSubject": "Subject",
                 "emailBody": "Text",
