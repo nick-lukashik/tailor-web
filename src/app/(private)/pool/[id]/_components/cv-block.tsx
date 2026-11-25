@@ -2,7 +2,6 @@
 
 import { Badge } from '@nick-lukashik/ui/badge'
 import { Button } from '@nick-lukashik/ui/button'
-import { NativeSelect, NativeSelectOption } from '@nick-lukashik/ui/native-select'
 import { Textarea } from '@nick-lukashik/ui/textarea'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowUpRightIcon, CheckIcon, CopyIcon, DownloadIcon, Loader2Icon, RotateCwIcon } from 'lucide-react'
@@ -14,11 +13,13 @@ import { isApiError } from '@/lib/api/errors'
 import { cvFileUrl, cvMoving, poolApi, poolKeys, poolQueries } from '@/lib/api/pool'
 import { type ApplicationView, type Cv } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
-import { useProfileNames } from './profile-names'
+import { Compare, useToggleText } from './cv-compare'
+import { CvReport } from './cv-report'
 
 const STEPS = [
     'queued',
     'composing',
+    'checking',
     'rendering',
 ] as const
 
@@ -36,7 +37,7 @@ const KNOWN_FAILURES = [
 /**
  * The tailored CV of the application: make it (or make it again), follow it until it is ready
  * or failed, look at the newest one, copy its public link, download it, and see every version
- * with what it was made from; two versions can be compared by their plans.
+ * with what it was made from, how it was checked and fitted; two versions can be compared by text or plan.
  */
 export function CvBlock({ view }: { view: ApplicationView }) {
     const t = useTranslations('pool.cv')
@@ -156,6 +157,7 @@ export function CvBlock({ view }: { view: ApplicationView }) {
                     publicUrl={cv?.file?.publicUrl ?? null}
                 />
             )}
+            {shown?.status === 'ready' && shown.report && <CvReport report={shown.report} />}
 
             {versions.data && versions.data.items.length > 0 && (
                 <Versions
@@ -170,7 +172,7 @@ export function CvBlock({ view }: { view: ApplicationView }) {
     )
 }
 
-/** The steps of a version on its way: queued, the model writing, the PDF being fitted to its pages. */
+/** The steps of a version on its way: queued, the model writing, the check, the PDF fitted to its pages. */
 function Progress({ cv }: { cv: Cv | null }) {
     const t = useTranslations('pool.cv')
     const at = cv ? STEPS.indexOf(cv.status as (typeof STEPS)[number]) : -1
@@ -194,7 +196,7 @@ function Progress({ cv }: { cv: Cv | null }) {
                     : ''}
             </p>
             {cv && at >= 0 && (
-                <ol className="grid gap-2 sm:grid-cols-3">
+                <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
                     {STEPS.map((step, index) => (
                         <li
                             key={step}
@@ -222,13 +224,6 @@ function Progress({ cv }: { cv: Cv | null }) {
             )}
         </>
     )
-}
-
-/** Toggle (the AI-only employment and the AI parts) in or out, and why. */
-function useToggleText() {
-    const t = useTranslations('pool.cv')
-    return (cv: Pick<Cv, 'withAiOnly'>) =>
-        cv.withAiOnly === null ? t('toggle.unknown') : cv.withAiOnly ? t('toggle.yes') : t('toggle.no')
 }
 
 function Newest({
@@ -392,7 +387,7 @@ function Newest({
     )
 }
 
-/** Every version, newest first, with what it was made from; any two compared by their plans. */
+/** Every version, newest first, with what it was made from; any two compared. */
 function Versions({
     applicationId,
     items,
@@ -505,183 +500,12 @@ function Versions({
                     </li>
                 ))}
             </ol>
-            {ready.length >= 2 && <Compare items={ready} />}
+            {ready.length >= 2 && (
+                <Compare
+                    applicationId={applicationId}
+                    items={ready}
+                />
+            )}
         </div>
-    )
-}
-
-/** Two versions side by side by what the API keeps of them: the plan, not the text. */
-function Compare({ items }: { items: Cv[] }) {
-    const t = useTranslations('pool.cv.compare')
-    const toggle = useToggleText()
-    const { cases, employments } = useProfileNames()
-    const id = useId()
-    const [left, setLeft] = useState(items[1]?.id ?? '')
-    const [right, setRight] = useState(items[0]?.id ?? '')
-    const a = items.find(item => item.id === left)
-    const b = items.find(item => item.id === right)
-    const caseList = (cv: Cv | undefined, employmentId: string) =>
-        cv?.inputs?.employments.find(item => item.employmentId === employmentId)?.suggested ?? []
-    const skillList = (cv: Cv) => cv.inputs?.vacancySkills.map(skill => skill.name).join('; ') || '—'
-    const employmentIds = [
-        ...new Set(
-            [
-                a,
-                b,
-            ].flatMap(cv => cv?.inputs?.employments.map(item => item.employmentId) ?? []),
-        ),
-    ]
-    const rows: {
-        label: string
-        a: string
-        b: string
-    }[] =
-        a && b
-            ? [
-                  {
-                      label: t('title'),
-                      a: a.title ?? '—',
-                      b: b.title ?? '—',
-                  },
-                  {
-                      label: t('profile'),
-                      a: String(a.versions.profile ?? '—'),
-                      b: String(b.versions.profile ?? '—'),
-                  },
-                  {
-                      label: t('vacancy'),
-                      a: String(a.versions.vacancy ?? '—'),
-                      b: String(b.versions.vacancy ?? '—'),
-                  },
-                  {
-                      label: t('match'),
-                      a: a.matchId.slice(0, 8),
-                      b: b.matchId.slice(0, 8),
-                  },
-                  {
-                      label: t('toggle'),
-                      a: toggle(a),
-                      b: toggle(b),
-                  },
-                  {
-                      label: t('pages'),
-                      a: String(a.pages ?? '—'),
-                      b: String(b.pages ?? '—'),
-                  },
-                  {
-                      label: t('skills'),
-                      a: skillList(a),
-                      b: skillList(b),
-                  },
-                  ...employmentIds.map(employmentId => ({
-                      label: t('cases', {
-                          employment: employments.get(employmentId) ?? employmentId,
-                      }),
-                      a:
-                          caseList(a, employmentId)
-                              .map(caseId => cases.get(caseId)?.title ?? caseId)
-                              .join('; ') || '—',
-                      b:
-                          caseList(b, employmentId)
-                              .map(caseId => cases.get(caseId)?.title ?? caseId)
-                              .join('; ') || '—',
-                  })),
-              ]
-            : []
-    const pick = (value: string, onChange: (value: string) => void, label: string, which: string) => (
-        <div className="grid gap-1.5">
-            <label
-                htmlFor={`${id}-${which}`}
-                className="label text-muted-foreground"
-            >
-                {label}
-            </label>
-            <NativeSelect
-                id={`${id}-${which}`}
-                value={value}
-                onChange={event => onChange(event.target.value)}
-                className="w-40 [&_select]:h-11 [&_select]:pl-3.5 [&_select]:text-base md:[&_select]:text-sm"
-            >
-                {items.map(item => (
-                    <NativeSelectOption
-                        key={item.id}
-                        value={item.id}
-                    >
-                        {t('option', {
-                            version: item.version,
-                        })}
-                    </NativeSelectOption>
-                ))}
-            </NativeSelect>
-        </div>
-    )
-    return (
-        <details className="group border border-line">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-                <span>{t('summary')}</span>
-                <span className="label text-right text-muted-foreground">{t('note')}</span>
-            </summary>
-            <div className="grid gap-4 border-t border-line p-4">
-                <div className="flex flex-wrap gap-4">
-                    {pick(left, setLeft, t('left'), 'a')}
-                    {pick(right, setRight, t('right'), 'b')}
-                </div>
-                <section
-                    // Scrolls sideways on a phone, so it takes the keyboard too.
-                    aria-label={t('caption')}
-                    // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard (WCAG 2.1.1)
-                    tabIndex={0}
-                    className="overflow-x-auto overscroll-x-contain outline-none focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                    <table className="w-full min-w-md text-sm [&_td]:break-words">
-                        <caption className="sr-only">{t('caption')}</caption>
-                        <thead>
-                            <tr className="text-left">
-                                <th
-                                    scope="col"
-                                    className="label w-1/4 py-2 pr-3 text-[0.6875rem] text-muted-foreground"
-                                >
-                                    {t('what')}
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="label py-2 pr-3 text-[0.6875rem] text-muted-foreground"
-                                >
-                                    {t('option', {
-                                        version: a?.version ?? '—',
-                                    })}
-                                </th>
-                                <th
-                                    scope="col"
-                                    className="label py-2 text-[0.6875rem] text-muted-foreground"
-                                >
-                                    {t('option', {
-                                        version: b?.version ?? '—',
-                                    })}
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {rows.map(row => (
-                                <tr
-                                    key={row.label}
-                                    className={cn('border-t border-line align-top', row.a !== row.b && 'bg-warn-soft')}
-                                >
-                                    <th
-                                        scope="row"
-                                        className="py-2 pr-3 text-left text-xs font-normal text-muted-foreground"
-                                    >
-                                        {row.label}
-                                        {row.a !== row.b && <span className="sr-only"> {t('differs')}</span>}
-                                    </th>
-                                    <td className="py-2 pr-3 text-xs">{row.a}</td>
-                                    <td className="py-2 text-xs">{row.b}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </section>
-            </div>
-        </details>
     )
 }
