@@ -371,7 +371,7 @@ function ItemResult({ item }: { item: IntakeItem }) {
     return (
         <Link
             href={`/vacancies/${vacancy.id}`}
-            className="truncate text-xs text-soft underline underline-offset-4 hover:text-foreground"
+            className="truncate pb-0.5 text-xs text-soft underline underline-offset-2 hover:text-foreground"
         >
             {name || t('untitled')}
         </Link>

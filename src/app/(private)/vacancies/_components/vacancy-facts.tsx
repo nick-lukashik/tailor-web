@@ -4,18 +4,21 @@ import { Badge } from '@nick-lukashik/ui/badge'
 import { useTranslations } from 'next-intl'
 import { type VacancySummary } from '@/lib/api/types'
 
+/** The mode's own word at the head of a location ("Remote, EU"): the badge already says it. */
+const MODE_PREFIX = /^(remote|hybrid|on-?site|удал[её]нно|гибрид)\b[\s,·:–—-]*/i
+
 /** Where and how: "Remote · EU", "Hybrid · Berlin", the city alone when the mode is not known. */
 export function usePlace() {
     const t = useTranslations('vacancies.remote')
-    return (vacancy: Pick<VacancySummary, 'remote' | 'location'>) =>
-        [
+    return (vacancy: Pick<VacancySummary, 'remote' | 'location'>) => {
+        const location = vacancy.remote === 'unknown' ? vacancy.location : vacancy.location?.replace(MODE_PREFIX, '')
+        return [
             vacancy.remote === 'unknown' ? null : t(vacancy.remote),
-            vacancy.location && vacancy.location.toLowerCase() !== t(vacancy.remote).toLowerCase()
-                ? vacancy.location
-                : null,
+            location,
         ]
             .filter(Boolean)
             .join(' · ')
+    }
 }
 
 /** The badges of a vacancy in a row or a card's head: role, main technology, the AI flags, general, closed. */

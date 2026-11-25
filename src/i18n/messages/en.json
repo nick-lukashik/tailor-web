@@ -1192,7 +1192,7 @@
             "notFound": "There is no such intake.",
             "failed": "Could not load the intake.",
             "retry": "Try again",
-            "title": "{count, plural, one {# vacancy on its way} other {# vacancies on their way}}",
+            "title": "{count, plural, one {Intake: # vacancy} other {Intake: # vacancies}}",
             "working": "Working…",
             "waiting": "{count, plural, one {# waits for you} other {# wait for you}}",
             "finished": "Done",
@@ -1233,6 +1233,7 @@
                 "categories": "Categories",
                 "technologies": "Technologies",
                 "unverified": "quote not found",
+                "legend": "What the category codes mean",
                 "none": "The parser found no requirements.",
                 "unverifiedNote": "{count, plural, one {# requirement is left out of the vacancy: its quote is not in the text.} other {# requirements are left out of the vacancy: their quotes are not in the text.}}"
             },

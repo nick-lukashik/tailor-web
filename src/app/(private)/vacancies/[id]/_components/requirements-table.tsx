@@ -2,7 +2,7 @@
 
 import { Badge } from '@nick-lukashik/ui/badge'
 import { TriangleAlertIcon } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { type VacancyRequirement, type VacancyView } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
 
@@ -14,7 +14,7 @@ const IMPORTANCE = {
 
 type Dropped = VacancyView['quoteCheck']['dropped'][number]
 
-/** A requirement's categories: the code, its name for screen readers and as a tooltip. */
+/** A requirement's categories: the code, its name for screen readers (the legend under the table names them too). */
 function Categories({ categories }: { categories: string[] }) {
     const t = useTranslations('profile.categories')
     return (
@@ -34,6 +34,36 @@ function Categories({ categories }: { categories: string[] }) {
                 )
             })}
         </span>
+    )
+}
+
+/** The codes the table uses, spelled out once: inline help instead of a tooltip. */
+function CategoryLegend({ codes }: { codes: string[] }) {
+    const t = useTranslations('profile.categories')
+    const legend = useTranslations('vacancies.card.requirements')
+    if (codes.length === 0) {
+        return null
+    }
+    return (
+        <dl
+            aria-label={legend('legend')}
+            className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+        >
+            {codes.toSorted().map(code => (
+                <div
+                    key={code}
+                    className="flex gap-1.5"
+                >
+                    <dt
+                        translate="no"
+                        className="text-soft"
+                    >
+                        {code}
+                    </dt>
+                    <dd>{t.has(code as never) ? t(code as never) : code}</dd>
+                </div>
+            ))}
+        </dl>
     )
 }
 
@@ -61,7 +91,8 @@ export function RequirementsTable({ items, dropped }: { items: VacancyRequiremen
             unverified: true,
         })),
     ]
-    const quote = (text: string) => (text ? `«${text}»` : '')
+    const locale = useLocale()
+    const quote = (text: string) => (text ? (locale === 'ru' ? `«${text}»` : `\u201c${text}\u201d`) : '')
     return (
         <>
             <table className="hidden w-full border border-foreground text-sm md:table">
@@ -184,6 +215,11 @@ export function RequirementsTable({ items, dropped }: { items: VacancyRequiremen
                     </li>
                 ))}
             </ol>
+            <CategoryLegend
+                codes={[
+                    ...new Set(items.flatMap(item => item.categories)),
+                ]}
+            />
             {dropped.length > 0 && (
                 <p className="text-xs text-warn">
                     {t('unverifiedNote', {

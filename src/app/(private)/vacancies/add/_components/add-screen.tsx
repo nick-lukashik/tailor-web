@@ -13,8 +13,8 @@ import { IntakeProgressView } from './intake-progress'
 const RUN_PARAM = 'run'
 
 /**
- * Adding vacancies: the form, the run just started (its id in the address, so a reload
- * and a shared link keep showing it) and the person's earlier runs.
+ * Adding vacancies: the form and the person's earlier runs, then the run just started
+ * across the page (its id in the address, so a reload and a shared link keep showing it).
  */
 export function AddScreen() {
     const t = useTranslations('vacancies.add')
@@ -25,8 +25,8 @@ export function AddScreen() {
     const runs = useQuery(vacancyQueries.runs(browserApi))
 
     return (
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
-            <div className="grid gap-8">
+        <div className="grid gap-10">
+            <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
                 <IntakeForm
                     onStarted={progress => {
                         queryClient.setQueryData(vacancyKeys.run(progress.run.id), progress)
@@ -35,56 +35,56 @@ export function AddScreen() {
                         window.history.pushState(null, '', url)
                     }}
                 />
-                {runId && <IntakeProgressView runId={runId} />}
-            </div>
-            <section
-                aria-labelledby="runs-title"
-                className="grid content-start gap-3"
-            >
-                <h2
-                    id="runs-title"
-                    className="label text-muted-foreground"
+                <section
+                    aria-labelledby="runs-title"
+                    className="grid content-start gap-3"
                 >
-                    {t('runs')}
-                </h2>
-                {runs.isSuccess && runs.data.items.length === 0 && (
-                    <p className="border border-dashed border-line px-4 py-3 text-sm text-muted-foreground">
-                        {t('noRuns')}
-                    </p>
-                )}
-                {runs.isSuccess && runs.data.items.length > 0 && (
-                    <ul className="border border-line">
-                        {runs.data.items.slice(0, 10).map(run => (
-                            <li
-                                key={run.id}
-                                className="border-t border-line first:border-t-0"
-                            >
-                                <Link
-                                    href={`/vacancies/add?${RUN_PARAM}=${run.id}`}
-                                    aria-current={run.id === runId ? 'true' : undefined}
-                                    className={cn(
-                                        'flex min-h-11 items-center justify-between gap-4 px-4 py-2 text-sm outline-none hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                                        'aria-[current]:bg-foreground aria-[current]:text-background',
-                                    )}
+                    <h2
+                        id="runs-title"
+                        className="label text-muted-foreground"
+                    >
+                        {t('runs')}
+                    </h2>
+                    {runs.isSuccess && runs.data.items.length === 0 && (
+                        <p className="border border-dashed border-line px-4 py-3 text-sm text-muted-foreground">
+                            {t('noRuns')}
+                        </p>
+                    )}
+                    {runs.isSuccess && runs.data.items.length > 0 && (
+                        <ul className="border border-line">
+                            {runs.data.items.slice(0, 10).map(run => (
+                                <li
+                                    key={run.id}
+                                    className="border-t border-line first:border-t-0"
                                 >
-                                    <span>
-                                        {format.dateTime(new Date(run.createdAt), {
-                                            dateStyle: 'medium',
-                                            timeStyle: 'short',
-                                        })}
-                                    </span>
-                                    <span className="label">
-                                        {t('runItems', {
-                                            count: run.items,
-                                        })}
-                                    </span>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-                {runs.isError && <p className="text-sm text-muted-foreground">{t('runsFailed')}</p>}
-            </section>
+                                    <Link
+                                        href={`/vacancies/add?${RUN_PARAM}=${run.id}`}
+                                        aria-current={run.id === runId ? 'true' : undefined}
+                                        className={cn(
+                                            'flex min-h-11 items-center justify-between gap-4 px-4 py-2 text-sm outline-none hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                                            'aria-[current]:bg-foreground aria-[current]:text-background',
+                                        )}
+                                    >
+                                        <span>
+                                            {format.dateTime(new Date(run.createdAt), {
+                                                dateStyle: 'medium',
+                                                timeStyle: 'short',
+                                            })}
+                                        </span>
+                                        <span className="label">
+                                            {t('runItems', {
+                                                count: run.items,
+                                            })}
+                                        </span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    {runs.isError && <p className="text-sm text-muted-foreground">{t('runsFailed')}</p>}
+                </section>
+            </div>
+            {runId && <IntakeProgressView runId={runId} />}
         </div>
     )
 }

@@ -8,7 +8,7 @@ import { useId, useState } from 'react'
 import { type VacancyFacets } from '@/lib/api/types'
 import { type VacancyFilters } from '@/lib/api/vacancies'
 import { cn } from '@/lib/utils'
-import { type FilterKey, type ListKey, listOf, set, toggle } from '@/lib/vacancies/filters'
+import { activeCount, type FilterKey, type ListKey, listOf, set, toggle } from '@/lib/vacancies/filters'
 
 const selectClass =
     'w-full [&_select]:h-11 [&_select]:truncate [&_select]:pr-9 [&_select]:pl-3.5 [&_select]:text-base md:[&_select]:text-sm'
@@ -245,18 +245,20 @@ export function VacancyFiltersPanel({
                     <NativeSelectOption value="false">{t('filters.duplicatesHide')}</NativeSelectOption>
                 </NativeSelect>
             </div>
-            <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                    setLocation('')
-                    onReset()
-                }}
-                className="h-11"
-            >
-                {t('filters.reset')}
-            </Button>
+            {activeCount(filters) > 0 && (
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                        setLocation('')
+                        onReset()
+                    }}
+                    className="h-11"
+                >
+                    {t('filters.reset')}
+                </Button>
+            )}
         </div>
     )
 }
