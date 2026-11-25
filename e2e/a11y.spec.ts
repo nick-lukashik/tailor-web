@@ -117,7 +117,13 @@ test.describe('accessibility', () => {
 
                 test('an application with its match', async ({ page }) => {
                     await page.goto(`/pool?lang=${lang}&group=D`)
-                    await page.getByRole('main').getByRole('listitem').getByRole('link').first().click()
+                    await page
+                        .getByRole('list', {
+                            name: messages.pool.listLabel,
+                        })
+                        .getByRole('link')
+                        .first()
+                        .click()
                     await expect(
                         page.getByRole('heading', {
                             name: messages.pool.match.title,
@@ -128,7 +134,13 @@ test.describe('accessibility', () => {
 
                 test('an application with its CVs, two compared', async ({ page }) => {
                     await page.goto(`/pool?lang=${lang}&group=A&hasCv=yes`)
-                    await page.getByRole('main').getByRole('listitem').getByRole('link').first().click()
+                    await page
+                        .getByRole('list', {
+                            name: messages.pool.listLabel,
+                        })
+                        .getByRole('link')
+                        .first()
+                        .click()
                     await page.getByText(messages.pool.cv.compare.summary).click()
                     await expect(
                         page.getByRole('list', {
@@ -151,7 +163,13 @@ test.describe('accessibility', () => {
 
                 test('the pack, its form and its texts', async ({ page }) => {
                     await page.goto(`/pool?lang=${lang}&group=A&hasCv=yes`)
-                    await page.getByRole('main').getByRole('listitem').getByRole('link').first().click()
+                    await page
+                        .getByRole('list', {
+                            name: messages.pool.listLabel,
+                        })
+                        .getByRole('link')
+                        .first()
+                        .click()
                     await expect(
                         page.getByRole('list', {
                             name: messages.pool.pack.form.listLabel,
@@ -184,6 +202,81 @@ test.describe('accessibility', () => {
                             level: 1,
                         }),
                     ).toBeVisible()
+                    await expectNoViolations(page)
+                })
+
+                test('the day, with a "no answer?" row', async ({ page }) => {
+                    await mockApi.quietNorthwind()
+                    await page.goto(`/today?lang=${lang}`)
+                    await expect(
+                        page.getByRole('list', {
+                            name: messages.today.followUps.listLabel,
+                        }),
+                    ).toBeVisible()
+                    await expectNoViolations(page)
+                })
+
+                for (const [part, ready] of [
+                    [
+                        'funnel',
+                        (page: Page) =>
+                            page.getByRole('table', {
+                                name: messages.agenda.funnel.table.caption,
+                            }),
+                    ],
+                    [
+                        'interviews',
+                        (page: Page) =>
+                            page.getByRole('heading', {
+                                name: messages.agenda.interviews.upcoming,
+                            }),
+                    ],
+                    [
+                        'tasks',
+                        (page: Page) =>
+                            page.getByRole('list', {
+                                name: messages.agenda.tasks.listLabel,
+                            }),
+                    ],
+                    [
+                        'needs-text',
+                        (page: Page) =>
+                            page.getByRole('list', {
+                                name: messages.agenda.needsText.listLabel,
+                            }),
+                    ],
+                    [
+                        'settings',
+                        (page: Page) =>
+                            page.getByRole('button', {
+                                name: messages.agenda.settings.save,
+                            }),
+                    ],
+                ] as const) {
+                    test(`the applications' ${part}`, async ({ page }) => {
+                        await page.goto(`/pool/${part}?lang=${lang}`)
+                        await expect(ready(page)).toBeVisible()
+                        await expectNoViolations(page)
+                    })
+                }
+
+                test('an interview being edited, a task being added', async ({ page }) => {
+                    await page.goto(`/pool/interviews?lang=${lang}`)
+                    await page
+                        .getByRole('button', {
+                            name: new RegExp(`^${messages.agenda.interviews.edit}`),
+                        })
+                        .first()
+                        .click()
+                    await expect(page.getByRole('dialog')).toBeVisible()
+                    await expectNoViolations(page)
+                    await page.goto(`/pool/tasks?lang=${lang}`)
+                    await page
+                        .getByRole('button', {
+                            name: messages.agenda.tasks.add,
+                        })
+                        .click()
+                    await expect(page.getByRole('dialog')).toBeVisible()
                     await expectNoViolations(page)
                 })
 

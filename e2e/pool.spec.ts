@@ -7,7 +7,12 @@ import { en, expect, mockApi, test } from './fixtures'
 // vacancy, and a Northwind Labs row that repeats the first one.
 
 const p = en.pool
-const rows = (page: Page) => page.getByRole('main').getByRole('list').last().getByRole('listitem')
+const rows = (page: Page) =>
+    page
+        .getByRole('list', {
+            name: en.pool.listLabel,
+        })
+        .getByRole('listitem')
 const toggle = (page: Page, name: string) =>
     page.getByRole('main').getByRole('button', {
         name: new RegExp(`^${name} \\d+$`),
@@ -37,8 +42,9 @@ test.describe('the applications', () => {
     test('lists the pool with counts per status, the header link current', async ({ page }) => {
         await page.goto('/pool')
         await expect(
-            page.getByRole('link', {
+            page.getByRole('banner').getByRole('link', {
                 name: en.nav.pool,
+                exact: true,
             }),
         ).toHaveAttribute('aria-current', 'page')
         await expect(
@@ -108,7 +114,7 @@ test.describe('the applications', () => {
                 name: p.bulk.apply,
             })
             .click()
-        await expect(page.getByText('2 applications are now «Skipped».')).toBeVisible()
+        await expect(page.getByText('2 applications are now “Skipped”.')).toBeVisible()
         await expect(bar).toBeHidden()
         await expect(rows(page)).toHaveCount(2)
         await expect(toggle(page, p.statuses.skipped)).toHaveAccessibleName(`${p.statuses.skipped} 2`)

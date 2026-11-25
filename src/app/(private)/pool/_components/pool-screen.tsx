@@ -503,7 +503,10 @@ export function PoolScreen() {
                             </Button>
                         </div>
                     ) : (
-                        <ul className="border border-foreground">
+                        <ul
+                            aria-label={t('listLabel')}
+                            className="border border-foreground"
+                        >
                             {visible.map(row => (
                                 <PoolRow
                                     key={row.id}

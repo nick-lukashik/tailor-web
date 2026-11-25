@@ -358,6 +358,7 @@ function ApplyRow({ item, position, timeZone }: { item: TodayItem; position: num
     const statuses = useTranslations('pool.statuses')
     const format = useFormatter()
     const change = useStatusChange()
+    const queryClient = useQueryClient()
     const { full } = nameOf(item)
     const group = item.group ?? item.match?.group ?? null
     const mark = () =>
@@ -382,29 +383,29 @@ function ApplyRow({ item, position, timeZone }: { item: TodayItem; position: num
                             duration: 10_000,
                             action: {
                                 label: t('undo'),
-                                onClick: () =>
-                                    change.mutate(
-                                        {
-                                            id: item.id,
+                                // The row has left the list by now: the undo does not live in it.
+                                onClick: async () => {
+                                    try {
+                                        await poolApi.update(browserApi, item.id, {
                                             status: item.status,
-                                            revision: updated.revision,
-                                        },
-                                        {
-                                            onSuccess: () =>
-                                                toast(
-                                                    t('undone', {
-                                                        name: full,
-                                                        status: statuses(item.status),
-                                                    }),
-                                                ),
-                                            onError: error =>
-                                                toast.error(
-                                                    isApiError(error) && error.status === 409
-                                                        ? t('conflict')
-                                                        : t('failed'),
-                                                ),
-                                        },
-                                    ),
+                                            baseRevision: updated.revision,
+                                        })
+                                        toast(
+                                            t('undone', {
+                                                name: full,
+                                                status: statuses(item.status),
+                                            }),
+                                        )
+                                    } catch (error) {
+                                        toast.error(
+                                            isApiError(error) && error.status === 409 ? t('conflict') : t('failed'),
+                                        )
+                                    } finally {
+                                        void queryClient.invalidateQueries({
+                                            queryKey: poolKeys.all,
+                                        })
+                                    }
+                                },
                             },
                         },
                     ),

@@ -27,6 +27,12 @@ const GATED = [
     '/vacancies/00000000-0000-4000-8000-000000000000',
     '/pool',
     '/pool/import',
+    '/today',
+    '/pool/funnel',
+    '/pool/interviews',
+    '/pool/tasks',
+    '/pool/needs-text',
+    '/pool/settings',
     '/pool/00000000-0000-4000-8000-000000000000',
     '/nowhere',
     '/auth/error',
@@ -204,17 +210,18 @@ test.describe('without access', () => {
 })
 
 test.describe('signed in', () => {
-    test('with the role: / leads to the profile; the header shows the person and "Sign out"', async ({
-        page,
-        context,
-    }) => {
+    test('with the role: / leads to the day; the header shows the person and "Sign out"', async ({ page, context }) => {
         const email = `e2e-${randomUUID()}@example.com`
         await signIn(context, email)
         await page.goto('/?lang=en')
-        await expect(page).toHaveURL(`${SSO_URL}/profile`)
+        await expect(page).toHaveURL(`${SSO_URL}/today`)
         await expect(header(page).getByText(email)).toBeVisible()
-        // A new person has no profile yet: the blank form.
-        await expect(page.getByText(en.profile.empty.title)).toBeVisible()
+        await expect(
+            page.getByRole('heading', {
+                level: 1,
+                name: en.today.heading,
+            }),
+        ).toBeVisible()
         const html = await page.content()
         for (const token of (await account(page, email)).issued) expect(html).not.toContain(token)
         const results = await new AxeBuilder({

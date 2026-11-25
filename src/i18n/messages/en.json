@@ -1597,10 +1597,9 @@
         },
         "import": {
             "meta": {
-                "title": "Import the queue",
-                "description": "The old queue sheet into applications and its links into the base."
+                "title": "Import the sheets",
+                "description": "The old spreadsheet, sheet by sheet: the queue, the funnel, interviews and mail tasks."
             },
-            "crumb": "Import",
             "heading": "Import the sheets",
             "lead": "A JSON export of the old queue sheet: every row becomes an application with its group, priority, status and notes; its links go to the base. A second import refreshes the sheet columns and keeps what you changed here.",
             "intake": {
@@ -1644,7 +1643,7 @@
                 "lead": "A JSON export of “Воронка”, “Собеседования” and “Почта: тесты и интервью” ({ funnel, interviews, tasks }). Rows imported before are kept; a period of the funnel takes the new figures.",
                 "choose": "Choose the sheets file",
                 "file": "File: {name}",
-                "rows": "{funnel} funnel rows, {interviews} interviews, {tasks} tasks",
+                "rows": "Funnel rows: {funnel}, interviews: {interviews}, tasks: {tasks}",
                 "notSheets": "This is not an export of the sheets: it needs funnel, interviews or tasks.",
                 "notJson": "This file is not JSON.",
                 "start": "Import the sheets",
@@ -1979,7 +1978,8 @@
             "needsText": "Needs text",
             "settings": "Settings",
             "import": "Import"
-        }
+        },
+        "listLabel": "Applications"
     },
     "today": {
         "meta": {
@@ -2127,7 +2127,7 @@
             "chart": {
                 "title": "Applications per week",
                 "note": "White: counted by Tailor. Grey: from the sheet, where its cell was filled.",
-                "bar": "Week of {week}: {count} applications{source}",
+                "bar": "Week of {week}: {count, plural, one {# application} other {# applications}}{source}",
                 "fromSheet": ", from the sheet",
                 "empty": "No applications in these weeks yet."
             },
