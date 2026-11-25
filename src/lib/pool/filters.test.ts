@@ -4,6 +4,7 @@ import {
     activePoolCount,
     applyPoolFilters,
     facetOf,
+    type PoolRow,
     poolFiltersFrom,
     poolFiltersToSearch,
     rowValue,
@@ -168,6 +169,53 @@ describe('pool rows', () => {
         expect(rowValue(c, 'group')).toBe('none')
         expect(rowValue(c, 'fit')).toBe('none')
         expect(rowValue(a, 'cv')).toBe('with_ai_only')
+        expect(
+            rowValue(
+                {
+                    ...a,
+                    hasCv: true,
+                } as PoolRow,
+                'hasCv',
+            ),
+        ).toBe('yes')
+        expect(rowValue(a, 'hasCv')).toBe('no')
+    })
+
+    it('reads and filters by a ready CV', () => {
+        expect(poolFiltersFrom(new URLSearchParams('hasCv=yes,maybe'))).toEqual({
+            hasCv: [
+                'yes',
+            ],
+        })
+        const [a, b] = rows as [
+            Application,
+            Application,
+        ]
+        const withCv: PoolRow[] = [
+            {
+                ...a,
+                hasCv: true,
+            },
+            b,
+        ]
+        expect(
+            applyPoolFilters(withCv, {
+                hasCv: [
+                    'yes',
+                ],
+            }).map(row => row.id),
+        ).toEqual([
+            a.id,
+        ])
+        expect(
+            applyPoolFilters(withCv, {
+                hasCv: [
+                    'no',
+                ],
+            }).map(row => row.id),
+        ).toEqual([
+            b.id,
+        ])
     })
 
     it('filters by every set and by words in the label, notes and skills', () => {

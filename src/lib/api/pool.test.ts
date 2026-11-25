@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, test, vi } from 'vitest'
 import { createApiClient } from './client'
-import { matchMoving, readPool } from './pool'
+import { cvFileUrl, cvMoving, matchMoving, poolApi, readPool } from './pool'
 import { type ApplicationView } from './types'
 
 const json = (body: unknown) =>
@@ -64,5 +64,65 @@ describe('the pool', () => {
         expect(matchMoving(view('failed'))).toBe(false)
         expect(matchMoving(view(null))).toBe(false)
         expect(matchMoving(undefined)).toBe(false)
+    })
+
+    test.for([
+        [
+            'queued',
+            true,
+        ],
+        [
+            'composing',
+            true,
+        ],
+        [
+            'rendering',
+            true,
+        ],
+        [
+            'ready',
+            false,
+        ],
+        [
+            'failed',
+            false,
+        ],
+    ] as const)('follows a CV while it is %s: %s', ([status, moving]) => {
+        expect(
+            cvMoving({
+                status,
+            }),
+        ).toBe(moving)
+    })
+
+    it('does not follow a CV that is not there', () => {
+        expect(cvMoving(null)).toBe(false)
+        expect(cvMoving(undefined)).toBe(false)
+    })
+
+    it('links the PDF of a version, inline for the preview', () => {
+        expect(cvFileUrl('a/b', 'c 1')).toBe('/api/pool/a%2Fb/cvs/c%201/file')
+        expect(cvFileUrl('a', 'c', true)).toBe('/api/pool/a/cvs/c/file?inline=1')
+    })
+
+    it('asks for a CV from the current match', async () => {
+        const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+            json({
+                id: 'cv1',
+                status: 'queued',
+            }),
+        )
+        const api = createApiClient({
+            baseUrl: 'http://api.example.com',
+            prefix: '/api/v1',
+            fetch,
+        })
+        await poolApi.generateCv(api, 'app1')
+        const [url, init] = fetch.mock.calls[0] ?? []
+        expect(String(url)).toBe('http://api.example.com/api/v1/pool/app1/cv')
+        expect(init?.method).toBe('POST')
+        expect(JSON.parse(String(init?.body))).toEqual({
+            matchId: null,
+        })
     })
 })
