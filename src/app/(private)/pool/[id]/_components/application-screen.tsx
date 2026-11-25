@@ -538,6 +538,16 @@ function History({ history }: { history: ApplicationEvent[] }) {
             return t.has(`statuses.${raw}` as never) ? t(`statuses.${raw}` as never) : raw
         if (event.kind === 'cv') return t.has(`cvVariants.${raw}` as never) ? t(`cvVariants.${raw}` as never) : raw
         if (event.kind === 'linked' || event.kind === 'same_as') return null
+        if (event.kind === 'match') {
+            // "B/partial": the group and the fit of the match.
+            const [group, fit] = raw.split('/')
+            return [
+                group,
+                fit && t.has(`fits.${fit}` as never) ? t(`fits.${fit}` as never) : fit,
+            ]
+                .filter(Boolean)
+                .join(' · ')
+        }
         return raw
     }
     return (

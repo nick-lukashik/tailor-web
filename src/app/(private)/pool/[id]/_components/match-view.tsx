@@ -449,13 +449,13 @@ function Requirements({ result }: { result: MatchResult }) {
                         </th>
                         <th
                             scope="col"
-                            className="label px-3 py-2.5 text-[0.6875rem] font-bold"
+                            className="label w-[42%] px-3 py-2.5 text-[0.6875rem] font-bold"
                         >
                             {t('requirements.text')}
                         </th>
                         <th
                             scope="col"
-                            className="label px-3 py-2.5 text-[0.6875rem] font-bold"
+                            className="label w-28 px-3 py-2.5 text-[0.6875rem] font-bold"
                         >
                             {t('requirements.coverage')}
                         </th>

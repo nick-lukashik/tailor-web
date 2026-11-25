@@ -1533,8 +1533,8 @@
                 "title": "Base CV",
                 "yes": "Covers every must requirement",
                 "no": "Does not cover every must requirement",
-                "withAi": "The variant with the AI part.",
-                "withoutAi": "The variant without the AI part.",
+                "withAi": "Checked against the CV with the AI part (the vacancy asks for AI).",
+                "withoutAi": "Checked against the CV without the AI part.",
                 "uncovered": "Not covered: {list}",
                 "skills": "Skills it does not name: {list}"
             },

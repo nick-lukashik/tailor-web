@@ -295,7 +295,8 @@ export function PoolScreen() {
         <div className="grid gap-6">
             <nav
                 aria-label={t('filters.status')}
-                className="flex flex-wrap gap-1.5"
+                // One row that scrolls sideways on a phone, so the list starts on the first screen.
+                className="-mx-4 flex gap-1.5 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap"
             >
                 <button
                     type="button"
@@ -337,7 +338,7 @@ export function PoolScreen() {
                     {panel()}
                 </aside>
                 <div className="grid min-w-0 content-start gap-4">
-                    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
+                    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_17rem]">
                         <div>
                             <label
                                 htmlFor={`${id}-q`}
