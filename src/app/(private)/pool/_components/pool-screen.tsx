@@ -452,6 +452,9 @@ export function PoolScreen() {
                         </summary>
                         <div className="border-t border-line p-4">{panel()}</div>
                     </details>
+                    {pool.data?.unavailable.includes('generator') && (
+                        <p className="border border-warn px-4 py-3 text-sm text-soft">{t('cv.unavailable')}</p>
+                    )}
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <p
                             role="status"

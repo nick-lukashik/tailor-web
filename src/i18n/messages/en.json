@@ -1744,6 +1744,7 @@
                 "failed": "Could not load the texts.",
                 "retry": "Try again"
             },
+            "unavailable": "The CV service did not answer: the CV of each row may be missing. Reload in a minute.",
             "previewNoteImage": "Page 1 as the employer sees it: tap it for the whole PDF.",
             "previewImage": "Page 1 of CV version {version}: opens the PDF",
             "report": {

@@ -1,6 +1,6 @@
 import { describe, expect, it, test, vi } from 'vitest'
 import { createApiClient } from './client'
-import { cvFileUrl, cvMoving, matchMoving, poolApi, readPool } from './pool'
+import { coverLetterUrl, cvFileUrl, cvMoving, cvPreviewUrl, matchMoving, packMoving, poolApi, readPool } from './pool'
 import { type ApplicationView } from './types'
 
 const json = (body: unknown) =>
@@ -24,6 +24,9 @@ describe('the pool', () => {
                       ],
                       total: 2,
                       nextCursor: null,
+                      unavailable: [
+                          'generator',
+                      ],
                   })
                 : json({
                       items: [
@@ -33,6 +36,7 @@ describe('the pool', () => {
                       ],
                       total: 2,
                       nextCursor: 'p2',
+                      unavailable: [],
                   })
         })
         const api = createApiClient({
@@ -47,7 +51,11 @@ describe('the pool', () => {
         ])
         expect(pool.total).toBe(2)
         expect(fetch).toHaveBeenCalledTimes(2)
-        expect(new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get('limit')).toBe('200')
+        expect(new URL(String(fetch.mock.calls[0]?.[0])).searchParams.get('limit')).toBe('100')
+        // A page whose CVs could not be read says so for the whole pool.
+        expect(pool.unavailable).toEqual([
+            'generator',
+        ])
     })
 
     it('follows a match only while it is queued or running', () => {
@@ -124,5 +132,47 @@ describe('the pool', () => {
         expect(JSON.parse(String(init?.body))).toEqual({
             matchId: null,
         })
+    })
+
+    it('links page 1 of a CV and the letter of a pack', () => {
+        expect(cvPreviewUrl('a', 'c/1')).toBe('/api/pool/a/cvs/c%2F1/preview.png')
+        expect(coverLetterUrl('a', 'p')).toBe('/api/pool/a/packs/p/cover-letter.pdf')
+    })
+
+    test.for([
+        [
+            'queued',
+            true,
+        ],
+        [
+            'writing',
+            true,
+        ],
+        [
+            'checking',
+            true,
+        ],
+        [
+            'ready',
+            false,
+        ],
+        [
+            'failed',
+            false,
+        ],
+    ] as const)('follows a pack while it is %s: %s', ([status, moving]) => {
+        expect(
+            packMoving({
+                status,
+            }),
+        ).toBe(moving)
+    })
+
+    it('follows a CV through its check too', () => {
+        expect(
+            cvMoving({
+                status: 'checking',
+            }),
+        ).toBe(true)
     })
 })
