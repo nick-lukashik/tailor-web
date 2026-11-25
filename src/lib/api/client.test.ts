@@ -284,6 +284,14 @@ describe('pathOf', () => {
                     path: 'cases.3.projectId',
                     message: 'no project',
                 },
+                {
+                    path: [
+                        'person',
+                        'email',
+                    ],
+                    message: 'Invalid email address',
+                    code: 'invalid_format',
+                },
             ],
             requestId: 'r',
         })
@@ -292,9 +300,15 @@ describe('pathOf', () => {
                 path: 'cases.3.projectId',
                 message: 'no project',
             },
+            {
+                path: 'person.email',
+                message: 'Invalid email address',
+                code: 'invalid_format',
+            },
         ])
         expect(error.fieldErrors()).toEqual({
             cases: 'no project',
+            person: 'Invalid email address',
         })
         expect(
             toApiError(403, {

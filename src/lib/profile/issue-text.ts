@@ -1,8 +1,11 @@
 /**
- * The backend names a problem with a path and an English sentence (Zod's, or the
- * schema's own), no code. To say it in the reader's language, the sentence is
- * recognized by its shape and mapped to a key of `profile.issues` with its numbers
- * and names; a sentence that is not recognized is shown as the backend wrote it.
+ * The backend names a problem with a path, an English sentence (Zod's, or the
+ * schema's own) and a machine `code` (Zod's issue code or the cross-check's). To say
+ * it in the reader's language, the code picks the family of the problem and the
+ * sentence, recognized by its shape, the exact kind of `profile.issues` with its
+ * numbers and names. Without a code (an older backend) the sentence alone decides; a
+ * sentence that is not recognized is shown as the backend wrote it, unless its code
+ * still says enough for a general text.
  */
 export type IssueKind =
     | 'empty'
@@ -187,8 +190,78 @@ const RULES: Rule[] = [
     ],
 ]
 
-export function issueText(message: string): IssueText | null {
+/** The kinds each issue code of the backend can stand for. */
+const FAMILIES: Record<string, IssueKind[]> = {
+    invalid_type: [
+        'required',
+        'integer',
+        'type',
+    ],
+    too_small: [
+        'empty',
+        'minLength',
+        'minNumber',
+        'minItems',
+    ],
+    too_big: [
+        'maxLength',
+        'maxNumber',
+        'maxItems',
+    ],
+    invalid_format: [
+        'email',
+        'url',
+        'date',
+        'slug',
+        'month',
+        'e164',
+        'telegram',
+        'languageCode',
+        'countryCode',
+        'currencyCode',
+        'questionClass',
+        'pattern',
+    ],
+    invalid_value: [
+        'option',
+    ],
+    unrecognized_keys: [
+        'unknownKey',
+    ],
+    duplicate_id: [
+        'duplicateId',
+    ],
+    unknown_employment: [
+        'noEmployment',
+    ],
+    unknown_project: [
+        'noProject',
+    ],
+}
+
+/** What a code says when its sentence is not recognized: only kinds that need no values. */
+const GENERAL: Record<string, IssueKind> = {
+    invalid_type: 'type',
+    invalid_format: 'pattern',
+    invalid_value: 'option',
+}
+
+export function issueText(message: string, code?: string | null): IssueText | null {
+    const family = code ? FAMILIES[code] : undefined
+    const known = recognize(message, family)
+    if (known || !code) return known
+    const general = GENERAL[code]
+    return general
+        ? {
+              kind: general,
+              values: {},
+          }
+        : null
+}
+
+function recognize(message: string, family?: IssueKind[]): IssueText | null {
     for (const [pattern, kind, names = []] of RULES) {
+        if (family && !family.includes(kind)) continue
         const match = pattern.exec(message)
         if (!match) continue
         return {

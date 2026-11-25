@@ -30,7 +30,30 @@ import { handleVacancies, resetVacancies, seededVacancy } from './vacancies.ts'
 type Issue = {
     path: string
     message: string
+    code?: string
 }
+
+/** The codes of the backend's own cross-checks; the copy of its schema reports them as Zod's `custom`. */
+const CROSS_CHECKS: [
+    RegExp,
+    string,
+][] = [
+    [
+        /^duplicate id/,
+        'duplicate_id',
+    ],
+    [
+        /^no employment/,
+        'unknown_employment',
+    ],
+    [
+        /^no project/,
+        'unknown_project',
+    ],
+]
+
+const issueCode = (code: string, message: string) =>
+    code === 'custom' ? (CROSS_CHECKS.find(([pattern]) => pattern.test(message))?.[1] ?? code) : code
 /** One request as it arrived, for tests of what the web's proxy forwards. */
 type Received = {
     method: string
@@ -420,6 +443,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
                     // As the backend reports them: dotted, from the body (`document.person.email`).
                     path: issue.path.map(String).join('.'),
                     message: issue.message,
+                    code: issueCode(issue.code, issue.message),
                 })),
             })
         const { document, baseVersion } = parsed.data
