@@ -369,6 +369,9 @@ function applicationView(row: Row) {
         sameAs: rows.filter(other => other.sameAs === row.id).map(view),
         match: done ? matchView(done) : null,
         matchUnderWay: moving ? matchView(moving) : null,
+        // The CV of the application comes with a later step; the contract already names it.
+        cv: null,
+        cvUnderWay: null,
         unavailable: [],
     }
 }
