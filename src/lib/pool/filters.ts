@@ -84,7 +84,7 @@ export const VALUES: Record<Exclude<SetKey, 'priority'>, readonly string[]> = {
 }
 
 /** The value a row has for a set filter. */
-export function valueOf(row: Application, key: SetKey): string {
+export function rowValue(row: Application, key: SetKey): string {
     switch (key) {
         case 'status':
             return row.status
@@ -188,7 +188,7 @@ function passes(row: Application, filters: PoolFilters, except?: SetKey): boolea
     for (const key of SET_KEYS) {
         if (key === except) continue
         const values = filters[key]
-        if (values?.length && !values.includes(valueOf(row, key))) return false
+        if (values?.length && !values.includes(rowValue(row, key))) return false
     }
     if (filters.q) {
         const words = filters.q.toLowerCase().split(/\s+/).filter(Boolean)
@@ -211,7 +211,7 @@ export function facetOf(rows: Application[], filters: PoolFilters, key: SetKey):
     const counts = new Map<string, number>()
     for (const row of rows) {
         if (!passes(row, filters, key)) continue
-        const value = valueOf(row, key)
+        const value = rowValue(row, key)
         counts.set(value, (counts.get(value) ?? 0) + 1)
     }
     return counts
