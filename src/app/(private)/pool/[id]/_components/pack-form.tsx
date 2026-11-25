@@ -94,7 +94,7 @@ export function PackForm({
                                     asChild
                                     variant="outline"
                                     size="sm"
-                                    className="h-11 md:h-9"
+                                    className="h-auto min-h-11 py-2 text-left whitespace-normal md:min-h-9"
                                 >
                                     <Link href={profileFieldHref(need.field) as '/profile'}>
                                         {t('form.addFact', {

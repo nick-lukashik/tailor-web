@@ -149,11 +149,12 @@ export function EditableText({
     const extras = edited || children
     return (
         <div className="grid gap-2">
-            <div className="flex items-start gap-1">
+            {/* On a phone the actions of a long text go under it, which keeps the full width. */}
+            <div className={multiline ? 'grid gap-1 sm:flex sm:items-start' : 'flex items-start gap-1'}>
                 {value || !placeholder ? (
                     <p
                         className={cn(
-                            'min-w-0 flex-1 pt-2.5 text-sm break-words whitespace-pre-wrap',
+                            'min-w-0 flex-1 pt-2.5 text-sm wrap-anywhere whitespace-pre-wrap',
                             value ? 'text-foreground' : 'text-muted-foreground',
                             className,
                         )}
@@ -163,26 +164,28 @@ export function EditableText({
                 ) : (
                     <div className="min-w-0 flex-1 pt-2.5">{placeholder}</div>
                 )}
-                {value && (
-                    <CopyButton
-                        text={value}
-                        label={t('copyFor', {
+                <div className={cn('flex gap-1', multiline && '-ml-3 sm:ml-0')}>
+                    {value && (
+                        <CopyButton
+                            text={value}
+                            label={t('copyFor', {
+                                what: name,
+                            })}
+                        />
+                    )}
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setDraft(value)}
+                        aria-label={t('editFor', {
                             what: name,
                         })}
-                    />
-                )}
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setDraft(value)}
-                    aria-label={t('editFor', {
-                        what: name,
-                    })}
-                    className="size-11 shrink-0"
-                >
-                    <PencilIcon aria-hidden="true" />
-                </Button>
+                        className="size-11 shrink-0"
+                    >
+                        <PencilIcon aria-hidden="true" />
+                    </Button>
+                </div>
             </div>
             {extras && (
                 <div className="flex flex-wrap items-center gap-2">

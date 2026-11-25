@@ -276,7 +276,7 @@ function Ready({
                 </Badge>
             </p>
 
-            <div className="grid gap-4 border border-foreground p-4 md:grid-cols-2">
+            <div className="grid gap-4 border border-foreground p-4 md:grid-cols-2 [&>*]:min-w-0">
                 <Where view={view} />
                 <div className="grid content-start gap-2">
                     <h3 className="label text-muted-foreground">{t('cvLink')}</h3>
@@ -471,7 +471,8 @@ function Where({ view }: { view: ApplicationView }) {
                             <Button
                                 asChild
                                 size="sm"
-                                className="h-11"
+                                // A long label wraps on a phone instead of widening the page.
+                                className="h-auto min-h-11 py-2 text-left whitespace-normal"
                             >
                                 <a
                                     href={form.url}

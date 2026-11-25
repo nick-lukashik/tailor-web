@@ -180,7 +180,7 @@ function TextDiff({ applicationId, a, b }: { applicationId: string; a: Cv; b: Cv
             >
                 {sign(line.kind)}
             </span>
-            <span className="break-words whitespace-pre-wrap">
+            <span className="wrap-anywhere whitespace-pre-wrap">
                 {line.kind !== 'same' && (
                     <span className="sr-only">
                         {t('onlyIn', {
