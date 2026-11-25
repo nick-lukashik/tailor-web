@@ -148,6 +148,8 @@ type Run = {
     createdAt: string
     skipped: number
     items: Item[]
+    /** The pool's seed made it (as the queue import does), not the person's add form: not among their runs. */
+    unlisted?: boolean
 }
 
 export type Reply = {
@@ -1359,7 +1361,7 @@ export function handleVacancies(method: string, path: string, query: Query, body
         return {
             status: 200,
             body: {
-                items: runs.map(run => progress(run).run),
+                items: runs.filter(run => !run.unlisted).map(run => progress(run).run),
             },
         }
     }
@@ -1554,6 +1556,7 @@ export function seedNeedsText(urls: string[]): string[] {
         })),
     )
     run.createdAt = new Date(Date.now() - 3 * 86_400_000).toISOString()
+    run.unlisted = true
     for (const item of run.items) {
         item.stage = 'needs_text'
         item.reason = url403(item.url)
