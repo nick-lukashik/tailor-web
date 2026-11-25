@@ -138,7 +138,13 @@ function ApplicationPage({ view }: { view: ApplicationView }) {
                                 </Badge>
                             )}
                             {(vacancy.location || vacancy.remote !== 'unknown') && (
-                                <Badge variant="outline">{place(vacancy as Parameters<typeof place>[0])}</Badge>
+                                <Badge
+                                    // A long place ("Remote · North America – South America – Europe") wraps on a phone.
+                                    variant="outline"
+                                    className="h-auto min-h-6 shrink whitespace-normal"
+                                >
+                                    {place(vacancy as Parameters<typeof place>[0])}
+                                </Badge>
                             )}
                             {vacancy.state === 'closed' && (
                                 <Badge variant="secondary">{vacancyT('badges.closed')}</Badge>

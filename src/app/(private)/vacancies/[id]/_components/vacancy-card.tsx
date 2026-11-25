@@ -312,7 +312,15 @@ export function VacancyCard({ id }: { id: string }) {
                         }}
                         inverted
                     />
-                    {place(document) && <Badge variant="outline">{place(document)}</Badge>}
+                    {place(document) && (
+                        <Badge
+                            // A long place wraps on a phone.
+                            variant="outline"
+                            className="h-auto min-h-6 shrink whitespace-normal"
+                        >
+                            {place(document)}
+                        </Badge>
+                    )}
                     {document.salary && <Salary salary={document.salary} />}
                     {document.seniority && <Badge variant="outline">{document.seniority}</Badge>}
                     {document.employmentType && (
