@@ -295,7 +295,6 @@ function matchView(run: MatchRun) {
         result,
         reusedFrom: null,
         origin: 'person',
-        stale: rows.find(row => row.id === run.applicationId)?.stale.has('match') ?? false,
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
     }
@@ -548,7 +547,6 @@ function cvView(row: Row, run: CvRun) {
             : null,
         report: ready ? cvReportOf(run) : null,
         origin: 'person',
-        stale: row.stale.has('cv') && run === newestReadyCv(row),
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
     }
@@ -1377,7 +1375,6 @@ function packContext(row: Row): PackContext {
         matchId: latestDone(row)?.id ?? null,
         cvId: cv?.id ?? null,
         cvUrl: cv ? `${CV_PUBLIC}/${row.id}/${fileName(row)}` : null,
-        stale: row.stale.has('materials'),
     }
 }
 
