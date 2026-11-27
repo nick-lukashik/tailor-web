@@ -288,15 +288,11 @@
                     "_": "Order on the CV",
                     "_help": "Smaller first."
                 },
-                "aiOnly": {
-                    "_": "Only for AI vacancies",
-                    "_help": "Shown on the CV only when the vacancy is an AI role."
-                },
                 "quota": {
                     "_": "Bullet quota",
-                    "_help": "How many bullets this job gets: for AI vacancies and for the rest.",
+                    "_help": "How many bullets the CV gives this job.",
                     "general": {
-                        "_": "Other vacancies",
+                        "_": "Bullets",
                         "min": {
                             "_": "Minimum"
                         },
@@ -305,7 +301,7 @@
                         }
                     },
                     "ai": {
-                        "_": "AI vacancies",
+                        "_": "Unused, from the AI split",
                         "min": {
                             "_": "Minimum"
                         },
@@ -428,10 +424,6 @@
                     "_": "Group",
                     "_help": "For example Frontend, AI and LLM."
                 },
-                "aiOnly": {
-                    "_": "Only in AI CVs",
-                    "_help": "The base CV leaves the row out."
-                },
                 "items": {
                     "_": "Skills",
                     "_add": "Add skill",
@@ -510,10 +502,6 @@
                 "id": {
                     "_": "Id",
                     "_help": "For example profile, ai_tools."
-                },
-                "aiOnly": {
-                    "_": "Only in AI CVs",
-                    "_help": "The base CV leaves the paragraph out."
                 },
                 "full": {
                     "_": "Full"
@@ -844,7 +832,6 @@
             "addTo": "Add case to {name}",
             "hasFigure": "has a figure",
             "inactive": "off",
-            "aiOnly": "AI vacancies only",
             "bullets": "{count, plural, one {# case} other {# cases}}",
             "present": "now"
         },
@@ -1423,7 +1410,6 @@
             "fit": "Fit",
             "baseCv": "Base CV",
             "flags": "Flags",
-            "cv": "CV variant",
             "vacancy": "Vacancy",
             "search": "Search applications",
             "searchPlaceholder": "A company, a title, a skill or a word of the notes…",
@@ -1485,7 +1471,6 @@
             "priority": "Priority",
             "priorityHelp": "1 is the first; empty for none.",
             "priorityRange": "Priority is a whole number from 1 to 100.",
-            "cv": "CV variant",
             "notes": "Notes",
             "notesPlaceholder": "What to keep in mind for this one…",
             "save": "Save",
@@ -1539,8 +1524,6 @@
                 "title": "Base CV",
                 "yes": "Covers every must requirement",
                 "no": "Does not cover every must requirement",
-                "withAi": "Checked against the CV with the AI part (the vacancy asks for AI).",
-                "withoutAi": "Checked against the CV without the AI part.",
                 "uncovered": "Not covered: {list}",
                 "skills": "Skills it does not name: {list}"
             },
@@ -1715,12 +1698,6 @@
             "cvTitle": "Title on the CV",
             "made": "Made",
             "pages": "{count, plural, one {# page} other {# pages}}",
-            "toggle": {
-                "label": "Toggle and the AI parts",
-                "yes": "In: the vacancy asks for AI.",
-                "no": "Out: the vacancy does not ask for AI.",
-                "unknown": "Not decided yet."
-            },
             "publicLink": "Public link",
             "publicNote": "For employers: it always opens the newest ready version.",
             "copy": "Copy the link",
@@ -1762,7 +1739,6 @@
                 "profile": "Profile version",
                 "vacancy": "Vacancy version",
                 "match": "Match",
-                "toggle": "Toggle and AI parts",
                 "pages": "Pages",
                 "skills": "Skills of the vacancy",
                 "cases": "Cases · {employment}",

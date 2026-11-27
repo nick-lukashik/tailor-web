@@ -124,7 +124,6 @@ export const seedDocument = {
                     target: 4,
                 },
             },
-            aiOnly: false,
             fixedBullets: [],
             projects: [
                 {
@@ -149,7 +148,6 @@ export const seedDocument = {
             end: '2021-02',
             location: 'Lisbon',
             order: 1,
-            aiOnly: true,
             fixedBullets: [
                 'Built the first version of the assistant alone.',
             ],
@@ -239,7 +237,6 @@ export const seedDocument = {
     skills: [
         {
             label: 'Frontend',
-            aiOnly: false,
             items: [
                 {
                     name: 'React',
@@ -257,7 +254,6 @@ export const seedDocument = {
         },
         {
             label: 'AI and LLM',
-            aiOnly: true,
             items: [
                 {
                     name: 'Prompt design',
@@ -292,7 +288,6 @@ export const seedDocument = {
             id: 'profile',
             full: 'Full-stack engineer with eight years of product work.',
             compact: 'Full-stack engineer, eight years.',
-            aiOnly: false,
         },
     ],
     story: {

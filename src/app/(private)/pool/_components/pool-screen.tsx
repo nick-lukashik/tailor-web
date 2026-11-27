@@ -62,7 +62,6 @@ const PANEL_KEYS = [
     'baseCv',
     'flags',
     'hasCv',
-    'cv',
     'vacancy',
 ] as const satisfies readonly SetKey[]
 
@@ -650,8 +649,6 @@ function valueLabel(t: Translate, key: SetKey, value: string): string {
             return t(`flagsFilter.${value as 'yes'}`)
         case 'hasCv':
             return t(`hasCvs.${value as 'yes'}`)
-        case 'cv':
-            return t(`cvVariants.${value as 'none'}`)
         case 'vacancy':
             return t(`vacancyStates.${value as 'ready'}`)
     }

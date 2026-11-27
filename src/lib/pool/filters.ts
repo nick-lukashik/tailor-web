@@ -29,7 +29,6 @@ export const SET_KEYS = [
     'baseCv',
     'flags',
     'hasCv',
-    'cv',
     'vacancy',
 ] as const
 export type SetKey = (typeof SET_KEYS)[number]
@@ -77,11 +76,6 @@ export const VALUES: Record<Exclude<SetKey, 'priority'>, readonly string[]> = {
         'yes',
         'no',
     ],
-    cv: [
-        'with_ai_only',
-        'without_ai_only',
-        'none',
-    ],
     vacancy: [
         'ready',
         'waiting',
@@ -114,8 +108,6 @@ export function rowValue(row: PoolItem, key: SetKey): string {
         case 'hasCv':
             // The row's newest CV version: "has a CV" once it is ready.
             return row.cv?.status === 'ready' ? 'yes' : 'no'
-        case 'cv':
-            return row.cvVariant ?? 'none'
         case 'vacancy':
             return row.sameAs ? 'same' : row.vacancyId ? 'ready' : 'waiting'
     }

@@ -217,11 +217,12 @@ test.describe('profile: the form', () => {
         await expect(acme).toHaveAttribute('aria-expanded', 'false')
         await acme.click()
         await field(page, text.fields.employments.id._).fill('acme-print')
-        await page
-            .getByRole('switch', {
-                name: text.fields.employments.aiOnly._,
-            })
-            .click()
+        // No AI-only switch any more (D-161): every job is in every CV.
+        await expect(
+            page.getByRole('switch', {
+                name: /AI/,
+            }),
+        ).toHaveCount(0)
         // A bullet of the fixed list.
         await button(page, text.fields.employments.fixedBullets._add).click()
         await page
@@ -234,7 +235,6 @@ test.describe('profile: the form', () => {
         const { document } = await mockApi.profile()
         expect(document.employments[0]).toMatchObject({
             id: 'acme-print',
-            aiOnly: true,
             fixedBullets: [
                 'Led the checkout team.',
             ],

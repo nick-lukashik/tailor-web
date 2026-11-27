@@ -61,8 +61,31 @@ export function parseImport(text: string):
         }
     return {
         ok: true,
-        value,
+        value: dropLegacy(value),
     }
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** Each item of a section's list through `change`; anything else as it is. */
+const eachItem = (section: unknown, change: (item: Record<string, unknown>) => Record<string, unknown>) =>
+    Array.isArray(section) ? section.map(item => (isRecord(item) ? change(item) : item)) : section
+
+const withoutAiOnly = ({ aiOnly: _aiOnly, ...item }: Record<string, unknown>) => item
+
+/**
+ * An older export into today's shape, as the backend takes it (D-181): `aiOnly` of employments,
+ * skill rows and summary paragraphs is dropped (D-161).
+ */
+export function dropLegacy(value: Record<string, unknown>): Record<string, unknown> {
+    const next = {
+        ...value,
+    }
+    if ('employments' in next) next.employments = eachItem(next.employments, withoutAiOnly)
+    if ('skills' in next) next.skills = eachItem(next.skills, withoutAiOnly)
+    if ('summary' in next) next.summary = eachItem(next.summary, withoutAiOnly)
+    return next
 }
 
 /**

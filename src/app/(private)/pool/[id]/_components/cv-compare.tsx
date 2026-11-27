@@ -16,16 +16,9 @@ import { useProfileNames } from './profile-names'
 /** Unchanged stretches longer than this are folded, a line of context kept on each side. */
 const FOLD = 4
 
-/** Toggle (the AI-only employment and the AI parts) in or out, and why. */
-export function useToggleText() {
-    const t = useTranslations('pool.cv')
-    return (cv: Pick<Cv, 'withAiOnly'>) =>
-        cv.withAiOnly === null ? t('toggle.unknown') : cv.withAiOnly ? t('toggle.yes') : t('toggle.no')
-}
-
 /**
  * Two ready versions side by side: line by line by their texts (what the employer reads), or by
- * their plans (what each was made from: versions, match, Toggle, the vacancy's skills, the cases).
+ * their plans (what each was made from: versions, match, the vacancy's skills, the cases).
  */
 export function Compare({ applicationId, items }: { applicationId: string; items: Cv[] }) {
     const t = useTranslations('pool.cv.compare')
@@ -265,7 +258,6 @@ function TextDiff({ applicationId, a, b }: { applicationId: string; a: Cv; b: Cv
 /** Two versions by what the API keeps of their making: the plan. */
 function PlanTable({ a, b }: { a: Cv; b: Cv }) {
     const t = useTranslations('pool.cv.compare')
-    const toggle = useToggleText()
     const { cases, employments } = useProfileNames()
     const caseList = (cv: Cv, employmentId: string) =>
         cv.inputs?.employments.find(item => item.employmentId === employmentId)?.suggested ?? []
@@ -302,11 +294,6 @@ function PlanTable({ a, b }: { a: Cv; b: Cv }) {
             label: t('match'),
             a: a.matchId.slice(0, 8),
             b: b.matchId.slice(0, 8),
-        },
-        {
-            label: t('toggle'),
-            a: toggle(a),
-            b: toggle(b),
         },
         {
             label: t('pages'),

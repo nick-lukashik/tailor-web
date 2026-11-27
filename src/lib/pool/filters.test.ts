@@ -179,7 +179,6 @@ describe('pool rows', () => {
         expect(rowValue(d, 'vacancy')).toBe('same')
         expect(rowValue(c, 'group')).toBe('none')
         expect(rowValue(c, 'fit')).toBe('none')
-        expect(rowValue(a, 'cv')).toBe('with_ai_only')
         expect(
             rowValue(
                 {
