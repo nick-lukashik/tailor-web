@@ -816,6 +816,7 @@ export function resetPool() {
         stale: [
             'vacancy',
             'match',
+            'cv',
         ],
         plan: {
             coverage: [

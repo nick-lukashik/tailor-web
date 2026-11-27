@@ -47,33 +47,45 @@ export function usePartName() {
     return (part: RebuildPart) => t(`part.${part}`)
 }
 
-/** What a rebuild did, in sentences: started, waiting, skipped by reason, failed. */
+/** What a rebuild did, in sentences: started, what starts later and after what, skipped by reason, failed with its code. */
 export function useRebuildLines() {
     const t = useTranslations('pool.rebuild')
-    return (summary: RebuildSummary) =>
-        [
-            t('started', {
-                count: summary.started,
+    const part = usePartName()
+    const format = useFormatter()
+    const list = (parts: RebuildPart[]) =>
+        format.list(parts.map(part), {
+            type: 'conjunction',
+        })
+    return (summary: RebuildSummary): string[] => [
+        t('started', {
+            count: summary.started,
+        }),
+        ...summary.later.map(group =>
+            t('later', {
+                count: group.count,
+                parts: list(group.parts),
+                after: list(group.after),
             }),
-            summary.later > 0
-                && t('later', {
-                    count: summary.later,
+        ),
+        ...(
+            [
+                'sent',
+                'not_stale',
+                'no_vacancy',
+            ] as const
+        )
+            .filter(reason => summary.skipped[reason] > 0)
+            .map(reason =>
+                t(`skipped.${reason}`, {
+                    count: summary.skipped[reason],
                 }),
-            summary.skipped.sent > 0
-                && t('skipped.sent', {
-                    count: summary.skipped.sent,
-                }),
-            summary.skipped.not_stale > 0
-                && t('skipped.not_stale', {
-                    count: summary.skipped.not_stale,
-                }),
-            summary.skipped.no_vacancy > 0
-                && t('skipped.no_vacancy', {
-                    count: summary.skipped.no_vacancy,
-                }),
-            summary.failed > 0
-                && t('failed', {
-                    count: summary.failed,
-                }),
-        ].filter((line): line is string => Boolean(line))
+            ),
+        ...summary.failed.map(group =>
+            t('failed', {
+                count: group.count,
+                part: part(group.part),
+                code: group.code,
+            }),
+        ),
+    ]
 }

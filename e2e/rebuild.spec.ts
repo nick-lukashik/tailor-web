@@ -24,7 +24,10 @@ const row = (page: Page, company: string) =>
         .filter({
             hasNotText: 'reposted',
         })
-const oldRules = (...parts: string[]) => `${en.pool.stale.mark}: ${parts.join(', ').replace(/, ([^,]*)$/, ' and $1')}`
+const oldRules = (...parts: string[]) =>
+    `${en.pool.stale.mark}: ${new Intl.ListFormat('en', {
+        type: 'conjunction',
+    }).format(parts)}`
 
 async function openApplication(page: Page, title: string) {
     await page.goto('/pool')
@@ -45,7 +48,7 @@ async function openApplication(page: Page, title: string) {
 test.describe('old rules', () => {
     test('the pool marks what was built by older rules and filters by it', async ({ page }) => {
         await page.goto('/pool')
-        await expect(row(page, 'Harbor & Pine')).toContainText(oldRules('vacancy', 'match'))
+        await expect(row(page, 'Harbor & Pine')).toContainText(oldRules('vacancy', 'match', 'CV'))
         await expect(row(page, 'Northwind Labs')).toContainText(oldRules('CV', 'materials'))
         await expect(row(page, 'Aldercroft')).not.toContainText(en.pool.stale.mark)
         await page
@@ -76,8 +79,10 @@ test.describe('old rules', () => {
         await expect(result).toContainText(plural(r.started, 1))
         await expect(result).toContainText(plural(r.skipped.sent, 1))
         await expect(result).toContainText(plural(r.skipped.not_stale, 1))
-        // Harbor & Pine is built by today's rules now; Northwind, sent, keeps what went out.
-        await expect(row(page, 'Harbor & Pine')).not.toContainText(en.pool.stale.mark)
+        // Its CV waits for the new match.
+        await expect(result).toContainText('1 application: the CV will start after the match.')
+        // Harbor & Pine's vacancy and match are built by today's rules now, its CV not yet; Northwind, sent, keeps what went out.
+        await expect(row(page, 'Harbor & Pine')).toContainText(oldRules('CV'))
         await expect(row(page, 'Northwind Labs')).toContainText(oldRules('CV', 'materials'))
         await result
             .getByRole('button', {

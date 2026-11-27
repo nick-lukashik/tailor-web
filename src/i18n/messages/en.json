@@ -1722,13 +1722,13 @@
             "sentNote": "This application is sent: it is not rebuilt, so what went out stays as it was.",
             "error": "Could not start the rebuild. Try again.",
             "started": "{count, plural, =0 {Nothing started.} one {Started for # application.} other {Started for # applications.}}",
-            "later": "{count, plural, one {# waits for its new match or CV: rebuild it again once that is ready.} other {# wait for their new match or CV: rebuild them again once that is ready.}}",
+            "later": "{count, plural, one {# application} other {# applications}}: the {parts} will start after the {after}.",
             "skipped": {
                 "sent": "{count, plural, one {# skipped: already sent.} other {# skipped: already sent.}}",
                 "not_stale": "{count, plural, one {# skipped: nothing built by older rules.} other {# skipped: nothing built by older rules.}}",
                 "no_vacancy": "{count, plural, one {# skipped: no vacancy yet.} other {# skipped: no vacancy yet.}}"
             },
-            "failed": "{count, plural, one {# part could not be started.} other {# parts could not be started.}}",
+            "failed": "{count, plural, one {# application} other {# applications}}: the {part} could not be started ({code}).",
             "bulk": "{count, plural, =0 {Rebuild} one {Rebuild # by today’s rules} other {Rebuild # by today’s rules}}",
             "resultLabel": "What the rebuild did",
             "dismiss": "Close"

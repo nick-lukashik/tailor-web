@@ -311,7 +311,7 @@ export function PoolScreen() {
         onSuccess: summary => {
             const said = rebuildLines(summary)
             setRebuildSaid(said)
-            if (summary.failed > 0) toast.error(said.join(' '))
+            if (summary.failed.length > 0) toast.error(said.join(' '))
             else toast.success(said.join(' '))
             void queryClient.invalidateQueries({
                 queryKey: poolKeys.all,

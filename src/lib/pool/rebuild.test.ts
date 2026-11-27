@@ -55,7 +55,7 @@ describe('rebuild', () => {
         expect(batches([])).toEqual([])
     })
 
-    it('counts what was started, waits, was skipped and failed', () => {
+    it('counts what was started, groups what waits and what failed, counts the skipped', () => {
         const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`
         expect(
             summarize([
@@ -111,13 +111,29 @@ describe('rebuild', () => {
             ]),
         ).toEqual({
             started: 1,
-            later: 1,
+            later: [
+                {
+                    parts: [
+                        'cv',
+                    ],
+                    after: [
+                        'match',
+                    ],
+                    count: 1,
+                },
+            ],
             skipped: {
                 sent: 2,
                 not_stale: 1,
                 no_vacancy: 0,
             },
-            failed: 1,
+            failed: [
+                {
+                    part: 'vacancy',
+                    code: 'UNAVAILABLE',
+                    count: 1,
+                },
+            ],
         })
     })
 })
