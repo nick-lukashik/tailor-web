@@ -18,14 +18,11 @@ test.describe('the day', () => {
                 name: en.nav.today,
             }),
         ).toHaveAttribute('aria-current', 'page')
-        await expect(list(page, today.apply.listLabel).getByRole('listitem')).toHaveCount(1)
+        // No daily limits (D-158): the whole triaged queue, nothing held back for another day.
+        await expect(list(page, today.apply.listLabel).getByRole('listitem')).toHaveCount(2)
         await expect(list(page, today.apply.listLabel)).toContainText('AI Product Engineer')
-        await expect(page.getByText('1 more waits for another day: over the limits.')).toBeVisible()
-        await expect(
-            page.getByRole('meter', {
-                name: 'Group C: 0 of 2',
-            }),
-        ).toBeVisible()
+        await expect(page.getByRole('meter')).toHaveCount(0)
+        await expect(page.getByText(today.apply.lead)).toBeVisible()
         // Northwind's HR screen is today at 16:00 Berlin time; its tech interview is tomorrow.
         await expect(page.getByText('Recruiter call on Google Meet; the link is in the mail.')).toBeVisible()
         await expect(page.getByText('2 links wait for a text.')).toBeVisible()
@@ -35,6 +32,47 @@ test.describe('the day', () => {
             })
             .click()
         await expect(page).toHaveURL(/\/pool\/needs-text$/)
+    })
+
+    test('each row says what of it is ready; the materials open once the CV is built', async ({ page }) => {
+        const r = en.pool.readiness
+        const state = (part: keyof typeof r.parts, value: keyof typeof r.states) =>
+            r.item.replace('{part}', r.parts[part]).replace('{state}', r.states[value])
+        const name = 'AI Product Engineer, Quietloop'
+        await page.goto('/today')
+        const row = list(page, today.apply.listLabel).getByRole('listitem').filter({
+            hasText: 'AI Product Engineer',
+        })
+        await expect(row).toContainText(state('cv', 'none'))
+        await expect(row).toContainText(state('answers', 'none'))
+        await expect(row).toContainText(state('letters', 'none'))
+        // No CV yet: no way into materials that cannot be made (D-159); the title leads to the application.
+        await expect(
+            page.getByRole('link', {
+                name: `${today.apply.openPack}: ${name}`,
+            }),
+        ).toHaveCount(0)
+        await row
+            .getByRole('link', {
+                name: /AI Product Engineer/,
+            })
+            .click()
+        await expect(page).toHaveURL(/\/pool\/[0-9a-f-]{36}$/)
+        await page
+            .getByRole('button', {
+                name: en.pool.cv.make,
+            })
+            .click()
+        await expect(page.getByTitle('CV version 1, a preview')).toBeVisible({
+            timeout: 20_000,
+        })
+        await page.goto('/today')
+        await expect(row).toContainText(state('cv', 'ready'))
+        await expect(
+            page.getByRole('link', {
+                name: `${today.apply.openPack}: ${name}`,
+            }),
+        ).toHaveAttribute('href', /#pack-title$/)
     })
 
     test('marks an application applied, then takes it back', async ({ page }) => {
@@ -289,19 +327,16 @@ test.describe('settings', () => {
             }),
         ).toBeVisible()
         await expect(days).toBeFocused()
+        await expect(page.getByText(a.settings.goals.title)).toBeVisible()
+        // No daily limits (D-158).
+        await expect(page.getByLabel('Group A')).toHaveCount(0)
         await days.fill('7')
-        await page.getByLabel('Group A').fill('3')
         await page
             .getByRole('button', {
                 name: a.settings.save,
             })
             .click()
         await expect(page.getByText(a.settings.saved)).toBeVisible()
-        await page.goto('/today')
-        await expect(
-            page.getByRole('meter', {
-                name: 'Group A: 0 of 3',
-            }),
-        ).toBeVisible()
+        expect((await mockApi.requests()).filter(received => received.method === 'PATCH')).toHaveLength(1)
     })
 })

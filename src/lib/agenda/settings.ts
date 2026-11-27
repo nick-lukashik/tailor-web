@@ -1,12 +1,6 @@
 import { type TrackerSettings, type UpdateTrackerSettingsInput } from '@/lib/api/types'
 import { knownZone } from './time'
 
-const GROUPS = [
-    'A',
-    'B',
-    'C',
-    'D',
-] as const
 const GOALS = [
     'appliedToHr',
     'hrToTech',
@@ -18,9 +12,6 @@ export type SettingsDraft = {
     timeZone: string
     followUpDays: string
     goals: Record<(typeof GOALS)[number], string>
-    limits: Record<(typeof GROUPS)[number], string>
-    weekdayTotal: string
-    weekendTotal: string
 }
 
 export type SettingsProblem =
@@ -48,14 +39,6 @@ export function settingsDraft(settings: TrackerSettings): SettingsDraft {
                 percent(settings.goals[key] ?? 0),
             ]),
         ) as SettingsDraft['goals'],
-        limits: Object.fromEntries(
-            GROUPS.map(group => [
-                group,
-                settings.dailyLimits[group] === undefined ? '' : String(settings.dailyLimits[group]),
-            ]),
-        ) as SettingsDraft['limits'],
-        weekdayTotal: settings.weekdayTotal === null ? '' : String(settings.weekdayTotal),
-        weekendTotal: settings.weekendTotal === null ? '' : String(settings.weekendTotal),
     }
 }
 
@@ -65,8 +48,7 @@ const read = (value: string) => Number(value.trim().replace(',', '.'))
 /** What holds the form back, by field id; none when it may be sent. */
 export function settingsProblems(draft: SettingsDraft): Record<string, SettingsProblem> {
     const problems: Record<string, SettingsProblem> = {}
-    const whole = (key: string, value: string, min: number, max: number, optional: boolean) => {
-        if (optional && value.trim() === '') return
+    const whole = (key: string, value: string, min: number, max: number) => {
         const number = read(value)
         if (!Number.isInteger(number))
             problems[key] =
@@ -90,7 +72,7 @@ export function settingsProblems(draft: SettingsDraft): Record<string, SettingsP
         problems.timeZone = {
             kind: 'zone',
         }
-    whole('followUpDays', draft.followUpDays, 1, 90, false)
+    whole('followUpDays', draft.followUpDays, 1, 90)
     for (const key of GOALS) {
         const number = read(draft.goals[key])
         if (draft.goals[key].trim() === '' || Number.isNaN(number) || number < 0 || number > 100)
@@ -100,15 +82,11 @@ export function settingsProblems(draft: SettingsDraft): Record<string, SettingsP
                 max: 100,
             }
     }
-    for (const group of GROUPS) whole(`limit${group}`, draft.limits[group], 0, 100, true)
-    whole('weekdayTotal', draft.weekdayTotal, 0, 200, true)
-    whole('weekendTotal', draft.weekendTotal, 0, 200, true)
     return problems
 }
 
-/** The draft as the API takes it: goals as shares, empty limits left out (no limit), empty totals null. */
+/** The draft as the API takes it: goals as shares. */
 export function settingsInput(draft: SettingsDraft): UpdateTrackerSettingsInput {
-    const total = (value: string) => (value.trim() === '' ? null : read(value))
     return {
         timeZone: draft.timeZone.trim(),
         followUpDays: read(draft.followUpDays),
@@ -118,14 +96,6 @@ export function settingsInput(draft: SettingsDraft): UpdateTrackerSettingsInput 
                 Math.round(read(draft.goals[key]) * 10) / 1000,
             ]),
         ),
-        dailyLimits: Object.fromEntries(
-            GROUPS.filter(group => draft.limits[group].trim() !== '').map(group => [
-                group,
-                read(draft.limits[group]),
-            ]),
-        ),
-        weekdayTotal: total(draft.weekdayTotal),
-        weekendTotal: total(draft.weekendTotal),
     }
 }
 

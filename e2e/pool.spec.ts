@@ -289,6 +289,28 @@ test.describe('an application', () => {
         await expect(before).toContainText(p.statuses.rejected)
     })
 
+    test('each row says what of it is ready to send', async ({ page }) => {
+        const r = en.pool.readiness
+        const state = (part: keyof typeof r.parts, value: keyof typeof r.states) =>
+            r.item.replace('{part}', r.parts[part]).replace('{state}', r.states[value])
+        await page.goto('/pool')
+        const northwind = rows(page)
+            .filter({
+                hasText: 'Northwind Labs',
+            })
+            .filter({
+                hasNotText: 'reposted',
+            })
+        await expect(northwind).toContainText(state('cv', 'ready'))
+        await expect(northwind).toContainText(state('answers', 'ready'))
+        await expect(northwind).toContainText(state('letters', 'ready'))
+        await expect(
+            rows(page).filter({
+                hasText: 'Quietloop',
+            }),
+        ).toContainText(state('letters', 'none'))
+    })
+
     test('an application that is not there says so', async ({ page }) => {
         await page.goto('/pool/00000000-0000-4000-8000-000000000000')
         await expect(page.getByText(p.application.notFound)).toBeVisible()

@@ -58,6 +58,11 @@ export type ApplicationList = JsonOf<paths['/api/v1/pool']['get']['responses'][2
 /** A row of the pool: the application with its newest CV version (`cv`). */
 export type PoolItem = ApplicationList['items'][number]
 export type CvSummary = NonNullable<PoolItem['cv']>
+/** What of an application is made, making or missing, and what was built with older rules. */
+export type Readiness = NonNullable<PoolItem['readiness']>
+export type ReadinessState = Readiness['cv']
+/** What of an application was built by older rules than today's (D-175). */
+export type Stale = NonNullable<PoolItem['stale']>
 export type ApplicationStatus = Application['status']
 export type ApplicationGroup = NonNullable<Application['group']>
 export type PoolQuery = NonNullable<paths['/api/v1/pool']['get']['parameters']['query']>

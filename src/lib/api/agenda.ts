@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { type ApiClient } from './client'
-import { poolKeys } from './pool'
+import { poolKeys, readinessMoving } from './pool'
 import {
     type Application,
     type CreateInterviewInput,
@@ -156,6 +156,9 @@ export const agendaQueries = {
         queryOptions({
             queryKey: agendaKeys.today(),
             queryFn: ({ signal }) => agendaApi.today(api, signal),
+            // A row's CV or materials being made: the day is read again until they land.
+            refetchInterval: query =>
+                query.state.data?.apply.items.some(item => readinessMoving(item.readiness)) ? 5000 : false,
         }),
     funnel: (api: ApiClient) =>
         queryOptions({

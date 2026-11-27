@@ -275,10 +275,18 @@ function packView(context: PackContext, run: PackRun) {
               }
             : null,
         origin: 'person',
+        stale: false,
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
         editedAt: run.editedAt,
     }
+}
+
+/** Where the newest pack of an application stands, as the generator's readiness says it. */
+export function packState(applicationId: string): 'ready' | 'running' | 'none' | 'failed' {
+    const run = packs.get(applicationId)?.at(-1)
+    if (!run) return 'none'
+    return run.status === 'ready' || run.status === 'failed' ? run.status : 'running'
 }
 
 /** Seeds a ready pack for an application (Northwind Labs). */

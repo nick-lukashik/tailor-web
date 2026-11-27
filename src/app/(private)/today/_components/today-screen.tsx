@@ -32,13 +32,7 @@ import {
     useInterviewTime,
     zoneName,
 } from '../../pool/_components/agenda-bits'
-
-const GROUPS = [
-    'A',
-    'B',
-    'C',
-    'D',
-] as const
+import { ReadinessBadges } from '../../pool/_components/readiness'
 
 /** Where a "no answer?" application can be set from here. */
 const NEXT_STATUSES: ApplicationStatus[] = [
@@ -52,8 +46,8 @@ const NEXT_STATUSES: ApplicationStatus[] = [
 ]
 
 /**
- * The start of the day, what the sheet's «Режим и правила» and triage did: where to apply today
- * in triage order within the day's limits (one click marks one applied, with undo), "no answer?",
+ * The start of the day, what the sheet's triage did: where to apply today in triage order, each
+ * row with what of it is ready (one click marks one applied, with undo), "no answer?",
  * interviews today and tomorrow, open mail tasks, and how many links wait for a text.
  */
 export function TodayScreen() {
@@ -156,118 +150,15 @@ function Section({
     )
 }
 
-/** Today's applications per group against the day's limits, as a row of meters. */
-function Limits({ view }: { view: TodayView }) {
-    const t = useTranslations('today.limits')
+/** How many went out today, with the applications that have no group yet. No limits (D-158). */
+function AppliedToday({ view }: { view: TodayView }) {
+    const t = useTranslations('today.apply')
     return (
-        <div className="grid gap-3 border border-foreground p-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="label text-muted-foreground">{t('title')}</h3>
-                <Link
-                    href="/pool/settings"
-                    className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                >
-                    {t('settings')}
-                </Link>
-            </div>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-                {GROUPS.map(group => {
-                    const done = view.apply.appliedToday[group] ?? 0
-                    const left = view.apply.left[group]
-                    const limit = left === null || left === undefined ? null : left + done
-                    const state =
-                        limit === null
-                            ? t('free', {
-                                  count: done,
-                              })
-                            : limit === 0
-                              ? t('closed')
-                              : t('of', {
-                                    count: done,
-                                    limit,
-                                })
-                    return (
-                        <li
-                            key={group}
-                            className="grid content-start gap-1"
-                        >
-                            <span className="grid gap-0.5 text-sm">
-                                <span className="font-bold whitespace-nowrap">
-                                    {t('label', {
-                                        group,
-                                    })}
-                                </span>
-                                <span className={cn('text-xs', limit === 0 ? 'text-muted-foreground' : 'text-soft')}>
-                                    {state}
-                                </span>
-                            </span>
-                            {limit !== null && limit > 0 && (
-                                <Meter
-                                    value={done}
-                                    max={limit}
-                                    label={`${t('label', {
-                                        group,
-                                    })}: ${state}`}
-                                />
-                            )}
-                            {limit !== null && limit > 0 && done >= limit && (
-                                <span className="text-xs text-muted-foreground">{t('full')}</span>
-                            )}
-                        </li>
-                    )
-                })}
-            </ul>
-            <p className="text-xs text-soft">
-                {t('day', {
-                    // With the applications that have no group yet.
-                    count: view.apply.appliedTodayTotal,
-                })}
-                {view.apply.dayLeft !== null
-                    ? ` · ${t('dayLeft', {
-                          left: view.apply.dayLeft,
-                      })}`
-                    : ''}
-            </p>
-        </div>
-    )
-}
-
-/**
- * A thin meter drawn in SVG, beside a native one for assistive tech (attributes, not a style the CSP refuses): the track a step off the
- * surface, the fill white, then green when the day's limit is reached.
- */
-function Meter({ value, max, label }: { value: number; max: number; label: string }) {
-    const share = Math.min(1, max > 0 ? value / max : 0)
-    return (
-        <>
-            {/* The native meter speaks; the drawn one is for the eye. */}
-            <meter
-                className="sr-only"
-                aria-label={label}
-                min={0}
-                max={max}
-                value={value}
-            />
-            <svg
-                aria-hidden="true"
-                viewBox="0 0 100 4"
-                preserveAspectRatio="none"
-                className="h-1 w-full"
-            >
-                <rect
-                    width="100"
-                    height="4"
-                    className="fill-line"
-                />
-                {share > 0 && (
-                    <rect
-                        width={share * 100}
-                        height="4"
-                        className={share >= 1 ? 'fill-signal' : 'fill-foreground'}
-                    />
-                )}
-            </svg>
-        </>
+        <p className="label text-muted-foreground">
+            {t('appliedToday', {
+                count: view.apply.appliedTodayTotal,
+            })}
+        </p>
     )
 }
 
@@ -280,7 +171,7 @@ function Apply({ view }: { view: TodayView }) {
             title={t('title')}
             lead={t('lead')}
         >
-            <Limits view={view} />
+            <AppliedToday view={view} />
             {apply.items.length === 0 ? (
                 <p className="border border-dashed border-line px-4 py-3 text-sm text-muted-foreground">{t('empty')}</p>
             ) : (
@@ -299,13 +190,6 @@ function Apply({ view }: { view: TodayView }) {
                 </ol>
             )}
             <div className="grid gap-1 text-sm text-muted-foreground">
-                {apply.overLimit > 0 && (
-                    <p>
-                        {t('overLimit', {
-                            count: apply.overLimit,
-                        })}
-                    </p>
-                )}
                 {apply.more > 0 && (
                     <p>
                         {t('more', {
@@ -426,34 +310,36 @@ function ApplyRow({ item, position, timeZone }: { item: TodayItem; position: num
                     {group && <Badge variant={group === 'A' ? 'default' : 'outline'}>{group}</Badge>}
                     {item.priority !== null && <Badge variant="outline">P{item.priority}</Badge>}
                     <Badge variant="secondary">{statuses(item.status)}</Badge>
-                    {item.cv?.status === 'ready' ? (
-                        <Badge variant="ok">
-                            {t('cv', {
-                                version: item.cv.version,
-                            })}
-                        </Badge>
-                    ) : (
-                        <Badge variant="outline">{t('noCv')}</Badge>
-                    )}
                 </div>
+                {item.readiness ? (
+                    <ReadinessBadges
+                        readiness={item.readiness}
+                        name={full}
+                    />
+                ) : (
+                    item.cv?.status !== 'ready' && <p className="text-xs text-muted-foreground">{t('noCv')}</p>
+                )}
             </div>
             <div className="flex flex-wrap gap-2 sm:justify-end">
-                <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="h-11"
-                >
-                    <Link
-                        href={`/pool/${item.id}#pack-title` as '/pool'}
-                        aria-label={t('openPackFor', {
-                            name: full,
-                        })}
+                {/* The materials only once the CV is built (D-159): until then the row says what is missing. */}
+                {(item.readiness ? item.readiness.cv === 'ready' : item.cv?.status === 'ready') && (
+                    <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="h-11"
                     >
-                        <PackageIcon aria-hidden="true" />
-                        {t('openPack')}
-                    </Link>
-                </Button>
+                        <Link
+                            href={`/pool/${item.id}#pack-title` as '/pool'}
+                            aria-label={t('openPackFor', {
+                                name: full,
+                            })}
+                        >
+                            <PackageIcon aria-hidden="true" />
+                            {t('openPack')}
+                        </Link>
+                    </Button>
+                )}
                 <Button
                     type="button"
                     size="sm"

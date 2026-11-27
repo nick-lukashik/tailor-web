@@ -8498,6 +8498,24 @@
                                                     "$ref": "#/components/schemas/CvSummary"
                                                 }
                                             ]
+                                        },
+                                        "readiness": {
+                                            "nullable": true,
+                                            "description": "Null while the generator cannot be asked.",
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/Readiness"
+                                                }
+                                            ]
+                                        },
+                                        "stale": {
+                                            "nullable": true,
+                                            "description": "Null when the generator cannot be asked.",
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/Stale"
+                                                }
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -8520,7 +8538,9 @@
                                         "updatedAt",
                                         "statusChangedAt",
                                         "activityAt",
-                                        "cv"
+                                        "cv",
+                                        "readiness",
+                                        "stale"
                                     ],
                                     "additionalProperties": false
                                 }
@@ -8557,48 +8577,6 @@
                                 "minimum": -9007199254740991,
                                 "maximum": 9007199254740991
                             },
-                            "left": {
-                                "type": "object",
-                                "properties": {
-                                    "A": {
-                                        "nullable": true,
-                                        "type": "integer",
-                                        "minimum": -9007199254740991,
-                                        "maximum": 9007199254740991
-                                    },
-                                    "B": {
-                                        "nullable": true,
-                                        "type": "integer",
-                                        "minimum": -9007199254740991,
-                                        "maximum": 9007199254740991
-                                    },
-                                    "C": {
-                                        "nullable": true,
-                                        "type": "integer",
-                                        "minimum": -9007199254740991,
-                                        "maximum": 9007199254740991
-                                    },
-                                    "D": {
-                                        "nullable": true,
-                                        "type": "integer",
-                                        "minimum": -9007199254740991,
-                                        "maximum": 9007199254740991
-                                    }
-                                },
-                                "required": ["A", "B", "C", "D"],
-                                "additionalProperties": false
-                            },
-                            "dayLeft": {
-                                "nullable": true,
-                                "type": "integer",
-                                "minimum": -9007199254740991,
-                                "maximum": 9007199254740991
-                            },
-                            "overLimit": {
-                                "type": "integer",
-                                "minimum": -9007199254740991,
-                                "maximum": 9007199254740991
-                            },
                             "more": {
                                 "type": "integer",
                                 "minimum": -9007199254740991,
@@ -8610,16 +8588,7 @@
                                 "maximum": 9007199254740991
                             }
                         },
-                        "required": [
-                            "items",
-                            "appliedToday",
-                            "appliedTodayTotal",
-                            "left",
-                            "dayLeft",
-                            "overLimit",
-                            "more",
-                            "untriaged"
-                        ],
+                        "required": ["items", "appliedToday", "appliedTodayTotal", "more", "untriaged"],
                         "additionalProperties": false
                     },
                     "followUps": {
@@ -9907,59 +9876,13 @@
                         "required": ["appliedToHr", "hrToTech", "techPassed"],
                         "additionalProperties": false
                     },
-                    "dailyLimits": {
-                        "type": "object",
-                        "properties": {
-                            "A": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 100
-                            },
-                            "B": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 100
-                            },
-                            "C": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 100
-                            },
-                            "D": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 100
-                            }
-                        },
-                        "additionalProperties": false
-                    },
-                    "weekdayTotal": {
-                        "nullable": true,
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                    },
-                    "weekendTotal": {
-                        "nullable": true,
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991
-                    },
                     "revision": {
                         "type": "integer",
                         "minimum": -9007199254740991,
                         "maximum": 9007199254740991
                     }
                 },
-                "required": [
-                    "timeZone",
-                    "followUpDays",
-                    "goals",
-                    "dailyLimits",
-                    "weekdayTotal",
-                    "weekendTotal",
-                    "revision"
-                ],
+                "required": ["timeZone", "followUpDays", "goals", "revision"],
                 "additionalProperties": false
             },
             "UpdateTrackerSettings": {
@@ -9994,44 +9917,6 @@
                             }
                         },
                         "additionalProperties": false
-                    },
-                    "dailyLimits": {
-                        "type": "object",
-                        "properties": {
-                            "A": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 100
-                            },
-                            "B": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 100
-                            },
-                            "C": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 100
-                            },
-                            "D": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 100
-                            }
-                        },
-                        "additionalProperties": false
-                    },
-                    "weekdayTotal": {
-                        "nullable": true,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 200
-                    },
-                    "weekendTotal": {
-                        "nullable": true,
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 200
                     }
                 },
                 "additionalProperties": false
@@ -10649,6 +10534,24 @@
                                             "$ref": "#/components/schemas/CvSummary"
                                         }
                                     ]
+                                },
+                                "readiness": {
+                                    "nullable": true,
+                                    "description": "Null while the generator cannot be asked.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Readiness"
+                                        }
+                                    ]
+                                },
+                                "stale": {
+                                    "nullable": true,
+                                    "description": "Null when the generator cannot be asked.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/Stale"
+                                        }
+                                    ]
                                 }
                             },
                             "required": [
@@ -10671,7 +10574,9 @@
                                 "updatedAt",
                                 "statusChangedAt",
                                 "activityAt",
-                                "cv"
+                                "cv",
+                                "readiness",
+                                "stale"
                             ],
                             "additionalProperties": false
                         }
@@ -10839,6 +10744,24 @@
                             "type": "string",
                             "enum": ["generator"]
                         }
+                    },
+                    "readiness": {
+                        "nullable": true,
+                        "description": "Null while the generator cannot be asked.",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Readiness"
+                            }
+                        ]
+                    },
+                    "stale": {
+                        "nullable": true,
+                        "description": "Null when the generator cannot be asked.",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Stale"
+                            }
+                        ]
                     }
                 },
                 "required": [
@@ -10852,7 +10775,9 @@
                     "matchUnderWay",
                     "cv",
                     "cvUnderWay",
-                    "unavailable"
+                    "unavailable",
+                    "readiness",
+                    "stale"
                 ],
                 "additionalProperties": false
             },
@@ -10998,6 +10923,10 @@
                         "type": "string",
                         "format": "date-time",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "stale": {
+                        "type": "boolean",
+                        "description": "Built with older rules than today's: a prompt, the vacancy's parse or the format moved on (D-175)."
                     }
                 },
                 "required": [
@@ -11015,7 +10944,8 @@
                     "reusedFrom",
                     "origin",
                     "createdAt",
-                    "finishedAt"
+                    "finishedAt",
+                    "stale"
                 ],
                 "additionalProperties": false
             },
@@ -11319,6 +11249,10 @@
                         "type": "string",
                         "format": "date-time",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "stale": {
+                        "type": "boolean",
+                        "description": "Built with older rules than today's: a prompt, the vacancy's parse or the format moved on (D-175)."
                     }
                 },
                 "required": [
@@ -11337,7 +11271,8 @@
                     "file",
                     "origin",
                     "createdAt",
-                    "finishedAt"
+                    "finishedAt",
+                    "stale"
                 ],
                 "additionalProperties": false
             },
@@ -11904,6 +11839,10 @@
                         "type": "string",
                         "format": "date-time",
                         "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    "stale": {
+                        "type": "boolean",
+                        "description": "Built with older rules than today's: a prompt, the vacancy's parse or the format moved on (D-175)."
                     }
                 },
                 "required": [
@@ -11921,7 +11860,8 @@
                     "origin",
                     "createdAt",
                     "finishedAt",
-                    "editedAt"
+                    "editedAt",
+                    "stale"
                 ],
                 "additionalProperties": false
             },
@@ -12006,6 +11946,50 @@
                 },
                 "required": ["id", "version", "updatedAt"],
                 "additionalProperties": false
+            },
+            "Readiness": {
+                "type": "object",
+                "description": "What is made for an application (the generator's readiness, D-159): the match, the CV, the form answers and the letters (cover letter and messages) of the materials.",
+                "properties": {
+                    "match": {
+                        "type": "string",
+                        "enum": ["ready", "running", "none", "failed"]
+                    },
+                    "cv": {
+                        "type": "string",
+                        "enum": ["ready", "running", "none", "failed"]
+                    },
+                    "answers": {
+                        "type": "string",
+                        "enum": ["ready", "running", "none", "failed"]
+                    },
+                    "letters": {
+                        "type": "string",
+                        "enum": ["ready", "running", "none", "failed"]
+                    }
+                },
+                "required": ["match", "cv", "answers", "letters"],
+                "additionalProperties": false
+            },
+            "Stale": {
+                "type": "object",
+                "properties": {
+                    "vacancy": {
+                        "type": "boolean"
+                    },
+                    "match": {
+                        "type": "boolean"
+                    },
+                    "cv": {
+                        "type": "boolean"
+                    },
+                    "materials": {
+                        "type": "boolean"
+                    }
+                },
+                "required": ["vacancy", "match", "cv", "materials"],
+                "additionalProperties": false,
+                "description": "Built by older rules than today's (D-175): a prompt or format version older than the current one; for the vacancy, its parse is older or a newer parse exists."
             }
         }
     }
