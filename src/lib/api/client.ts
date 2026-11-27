@@ -29,6 +29,7 @@ export type ApiClientOptions = {
 export type RequestOptions = {
     method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
     query?: Record<string, string | number | boolean | null | undefined>
+    /** JSON, or a `FormData` sent as multipart (a file upload). */
     body?: unknown
     signal?: AbortSignal
     /** This call's own timeout, for a route the gateway gives longer than the default. */
@@ -79,19 +80,21 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
             const limitMs = callTimeoutMs ?? timeoutMs
             const timeout = AbortSignal.timeout(limitMs)
             let response: Response
+            // A form goes as it is: fetch writes its multipart content type with the boundary.
+            const form = body instanceof FormData
             try {
                 response = await doFetch(url, {
                     method,
                     headers: {
                         accept: as === 'text' ? 'text/plain, application/json' : 'application/json',
-                        ...(body !== undefined
+                        ...(body !== undefined && !form
                             ? {
                                   'content-type': 'application/json',
                               }
                             : {}),
                         ...(await options.headers?.()),
                     },
-                    body: body !== undefined ? JSON.stringify(body) : undefined,
+                    body: form ? body : body !== undefined ? JSON.stringify(body) : undefined,
                     signal: signal
                         ? AbortSignal.any([
                               signal,

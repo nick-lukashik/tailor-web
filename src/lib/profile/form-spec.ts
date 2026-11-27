@@ -121,6 +121,11 @@ export type FieldSpec =
           kind: 'employmentRef'
       })
     | (Base & {
+          /** Cases of the employment beside it (`employmentId`), picked from the document, in order. */
+          kind: 'caseRefs'
+          max: number
+      })
+    | (Base & {
           /** A project of that employment, or none. */
           kind: 'projectRef'
       })
@@ -1037,7 +1042,6 @@ export const SECTION_FIELDS: Record<Section, FieldSpec[]> = {
         },
     ],
     settings: [
-        number('maxPages', 1, 3),
         id('template'),
         text('font', {
             maxLength: 64,
@@ -1060,7 +1064,85 @@ export const SECTION_FIELDS: Record<Section, FieldSpec[]> = {
             ],
         },
     ],
+    baseCv: [
+        text('title', {
+            maxLength: 200,
+            width: 4,
+        }),
+        text('stackLine', {
+            maxLength: LINE,
+            width: 6,
+        }),
+        area('summary', PARAGRAPH, 6),
+        {
+            kind: 'list',
+            key: 'employments',
+            max: 50,
+            layout: 'cards',
+            blank: () => ({
+                employmentId: '',
+                caseIds: [],
+            }),
+            fields: [
+                {
+                    kind: 'employmentRef',
+                    key: 'employmentId',
+                    width: 4,
+                },
+                {
+                    kind: 'caseRefs',
+                    key: 'caseIds',
+                    max: 50,
+                },
+            ],
+        },
+        {
+            kind: 'list',
+            key: 'skillRows',
+            max: 50,
+            layout: 'cards',
+            title: [
+                'label',
+            ],
+            blank: () => ({
+                label: '',
+                items: [],
+            }),
+            fields: [
+                text('label', {
+                    maxLength: 100,
+                    width: 4,
+                }),
+                tags('items', 100, 100),
+            ],
+        },
+    ],
+    cvRules: [
+        area('prompt', PARAGRAPH, 10),
+        area('title', LINE, 4),
+        area('skillRows', LINE, 4),
+        toggle('fillPages', 6),
+    ],
 }
+
+/**
+ * Fields shown in another section than their own: the CV's number of pages (`settings.maxPages`)
+ * stands with the CV rules (D-163), where the person sets how the CV is made.
+ */
+export const MOVED_FIELDS: {
+    section: Section
+    /** The section (document key) the fields belong to. */
+    base: Section
+    fields: FieldSpec[]
+}[] = [
+    {
+        section: 'cvRules',
+        base: 'settings',
+        fields: [
+            number('maxPages', 1, 3),
+        ],
+    },
+]
 
 /** `profile.fields` key of a spec: the section, then the keys down to it (a section that is a list has key ""). */
 export const textKey = (base: string, key: string) => (key === '' ? base : `${base}.${key}`)
@@ -1085,5 +1167,6 @@ export function specKeys(): [
         }
     }
     for (const [section, fields] of Object.entries(SECTION_FIELDS)) walk(fields, section)
+    for (const moved of MOVED_FIELDS) walk(moved.fields, moved.base)
     return keys
 }

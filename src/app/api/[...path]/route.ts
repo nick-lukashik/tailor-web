@@ -25,8 +25,8 @@ import {
  * the web's single entry into Tailor; only `UPSTREAM_ROUTES`). A route handler
  * rather than a rewrite because API_URL is read at runtime (rewrites are
  * fixed at build time), and so every call carries the request id, the
- * service contract's limits (1 MiB body, 10 s to read it, 10 s for the
- * API; longer for the PDF the backend builds and the queue import, `SLOW_ROUTES`), an access
+ * service contract's limits (1 MiB body, 2 MiB for the base CV's file, `LARGE_BODIES`; 10 s to read it,
+ * 10 s for the API; longer for the PDF the backend builds, `SLOW_ROUTES`), an access
  * log line and a contract error when the API is down.
  *
  * Identity (docs/auth.md): the person's access token from the session cookie
@@ -111,6 +111,17 @@ const SLOW_ROUTES = new Set([
     'GET /api/profile/cv.pdf',
 ])
 
+/**
+ * Bodies larger than `MAX_BODY_BYTES`, by method and path: the base CV's file (2 MiB at the
+ * gateway, D-176) with room for its multipart frame.
+ */
+const LARGE_BODIES = new Map([
+    [
+        'POST /api/profile/base-cv/import',
+        2 * 1024 * 1024 + 64 * 1024,
+    ],
+])
+
 const RESPONSE_HEADERS = [
     'content-type',
     // A PDF names its file (inline; filename="<Name>-<Role>-CV.pdf").
@@ -181,14 +192,15 @@ async function forward(request: NextRequest, { params }: RouteContext<'/api/[...
 
     let body: Uint8Array<ArrayBuffer> | undefined
     if (request.body && request.method !== 'GET' && request.method !== 'HEAD') {
-        const tooLarge = `Request body is larger than ${MAX_BODY_BYTES} bytes`
-        if ((declaredLength(request.headers) ?? 0) > MAX_BODY_BYTES) {
+        const limit = LARGE_BODIES.get(`${request.method} ${request.nextUrl.pathname}`) ?? MAX_BODY_BYTES
+        const tooLarge = `Request body is larger than ${limit} bytes`
+        if ((declaredLength(request.headers) ?? 0) > limit) {
             return reject(413, 'VALIDATION_FAILED', tooLarge)
         }
         try {
             // Bounded in memory; the API only ever gets a complete body (see README).
             body = await readBody(request.body, {
-                limit: MAX_BODY_BYTES,
+                limit,
                 signal: AbortSignal.any([
                     request.signal,
                     bodyDeadline,

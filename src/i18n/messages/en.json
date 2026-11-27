@@ -125,6 +125,14 @@
             "settings": {
                 "title": "Settings",
                 "lead": "How the CV is built: pages, template, what the header shows."
+            },
+            "baseCv": {
+                "title": "Base CV",
+                "lead": "The CV you send without a vacancy, put together by you: its title, stack line and summary, which cases each job shows and in which order, and the skill rows. Every tailored CV starts from it."
+            },
+            "cvRules": {
+                "title": "CV rules",
+                "lead": "How a CV for a vacancy is made, in your words: the CV prompt reads them. Empty fields fall back to nothing, so keep what you want Tailor to follow."
             }
         },
         "fields": {
@@ -713,6 +721,59 @@
                         "_": "For letters and messages"
                     }
                 }
+            },
+            "baseCv": {
+                "title": {
+                    "_": "Title",
+                    "_help": "The line under your name, for example “Senior Full-Stack Engineer (AI/LLM)”."
+                },
+                "stackLine": {
+                    "_": "Stack line",
+                    "_help": "The line under the title."
+                },
+                "summary": {
+                    "_": "Summary",
+                    "_help": "One or two paragraphs, an empty line between them; **…** is printed in bold."
+                },
+                "employments": {
+                    "_": "Jobs and their cases",
+                    "_add": "Add a job",
+                    "_help": "In CV order; each with its cases in bullet order, after its fixed bullets.",
+                    "employmentId": {
+                        "_": "Job"
+                    },
+                    "caseIds": {
+                        "_": "Cases"
+                    }
+                },
+                "skillRows": {
+                    "_": "Skill rows",
+                    "_add": "Add a row",
+                    "label": {
+                        "_": "Row"
+                    },
+                    "items": {
+                        "_": "Skills"
+                    }
+                }
+            },
+            "cvRules": {
+                "prompt": {
+                    "_": "Your rules for the CV",
+                    "_help": "Free text the CV prompt includes, one rule per line."
+                },
+                "title": {
+                    "_": "How the title is chosen",
+                    "_help": "For example: a level, then the role as the vacancy names it."
+                },
+                "skillRows": {
+                    "_": "How skill rows are built",
+                    "_help": "Which rows, in which order, and how the vacancy’s skills go in."
+                },
+                "fillPages": {
+                    "_": "Fill the last page",
+                    "_help": "Off: the CV ends where its content ends."
+                }
             }
         },
         "options": {
@@ -835,6 +896,50 @@
             "bullets": "{count, plural, one {# case} other {# cases}}",
             "present": "now"
         },
+        "caseRefs": {
+            "pickEmployment": "Choose the job first: its cases are offered here.",
+            "none": "No cases yet: the job shows only its fixed bullets.",
+            "unknown": "No case “{id}” in Cases",
+            "add": "Add a case of this job",
+            "choose": "Choose a case…"
+        },
+        "baseCv": {
+            "upload": "Upload .tex or PDF",
+            "uploadHelp": "Prefer the .tex: a PDF loses the bold of the summary. 2 MB at most. The file is read into the fields below; nothing is saved until you save.",
+            "errors": {
+                "kind": "Choose a .tex or a .pdf file.",
+                "tooLarge": "The file is larger than 2 MB.",
+                "unreadable": "The file could not be read: {details}",
+                "failed": "The file could not be read just now. Try again."
+            },
+            "review": {
+                "title": "From {name}",
+                "summary": "{employments, plural, one {# job} other {# jobs}} and {rows, plural, one {# skill row} other {# skill rows}}.",
+                "titleLabel": "Title",
+                "matched": "Found among your cases",
+                "matchedValue": "{cases, plural, one {# case} other {# cases}} for {bullets, plural, one {# bullet} other {# bullets}}",
+                "differ": "{count, plural, one {# of them is worded differently: the CV prints the case’s text.} other {# of them are worded differently: the CV prints the cases’ texts.}}",
+                "warnings": "Worth a look",
+                "proposed": "{count, plural, one {# bullet is not among your cases} other {# bullets are not among your cases}}",
+                "proposedHelp": "Ticked ones become new cases of the profile and stay in the base CV; the rest leave it.",
+                "apply": "Put into the form",
+                "cancel": "Cancel",
+                "applied": "The base CV is in the form: check it and save."
+            },
+            "preview": {
+                "show": "Preview",
+                "hide": "Hide the preview",
+                "loading": "Reading the base CV…",
+                "failed": "The preview could not be read.",
+                "retry": "Try again",
+                "label": "Preview of the base CV",
+                "of": "Saved version {version}",
+                "unsaved": "your unsaved changes are not in it",
+                "fallback": "The base CV is empty: this is the selection Tailor makes from the profile.",
+                "issues": "What keeps it from the PDF",
+                "fixed": "fixed"
+            }
+        },
         "save": {
             "region": "Saving",
             "unsaved": "Unsaved changes",
@@ -956,6 +1061,9 @@
             "duplicateId": "The id “{id}” is used twice: ids must differ.",
             "noEmployment": "There is no employment “{id}” in Experience.",
             "noProject": "The employment “{employment}” has no project “{id}”.",
+            "noCase": "There is no case “{id}” in Cases.",
+            "inBaseCvTwice": "“{id}” is in the base CV twice.",
+            "caseOfOtherEmployment": "The case “{id}” belongs to “{employment}”: move it there.",
             "slug": "Letters, digits and _ . : - only, starting with a letter or a digit.",
             "month": "A month as YYYY-MM.",
             "e164": "A plus and 7 to 15 digits, for example +15550100000.",

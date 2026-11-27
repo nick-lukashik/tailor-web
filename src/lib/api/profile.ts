@@ -1,7 +1,15 @@
 import { queryOptions } from '@tanstack/react-query'
 import { type ApiClient } from './client'
 import { isApiError } from './errors'
-import { type Me, type Profile, type ProfileVersion, type ProfileVersionSummary, type SavedProfile } from './types'
+import {
+    type BaseCvImport,
+    type BaseCvPreview,
+    type Me,
+    type Profile,
+    type ProfileVersion,
+    type ProfileVersionSummary,
+    type SavedProfile,
+} from './types'
 
 /** The master CV of the saved profile, through this site's /api proxy (a PDF, not JSON). */
 export const MASTER_CV_PATH = '/api/profile/cv.pdf'
@@ -39,6 +47,29 @@ export const profileApi = {
                 baseVersion,
             },
         }),
+    /**
+     * A CV file (`.tex` or PDF, 2 MiB at most) read into a base CV, nothing saved (D-179): the structure,
+     * the bullets matched to cases and the ones proposed as new cases.
+     */
+    importBaseCv: (api: ApiClient, file: Blob, name: string) => {
+        const form = new FormData()
+        form.append('file', file, name)
+        return api.request<BaseCvImport>(`${api.prefix}/profile/base-cv/import`, {
+            method: 'POST',
+            body: form,
+            timeoutMs: 30_000,
+        })
+    },
+    /** What the saved base CV prints: title, stack line, summary, employments with their bullets, skill rows. */
+    baseCvPreview: (api: ApiClient, signal?: AbortSignal) =>
+        api.request<BaseCvPreview>(`${api.prefix}/profile/base-cv/preview`, {
+            signal,
+        }),
+    /** The JSON Schema of the document the backend takes, with its defaults. */
+    schema: (api: ApiClient, signal?: AbortSignal) =>
+        api.request<unknown>(`${api.prefix}/profile/schema`, {
+            signal,
+        }),
     versions: (api: ApiClient, signal?: AbortSignal) =>
         api.request<ProfileVersionSummary[]>(`${api.prefix}/profile/versions`, {
             signal,
@@ -63,6 +94,16 @@ export const profileKeys = {
             ...profileKeys.all,
             'versions',
         ] as const,
+    schema: () =>
+        [
+            ...profileKeys.all,
+            'schema',
+        ] as const,
+    baseCvPreview: () =>
+        [
+            ...profileKeys.all,
+            'base-cv-preview',
+        ] as const,
     version: (version: number) =>
         [
             ...profileKeys.versions(),
@@ -79,6 +120,22 @@ export const profileQueries = {
             staleTime: Number.POSITIVE_INFINITY,
             refetchOnWindowFocus: false,
             refetchOnReconnect: false,
+        }),
+    /** Read when asked for; a save makes it stale (`profileKeys.all`). */
+    baseCvPreview: (api: ApiClient) =>
+        queryOptions({
+            queryKey: profileKeys.baseCvPreview(),
+            queryFn: ({ signal }) => profileApi.baseCvPreview(api, signal),
+            staleTime: 0,
+            retry: false,
+        }),
+    /** Read only before the first save: the blank document takes the backend's default CV rules. */
+    schema: (api: ApiClient) =>
+        queryOptions({
+            queryKey: profileKeys.schema(),
+            queryFn: ({ signal }) => profileApi.schema(api, signal),
+            staleTime: Number.POSITIVE_INFINITY,
+            retry: false,
         }),
     versions: (api: ApiClient) =>
         queryOptions({

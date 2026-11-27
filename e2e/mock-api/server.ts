@@ -33,6 +33,7 @@ import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { z } from 'zod'
 import { type ProfileDocument, profileDocumentSchema, profileJsonSchema } from '../../src/lib/profile/schema.ts'
+import { BASE_CV_MAX_BYTES, baseCvPreview, filePart, importBaseCv } from './base-cv.ts'
 import { clearPool, failNextCv, handlePool, quietNorthwind, resetPool } from './pool.ts'
 import { seedDocument } from './seed.ts'
 import { addMany, clearVacancies, handleVacancies, resetVacancies, seededVacancy } from './vacancies.ts'
@@ -59,6 +60,18 @@ const CROSS_CHECKS: [
     [
         /^no project/,
         'unknown_project',
+    ],
+    [
+        /^no case/,
+        'unknown_case',
+    ],
+    [
+        /already in the base CV$/,
+        'duplicate_id',
+    ],
+    [
+        /belongs to employment/,
+        'case_of_other_employment',
     ],
 ]
 
@@ -434,6 +447,33 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         )
     }
     if (method === 'GET' && path === '/profile/schema') return send(res, 200, jsonSchema, requestId)
+    if (method === 'POST' && path === '/profile/base-cv/import') {
+        const chunks: Buffer[] = []
+        let size = 0
+        for await (const chunk of req) {
+            size += (chunk as Buffer).byteLength
+            if (size <= BASE_CV_MAX_BYTES + 64 * 1024) chunks.push(chunk as Buffer)
+        }
+        record.bodyBytes = size
+        const raw = Buffer.concat(chunks)
+        const file = filePart(raw, req.headers['content-type'])
+        const reply = importBaseCv(file, file ? Buffer.byteLength(file.text, 'latin1') : size, Boolean(current))
+        return send(
+            res,
+            reply.status,
+            reply.status === 200
+                ? reply.body
+                : {
+                      ...(reply.body as object),
+                      requestId,
+                  },
+            requestId,
+        )
+    }
+    if (method === 'GET' && path === '/profile/base-cv/preview') {
+        if (!current) return fail(res, 404, 'NOT_FOUND', 'Profile not found', requestId)
+        return send(res, 200, baseCvPreview(current.document, current.version), requestId)
+    }
     if (method === 'GET' && path === '/profile/versions') {
         return send(
             res,

@@ -15,6 +15,29 @@ export function usePeriod() {
     }
 }
 
+/**
+ * A card's name taken from elsewhere in the document, by the list it is in: an employment of the
+ * base CV is named by its job. Null: the card's own fields name it.
+ */
+export function useItemName(list: string) {
+    const document = useDocument()
+    return (
+        item: unknown,
+    ): {
+        title: string
+        note: string
+    } | null => {
+        if (list !== 'baseCv.employments') return null
+        const employment = asRecord(
+            asArray(document.employments).find(entry => asRecord(entry).id === asRecord(item).employmentId),
+        )
+        return {
+            title: asText(asRecord(employment.company).name) || asText(asRecord(item).employmentId),
+            note: asText(employment.title),
+        }
+    }
+}
+
 /** What a closed card says besides its name, by the list it is in. */
 export function ItemBadges({ list, item }: { list: string; item: unknown }) {
     const document = useDocument()
@@ -38,6 +61,14 @@ export function ItemBadges({ list, item }: { list: string; item: unknown }) {
         }
         case 'skills':
             return <Badge variant="outline">{asArray(record.items).length}</Badge>
+        case 'baseCv.employments':
+            return (
+                <Badge variant="outline">
+                    {t('bullets', {
+                        count: asArray(record.caseIds).length,
+                    })}
+                </Badge>
+            )
         case 'answers':
             return <Badge variant="outline">{optionText('locale', asText(record.locale))}</Badge>
         case 'voice.templates':
