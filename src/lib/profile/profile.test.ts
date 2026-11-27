@@ -1,5 +1,5 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, test } from 'vitest'
-import { z } from 'zod'
 import en from '@/i18n/messages/en.json'
 import ru from '@/i18n/messages/ru.json'
 import { type ProfileDocument } from '@/lib/api/types'
@@ -8,13 +8,19 @@ import { BLANK_CV_RULES, blankDocument, CASE_CATEGORIES, cvRulesDefaults, SECTIO
 import { type FieldSpec, MOVED_FIELDS, OPTIONS, SECTION_FIELDS, specKeys } from './form-spec'
 import { parseImport, planImport } from './import'
 import { countBySection, itemsOnPath, remapIssues, sectionOf, withoutIssuesAt } from './issues'
+import { type Json, resolve, schemaOf, validate, withDefaults } from './json-schema'
 import { normalizeImport } from './normalize'
 import { getIn, isUnder, remapPath, removal, setIn, swap } from './paths'
 import { followCaseId, followEmploymentId, followProjectId } from './refs'
-import { caseCategories, documentShape, profileDocumentSchema, profileSections } from './schema'
+
+/** The document as the gateway's contract describes it (the mock's copy of its OpenAPI document). */
+const contract = schemaOf(
+    JSON.parse(readFileSync(new URL('../../../e2e/mock-api/openapi.json', import.meta.url), 'utf8')),
+    'ProfileDocument',
+)
 
 const sample = (): ProfileDocument =>
-    profileDocumentSchema.parse({
+    withDefaults(contract, contract, {
         employments: [
             {
                 id: 'acme',
@@ -342,12 +348,15 @@ describe('import', () => {
 
     it('fills in defaults before comparing, and reports what the backend would refuse', () => {
         const current = sample()
-        const { value, issues } = normalizeImport({
-            career: {},
-            person: {
-                email: 'broken',
+        const { value, issues } = normalizeImport(
+            {
+                career: {},
+                person: {
+                    email: 'broken',
+                },
             },
-        })
+            contract,
+        )
         expect(planImport(current, value).sections.career).toBe('same')
         // A refused section is kept as written, for the form to show.
         expect(value.person).toEqual({
@@ -360,13 +369,30 @@ describe('import', () => {
             },
         ])
     })
+
+    it('without the backend’s schema, takes the file as written and leaves the verdict to the save', () => {
+        expect(
+            normalizeImport(
+                {
+                    career: {},
+                },
+                null,
+            ),
+        ).toEqual({
+            value: {
+                career: {},
+            },
+            issues: [],
+        })
+    })
 })
 
 describe('the blank document', () => {
     it('is what the schema makes of {}, with the CV rules read from its JSON Schema', () => {
-        const defaults = cvRulesDefaults(jsonSchema)
+        const defaults = cvRulesDefaults(contract)
         expect(defaults.prompt).not.toBe('')
-        expect(blankDocument(defaults)).toEqual(profileDocumentSchema.parse({}))
+        expect(blankDocument(defaults)).toEqual(withDefaults(contract, contract, {}))
+        expect(validate(contract, contract, blankDocument(defaults))).toEqual([])
     })
 
     it('keeps blank CV rules when the schema cannot be read', () => {
@@ -375,8 +401,11 @@ describe('the blank document', () => {
     })
 
     it('has the sections and categories of the schema, in its order', () => {
-        expect(SECTIONS).toEqual(profileSections)
-        expect(CASE_CATEGORIES).toEqual(caseCategories)
+        expect(SECTIONS).toEqual(Object.keys(resolve(contract, contract).properties as Json))
+        const profileCase = resolve(contract, (resolve(contract, (contract.$defs as Json).ProfileCases) as Json).items)
+        expect(CASE_CATEGORIES).toEqual(
+            Object.keys(resolve(contract, (profileCase.properties as Json).categoryRatings).properties as Json),
+        )
     })
 
     it('counts what a section holds', () => {
@@ -387,22 +416,9 @@ describe('the blank document', () => {
     })
 })
 
-type Json = z.core.JSONSchema.BaseSchema
-
-/** The JSON Schema of the document; sections are `$ref`s into `$defs` (they have ids). */
-const jsonSchema = z.toJSONSchema(documentShape, {
-    io: 'input',
-}) as Json
-
-/** A node of it with `$ref` followed and "or null" dropped. */
-function resolved(schema: Json): Json {
-    let node = schema
-    while (typeof node.$ref === 'string') {
-        node = jsonSchema.$defs?.[node.$ref.replace('#/$defs/', '')] as Json
-    }
-    const option = node.anyOf?.find(item => (item as Json).type !== 'null')
-    return option ? resolved(option as Json) : node
-}
+/** A node of the contract with `$ref` followed. */
+const resolved = (schema: unknown): Json => resolve(contract, schema)
+const jsonSchema = contract
 
 /** Every key of the document a person can set, from the schema: lists and objects opened, down to the leaves. */
 function schemaLeaves(schema: Json, base: string, into: string[]) {
@@ -442,7 +458,8 @@ describe('the form spec', () => {
     it('offers exactly the options the schema allows', () => {
         const enumAt = (path: string[]) => {
             let node = resolved(jsonSchema)
-            for (const key of path) node = resolved((key === '[]' ? node.items : node.properties?.[key]) as Json)
+            for (const key of path)
+                node = resolved(key === '[]' ? node.items : (node.properties as Json | undefined)?.[key])
             return node.enum
         }
         expect(
@@ -576,21 +593,10 @@ describe('the form spec', () => {
             for (const [path, blank] of blanks(SECTION_FIELDS[section], [
                 section,
             ])) {
-                let schema: z.ZodType = documentShape
-                for (const key of path) {
-                    let inner = schema as unknown as {
-                        unwrap?: () => z.ZodType
-                        element?: z.ZodType
-                        shape?: Record<string, z.ZodType>
-                    }
-                    while (inner.unwrap && !inner.shape && !inner.element) inner = inner.unwrap() as never
-                    schema = (key === '[]' ? inner.element : inner.shape?.[key]) as z.ZodType
-                }
-                let list = schema as unknown as {
-                    unwrap?: () => z.ZodType
-                    element?: z.ZodType
-                }
-                while (list.unwrap && !list.element) list = list.unwrap() as never
+                let node = resolved(contract)
+                for (const key of path)
+                    node = resolved(key === '[]' ? node.items : (node.properties as Json | undefined)?.[key])
+                const item = node.items
                 const filled = fill(blank) as Record<string, unknown>
                 // Formats a placeholder cannot satisfy.
                 for (const [key, value] of Object.entries({
@@ -602,8 +608,7 @@ describe('the form spec', () => {
                     questionClass: 'motivation.company',
                 }))
                     if (key in filled && filled[key] === 'x1') filled[key] = value
-                const result = (list.element as z.ZodType).safeParse(filled)
-                expect(result.success ? [] : result.error.issues, path.join('.')).toEqual([])
+                expect(validate(contract, item, withDefaults(contract, item, filled)), path.join('.')).toEqual([])
             }
         }
     })

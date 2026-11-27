@@ -42,7 +42,7 @@ Without `ID_URL`, `ID_API_URL` and `SESSION_SECRET` the site has no accounts: pa
 | `pnpm test:e2e` | Playwright against the build and the mock API (run `pnpm build` first; browser: `pnpm exec playwright install chromium`) |
 | `pnpm test` | unit tests |
 | `pnpm lint` / `pnpm format` | Biome check / fix |
-| `pnpm api:types [source]` | regenerate `src/lib/api/schema.d.ts`; source is the argument, else `OPENAPI_URL`, else `e2e/mock-api/openapi.json`; `-- --check` fails if the file is stale |
+| `pnpm api:types [source]` | take the gateway's OpenAPI document (the argument or `OPENAPI_URL`: a file, `file://` or `http(s)://`) into `e2e/mock-api/openapi.json`, then regenerate `src/lib/api/schema.d.ts` from it; without a source only regenerate; `-- --check` fails if the file is stale |
 | `pnpm mock:api` | mock API (`PORT`, `MOCK_DELAY_MS`) |
 | `pnpm env:local` | create or update `.env.local` |
 
@@ -52,11 +52,11 @@ Without `ID_URL`, `ID_API_URL` and `SESSION_SECRET` the site has no accounts: pa
 |---|---|
 | The Profile screen: loading, the editor, saving, dialogs | `src/app/(private)/profile/page.tsx`, `_components/profile-screen.tsx` |
 | The editor's state (saved profile, draft, issues, open items) | `_components/editor-state.ts` |
-| Which control edits which field, all 13 sections | `src/lib/profile/form-spec.ts` |
+| Which control edits which field, all 15 sections | `src/lib/profile/form-spec.ts` |
 | Controls: text, number, month, select, switch, tags, repeatable items, ratings | `_components/fields.tsx`, `item-list.tsx`, `tag-input.tsx` |
 | Cases by employment, with filters | `_components/cases-section.tsx` |
 | Section navigation, problems, save bar, versions, import, master CV | `_components/section-nav.tsx`, `problems.tsx`, `save-bar.tsx`, `versions-sheet.tsx`, `import-dialog.tsx`, `master-cv-button.tsx` |
-| The document apart from React: paths, issues, diff, import, the schema copy | `src/lib/profile/` |
+| The document apart from React: paths, issues, diff, import, the JSON Schema reader | `src/lib/profile/` |
 | QueryClient: browser singleton, one per request on the server, devtools in dev only | `src/lib/query/`, `src/app/providers.tsx` |
 | Vacancies: the base with its filters, the quick add bar | `src/app/(private)/vacancies/page.tsx`, `_components/vacancy-base.tsx`, `vacancy-filters.tsx`, `quick-add.tsx` |
 | Adding vacancies: the form, a run's progress, a text for an item | `src/app/(private)/vacancies/add/_components/` (`add-screen.tsx`, `intake-form.tsx`, `intake-progress.tsx`, `attach-text-dialog.tsx`) |
@@ -116,7 +116,7 @@ The account is the one session cookie of every site under the domain (copied fro
 
 ## Profile
 
-`/profile` is the profile document as a form. The document has 13 sections (`person`, `career`, `employments`, `cases`, `skills`, `education`, `languages`, `summary`, `story`, `applicationFacts`, `answers`, `voice`, `settings`); the backend's schema is the contract, and a copy of it lives in `src/lib/profile/schema.ts`.
+`/profile` is the profile document as a form. The document has 15 sections (`person`, `career`, `employments`, `cases`, `skills`, `education`, `languages`, `summary`, `story`, `applicationFacts`, `answers`, `voice`, `settings`, `baseCv`, `cvRules`); the backend's schema is the contract, and the web holds no copy of it (D-180): its types come from the gateway's OpenAPI document, a save is checked by the backend, and the import checks a file by the JSON Schema the backend serves.
 
 - **Two panes.** The section is in the address (`?section=cases`), so a reload and Back keep it. On the left the sections, each with how much it holds, a badge with the number of problems the backend found in it and a dot when it has unsaved changes (a select on a narrow screen). On the right the form of the chosen section.
 - **Controls** come from `src/lib/profile/form-spec.ts`: text, multiline, number, month and date, a select for a closed list, a switch for yes/no, "not set / yes / no" for an optional yes/no, a tag input for a list of short strings, repeatable items with add, remove, move up and move down (short ones as rows, long ones as cards that open), nested lists. An optional object (the phone, a bullet quota) has a switch that adds and removes it. A removed item can be taken back from the toast for 10 seconds.
@@ -199,7 +199,7 @@ Readiness reports the API but does not require it (contract, kind web): with the
 
 ## Adding a request
 
-1. The API's OpenAPI document changed: copy it to `e2e/mock-api/openapi.json` (and update the mock), then `pnpm api:types` (or `OPENAPI_URL=<url> pnpm api:types` against a running API).
+1. The API's OpenAPI document changed: `pnpm api:types ../tailor-api-gateway/openapi.json` (or `OPENAPI_URL=<url> pnpm api:types` against a running gateway) keeps it as `e2e/mock-api/openapi.json` and regenerates the types; then update the mock where it serves the change.
 2. Response type in `src/lib/api/types.ts` (by path and status from `schema.d.ts`).
 3. In `src/lib/api/<resource>.ts`: endpoint (`api.request<T>(`${api.prefix}/<route>`)`), keys (`xxxKeys`), options (`queryOptions`), client as the first argument. A new first path segment also goes into `UPSTREAM_ROUTES` of `src/app/api/[...path]/route.ts`.
 4. Server: `await getServerQueryClient().query(xxxQueries.one(await serverApi())).catch(...)` and `HydrationBoundary`. Client: `useQuery(xxxQueries.one(browserApi))`.
@@ -223,7 +223,7 @@ A new field of the profile: AGENTS.md, "Conventions".
 | `APP_VERSION` | `dev` | at startup (`x-app-version` header) |
 | `LOG_LEVEL` | `info` | at startup |
 | `GTM_ID` | none | per request; Google Tag Manager container (`GTM-ABC1234`). Unset: no tag manager, and the CSP stays on this origin. It loads on every visit. The banner says so until "OK", which sets `nl_consent=true` for a year on the whole domain and does nothing else |
-| `OPENAPI_URL` | `e2e/mock-api/openapi.json` | by `pnpm api:types` only |
+| `OPENAPI_URL` | none: only regenerate from `e2e/mock-api/openapi.json` | by `pnpm api:types` only |
 
 ## Docker
 
@@ -264,7 +264,7 @@ The image follows the [service runtime contract](https://github.com/nick-lukashi
 - The pool is read in pages of 100, not the API's 200: with 200 the API gave the CV of only the first 100 rows of a page (stand, step 1.5).
 - A validation issue's code names only the family of the problem (`too_small` covers an empty field, a short text and a short list): the exact kind and its numbers still come from the English sentence, so a reworded sentence falls back to a general text for its code, or to the backend's text.
 - The pool is read whole and filtered in the browser: the API filters by status, group, fit and text only (no priority, base CV or flags) and gives no counts per value. Fine for a person's pool (hundreds of rows; at most 2000 are read).
-- The schema copy in `src/lib/profile/schema.ts` is kept in step with the backend by hand; the form follows the copy (a unit test), and the copy only decides what the import preview says, never whether a save goes.
+- The mock checks a save by the contract's JSON Schema (`src/lib/profile/json-schema.ts`) and plays the profile service's checks across sections (`e2e/mock-api/profile-checks.ts`); it words problems as the service does, but only the real service is the authority.
 - The day's list asks for 50 rows (`limit=50`); the rest is counted as more in the queue.
 - The funnel's chart shows applications only; the other figures are in the table and the totals.
 - One OG image, in English: link previews arrive without the locale cookie.

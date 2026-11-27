@@ -25,7 +25,6 @@ type Status = (typeof STATUSES)[number]
 type Group = 'A' | 'B' | 'C' | 'D'
 type Fit = 'strong' | 'partial' | 'weak'
 type Coverage = 'closed' | 'partial' | 'missing'
-type CvVariant = 'with_ai_only' | 'without_ai_only'
 
 type RedFlag = {
     /** `check`: something to ask before applying, not a reason against. */
@@ -87,7 +86,6 @@ type Row = {
     group: Group | null
     priority: number | null
     notes: string
-    cvVariant: CvVariant | null
     externalRef: string | null
     sameAs: string | null
     imported: {
@@ -641,7 +639,6 @@ function view(row: Row) {
         group: row.group,
         priority: row.priority,
         notes: row.notes,
-        cvVariant: row.cvVariant,
         externalRef: row.externalRef,
         sameAs: row.sameAs,
         vacancy: vacancy?.summary ?? null,
@@ -691,7 +688,6 @@ type SeedRow = {
     group: Group | null
     priority: number | null
     notes?: string
-    cvVariant?: CvVariant | null
     daysAgo: number
     plan?: Plan
     waiting?: boolean
@@ -721,7 +717,6 @@ function addRow(input: SeedRow): Row | null {
         group: input.group,
         priority: input.priority,
         notes: input.notes ?? '',
-        cvVariant: input.cvVariant ?? null,
         externalRef: null,
         sameAs: input.sameAsOf
             ? (rows.find(other => companyOf(other) === companyKey(input.sameAsOf))?.id ?? null)
@@ -759,7 +754,6 @@ export function resetPool() {
         status: 'applied',
         group: 'A',
         priority: 1,
-        cvVariant: 'without_ai_only',
         notes: 'Payments, EU time zones. The form asks for a work permit.',
         cvs: [
             2,
@@ -811,7 +805,6 @@ export function resetPool() {
         status: 'new',
         group: 'D',
         priority: 3,
-        cvVariant: 'without_ai_only',
         daysAgo: 6,
         stale: [
             'vacancy',
@@ -843,7 +836,6 @@ export function resetPool() {
         status: 'to_apply',
         group: 'B',
         priority: 1,
-        cvVariant: 'with_ai_only',
         notes: 'An AI product role: lead with the assistant cases.',
         daysAgo: 5,
         stale: [
@@ -888,7 +880,6 @@ export function resetPool() {
         status: 'rejected',
         group: 'C',
         priority: 3,
-        cvVariant: 'without_ai_only',
         daysAgo: 30,
         stale: [
             'cv',
@@ -932,7 +923,6 @@ export function resetPool() {
         status: 'new',
         group: 'B',
         priority: 2,
-        cvVariant: 'with_ai_only',
         daysAgo: 2,
     })
     addRow({
@@ -1062,7 +1052,7 @@ function update(row: Row, body: Body): Reply {
         })
     const show = (value: unknown) => (value === null || value === undefined ? null : String(value))
     let changed = false
-    const change = (key: 'status' | 'group' | 'priority' | 'notes' | 'cvVariant', kind: string) => {
+    const change = (key: 'status' | 'group' | 'priority' | 'notes', kind: string) => {
         const next = body[key]
         if (next === undefined || next === row[key]) return
         event(row, kind, key === 'notes' ? null : show(row[key]), key === 'notes' ? null : show(next))
@@ -1077,7 +1067,6 @@ function update(row: Row, body: Body): Reply {
     change('group', 'group')
     change('priority', 'priority')
     change('notes', 'notes')
-    change('cvVariant', 'cv')
     if (changed) {
         row.revision += 1
         row.updatedAt = now()
@@ -1236,7 +1225,6 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
             group: (input.group as Group) ?? null,
             priority: (input.priority as number) ?? null,
             notes: (input.notes as string) ?? '',
-            cvVariant: (input.cvVariant as CvVariant) ?? null,
             externalRef: null,
             sameAs: null,
             imported: null,

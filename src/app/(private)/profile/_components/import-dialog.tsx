@@ -10,14 +10,20 @@ import {
     DialogTitle,
 } from '@nick-lukashik/ui/dialog'
 import { Textarea } from '@nick-lukashik/ui/textarea'
+import { useQueryClient } from '@tanstack/react-query'
 import { XIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type ChangeEvent, useId, useRef, useState } from 'react'
+import { browserApi } from '@/lib/api/browser'
+import { profileQueries } from '@/lib/api/profile'
 import { type ProfileDocument } from '@/lib/api/types'
 import { SECTIONS } from '@/lib/profile/document'
 import { type ImportError, type ImportPlan, parseImport, planImport } from '@/lib/profile/import'
 import { type Issue } from '@/lib/profile/issues'
 import { cn } from '@/lib/utils'
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value)
 
 /** The /api proxy's cap: a larger document cannot be saved anyway. */
 const MAX_BYTES = 1024 * 1024
@@ -56,6 +62,7 @@ export function ImportDialog({
     const [text, setText] = useState('')
     const [fileName, setFileName] = useState<string | null>(null)
     const [checked, setChecked] = useState<Checked | null>(null)
+    const queryClient = useQueryClient()
     const [checking, setChecking] = useState(false)
 
     const check = async (source: string) => {
@@ -81,9 +88,13 @@ export function ImportDialog({
         }
         setChecking(true)
         try {
-            // Zod, loaded only here: the defaults the backend would fill in, so "no changes" is true.
-            const { normalizeImport } = await import('@/lib/profile/normalize')
-            const normalized = normalizeImport(parsed.value)
+            // The backend's JSON Schema, read only here: the defaults it would fill in, so "no changes" is
+            // true, and what it would refuse. Without it the save still says what is wrong.
+            const [{ normalizeImport }, schema] = await Promise.all([
+                import('@/lib/profile/normalize'),
+                queryClient.query(profileQueries.schema(browserApi)).catch(() => null),
+            ])
+            const normalized = normalizeImport(parsed.value, isRecord(schema) ? schema : null)
             setChecked({
                 kind: 'plan',
                 plan: planImport(current, normalized.value),

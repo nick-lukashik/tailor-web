@@ -36,7 +36,7 @@ export function AddToPool({ vacancyId, name, className }: { vacancyId: string; n
                 group: null,
                 priority: null,
                 notes: '',
-                cvVariant: null,
+                countInFunnel: true,
             }),
         onSuccess: application => {
             void queryClient.invalidateQueries({

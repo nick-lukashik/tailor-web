@@ -1303,7 +1303,6 @@
             "rereadFor": "Read again: {source}",
             "reparse": "Parse again",
             "reparseFor": "Parse again: {source}",
-            "skipped": "{count, plural, one {# entry of the file had neither a link nor a text and was skipped.} other {# entries of the file had neither a link nor a text and were skipped.}}",
             "requirements": "{count, plural, one {# requirement found} other {# requirements found}}",
             "duplicateOf": "Already in the base: <link>{name}</link>",
             "untitled": "No title"
@@ -1491,11 +1490,6 @@
             "no": "No flags"
         },
         "checks": "{count, plural, one {# to check} other {# to check}}",
-        "cvVariants": {
-            "with_ai_only": "With the AI part",
-            "without_ai_only": "Without the AI part",
-            "none": "Not chosen"
-        },
         "vacancyStates": {
             "ready": "In the base",
             "waiting": "Waits for its vacancy",
@@ -1793,8 +1787,8 @@
                 },
                 "fit": "{builds, plural, one {Fitted in # build} other {Fitted in # builds}}; the last page is {fill} full.",
                 "nearMiss": "It only just fitted.",
-                "extras": "Spare cases added to fill the page: {cases}.",
-                "noExtras": "{count, plural, =0 {No spare cases were needed.} one {# spare case was offered; none was needed.} other {# spare cases were offered; none was needed.}}",
+                "dropped": "Cases left out to fit the pages: {cases}.",
+                "offered": "{count, plural, =0 {No case was offered to fill the last page.} one {# case was offered to fill the last page.} other {# cases were offered to fill the last page.}}",
                 "noFit": "No fit report for this version."
             }
         },

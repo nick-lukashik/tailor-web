@@ -22,7 +22,6 @@ const row = (id: string, patch: Partial<PoolItem> = {}): PoolItem =>
         group: null,
         priority: null,
         notes: '',
-        cvVariant: null,
         externalRef: null,
         sameAs: null,
         vacancy: null,
@@ -72,7 +71,6 @@ const rows = [
         group: 'A',
         priority: 2,
         match: match('strong', 1),
-        cvVariant: 'with_ai_only',
         createdAt: '2026-01-03T00:00:00.000Z',
     }),
     row('b', {

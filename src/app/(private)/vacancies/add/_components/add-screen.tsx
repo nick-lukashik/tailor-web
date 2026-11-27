@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
-import { useState } from 'react'
 import { browserApi } from '@/lib/api/browser'
 import { vacancyKeys, vacancyQueries } from '@/lib/api/vacancies'
 import { cn } from '@/lib/utils'
@@ -24,10 +23,6 @@ export function AddScreen() {
     const queryClient = useQueryClient()
     const runId = params.get(RUN_PARAM)
     const runs = useQuery(vacancyQueries.runs(browserApi))
-    const [skipped, setSkipped] = useState<{
-        run: string
-        count: number
-    } | null>(null)
 
     return (
         <div className="grid gap-10">
@@ -35,14 +30,6 @@ export function AddScreen() {
                 <IntakeForm
                     onStarted={progress => {
                         queryClient.setQueryData(vacancyKeys.run(progress.run.id), progress)
-                        setSkipped(
-                            progress.skipped
-                                ? {
-                                      run: progress.run.id,
-                                      count: progress.skipped,
-                                  }
-                                : null,
-                        )
                         const url = new URL(window.location.href)
                         url.searchParams.set(RUN_PARAM, progress.run.id)
                         window.history.pushState(null, '', url)
@@ -97,12 +84,7 @@ export function AddScreen() {
                     {runs.isError && <p className="text-sm text-muted-foreground">{t('runsFailed')}</p>}
                 </section>
             </div>
-            {runId && (
-                <IntakeProgressView
-                    runId={runId}
-                    skipped={skipped?.run === runId ? skipped.count : undefined}
-                />
-            )}
+            {runId && <IntakeProgressView runId={runId} />}
         </div>
     )
 }
