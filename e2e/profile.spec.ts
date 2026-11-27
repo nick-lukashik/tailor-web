@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { type Locator, type Page } from '@playwright/test'
 import { SECTIONS, type Section } from '../src/lib/profile/document'
-import { en, expect, mockApi, ru, test } from './fixtures'
+import { animationsDone, en, expect, mockApi, ru, test } from './fixtures'
 
 // The Profile screen against the mock's seed (e2e/mock-api/seed.ts): Alex Example,
 // two employments (Acme Print, Botlab), five cases, saved three times.
@@ -51,14 +51,16 @@ const saveBar = (page: Page) =>
     })
 const save = (page: Page) => button(saveBar(page), text.save.save).click()
 const savedToast = (page: Page, version: number) => page.getByText(`Saved: version ${version}`)
-const axe = async (page: Page) =>
-    (
+const axe = async (page: Page) => {
+    await animationsDone(page)
+    return (
         await new AxeBuilder({
             page,
         })
             .withTags(WCAG)
             .analyze()
     ).violations
+}
 
 test.describe('profile: the form', () => {
     test('shows the saved profile: sections with counts, the person, the version', async ({ page }) => {

@@ -1,8 +1,23 @@
-import { test as base, expect } from '@playwright/test'
+import { test as base, expect, type Page } from '@playwright/test'
 import en from '../src/i18n/messages/en.json' with { type: 'json' }
 import ru from '../src/i18n/messages/ru.json' with { type: 'json' }
 import { type Profile } from '../src/lib/api/types'
 import { API_DOWN_PORT, GTM_PORT, MOCK_API_PORT } from './servers'
+
+/**
+ * Waits for the page's finite animations (a dialog or a toast coming in) to end,
+ * so axe reads the colours they end with, not a frame halfway.
+ */
+export async function animationsDone(page: Page) {
+    await page.evaluate(() =>
+        Promise.all(
+            document
+                .getAnimations()
+                .filter(animation => animation.effect?.getTiming().iterations !== Number.POSITIVE_INFINITY)
+                .map(animation => animation.finished.catch(() => undefined)),
+        ),
+    )
+}
 
 /** UI strings come from the catalogs, so a copy change does not break tests. */
 export { en, ru }
