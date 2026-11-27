@@ -13,6 +13,7 @@ import { poolApi, poolKeys } from '@/lib/api/pool'
 import { type ApplicationView, type Match, type MatchRequirement, type MatchResult } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
 import { FitBadge } from '../../_components/pool-badges'
+import { StaleMark } from '../../_components/stale'
 import { Block } from './application-screen'
 import { useProfileNames } from './profile-names'
 
@@ -98,12 +99,15 @@ export function MatchView({ view }: { view: ApplicationView }) {
             className="grid gap-6"
         >
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2
-                    id="match-title"
-                    className="display text-3xl"
-                >
-                    {t('title')}
-                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                    <h2
+                        id="match-title"
+                        className="display text-3xl"
+                    >
+                        {t('title')}
+                    </h2>
+                    {view.stale?.match && <StaleMark />}
+                </div>
                 {runButton}
             </div>
             <p

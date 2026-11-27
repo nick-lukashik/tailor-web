@@ -49,6 +49,8 @@ export type PackContext = {
     matchId: string | null
     cvId: string | null
     cvUrl: string | null
+    /** The newest pack was made by older rules than today's. */
+    stale: boolean
 }
 
 const STEPS = [
@@ -185,7 +187,7 @@ function textsFor(context: PackContext): Record<TextKind, string> {
     }
 }
 
-function start(context: PackContext, at = now()): PackRun {
+export function start(context: PackContext, at = now()): PackRun {
     const list = packs.get(context.applicationId) ?? []
     const run: PackRun = {
         id: randomUUID(),
@@ -275,7 +277,7 @@ function packView(context: PackContext, run: PackRun) {
               }
             : null,
         origin: 'person',
-        stale: false,
+        stale: context.stale && run === packs.get(context.applicationId)?.at(-1),
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
         editedAt: run.editedAt,

@@ -3653,6 +3653,122 @@
                 "tags": ["pool"]
             }
         },
+        "/api/v1/pool/rebuild": {
+            "post": {
+                "description": "Up to 100 applications. With `onlyStale` (default) only the parts built by older rules. An application sent or later is always skipped (D-175), one without a vacancy too. A part built from a part started now (a CV of a new match) is in `later`. 404 when an id is not the caller’s application.",
+                "operationId": "PoolController_rebuild_v1",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Rebuild"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RebuildResult"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed (VALIDATION_FAILED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No valid access token, or no service token on an internal route (UNAUTHORIZED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the tailor role (FORBIDDEN)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found (NOT_FOUND)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Not in a state that allows this, or based on a version that is no longer current (CONFLICT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error (INTERNAL)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "Request over its budget, 10 s unless the route says otherwise (TIMEOUT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Build applications anew by today’s rules",
+                "tags": ["pool"]
+            }
+        },
         "/api/v1/pool/applied-before": {
             "get": {
                 "operationId": "PoolController_appliedBefore_v1",
@@ -4109,6 +4225,131 @@
                     }
                 ],
                 "summary": "Match (or match again) the application’s vacancy with the caller’s current profile",
+                "tags": ["pool"]
+            }
+        },
+        "/api/v1/pool/{id}/rebuild": {
+            "post": {
+                "description": "Sent or later is skipped (D-175).",
+                "operationId": "PoolController_rebuildOne_v1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RebuildOne"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RebuildResult"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed (VALIDATION_FAILED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No valid access token, or no service token on an internal route (UNAUTHORIZED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the tailor role (FORBIDDEN)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found (NOT_FOUND)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Not in a state that allows this, or based on a version that is no longer current (CONFLICT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error (INTERNAL)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "Request over its budget, 10 s unless the route says otherwise (TIMEOUT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Build one application anew by today’s rules, as `POST /pool/rebuild` does for many",
                 "tags": ["pool"]
             }
         },
@@ -11990,6 +12231,158 @@
                 "required": ["vacancy", "match", "cv", "materials"],
                 "additionalProperties": false,
                 "description": "Built by older rules than today's (D-175): a prompt or format version older than the current one; for the vacancy, its parse is older or a newer parse exists."
+            },
+            "Rebuild": {
+                "type": "object",
+                "properties": {
+                    "applicationIds": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 100,
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    "parts": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": ["vacancy", "match", "cv", "materials"]
+                        },
+                        "minItems": 1,
+                        "default": ["vacancy", "match", "cv", "materials"],
+                        "description": "What to build anew: the vacancy's parse, the match, the CV, the materials (answers and letters). By default all."
+                    },
+                    "onlyStale": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "`true` (default): only the parts built by older rules than today's."
+                    }
+                },
+                "required": ["applicationIds", "parts", "onlyStale"],
+                "additionalProperties": false
+            },
+            "RebuildOne": {
+                "type": "object",
+                "properties": {
+                    "parts": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": ["vacancy", "match", "cv", "materials"]
+                        },
+                        "minItems": 1,
+                        "default": ["vacancy", "match", "cv", "materials"],
+                        "description": "What to build anew: the vacancy's parse, the match, the CV, the materials (answers and letters). By default all."
+                    },
+                    "onlyStale": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "`true` (default): only the parts built by older rules than today's."
+                    }
+                },
+                "required": ["parts", "onlyStale"],
+                "additionalProperties": false
+            },
+            "RebuildResult": {
+                "type": "object",
+                "properties": {
+                    "started": {
+                        "description": "What was started now, per application.",
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "applicationId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "parts": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": ["vacancy", "match", "cv", "materials"]
+                                    }
+                                }
+                            },
+                            "required": ["applicationId", "parts"],
+                            "additionalProperties": false
+                        }
+                    },
+                    "later": {
+                        "description": "Parts that wait for a part started now (a CV for its new match): rebuild them once `after` is done.",
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "applicationId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "parts": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": ["vacancy", "match", "cv", "materials"]
+                                    }
+                                },
+                                "after": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": ["vacancy", "match", "cv", "materials"]
+                                    }
+                                }
+                            },
+                            "required": ["applicationId", "parts", "after"],
+                            "additionalProperties": false
+                        }
+                    },
+                    "skipped": {
+                        "description": "Not touched: sent or later (D-175), nothing built by older rules, or no vacancy yet.",
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "applicationId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "reason": {
+                                    "type": "string",
+                                    "enum": ["sent", "not_stale", "no_vacancy"]
+                                }
+                            },
+                            "required": ["applicationId", "reason"],
+                            "additionalProperties": false
+                        }
+                    },
+                    "failed": {
+                        "description": "A part its service refused or could not start, with the service's error code.",
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "applicationId": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "part": {
+                                    "type": "string",
+                                    "enum": ["vacancy", "match", "cv", "materials"]
+                                },
+                                "code": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": ["applicationId", "part", "code"],
+                            "additionalProperties": false
+                        }
+                    }
+                },
+                "required": ["started", "later", "skipped", "failed"],
+                "additionalProperties": false
             }
         }
     }

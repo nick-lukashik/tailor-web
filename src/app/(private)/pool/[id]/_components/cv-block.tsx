@@ -13,6 +13,7 @@ import { isApiError } from '@/lib/api/errors'
 import { cvFileUrl, cvMoving, cvPreviewUrl, poolApi, poolKeys, poolQueries } from '@/lib/api/pool'
 import { type ApplicationView, type Cv } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
+import { StaleMark } from '../../_components/stale'
 import { Compare } from './cv-compare'
 import { CvReport } from './cv-report'
 
@@ -93,12 +94,15 @@ export function CvBlock({ view }: { view: ApplicationView }) {
             className="grid gap-5"
         >
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2
-                    id="cv-title"
-                    className="display text-3xl"
-                >
-                    {t('title')}
-                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                    <h2
+                        id="cv-title"
+                        className="display text-3xl"
+                    >
+                        {t('title')}
+                    </h2>
+                    {view.stale?.cv && <StaleMark />}
+                </div>
                 <Button
                     type="button"
                     variant={cv ? 'outline' : 'default'}

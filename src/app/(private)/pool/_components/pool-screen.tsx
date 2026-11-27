@@ -6,7 +6,7 @@ import { Input } from '@nick-lukashik/ui/input'
 import { NativeSelect, NativeSelectOption } from '@nick-lukashik/ui/native-select'
 import { Skeleton } from '@nick-lukashik/ui/skeleton'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2Icon, SlidersHorizontalIcon, TriangleAlertIcon } from 'lucide-react'
+import { Loader2Icon, RotateCwIcon, SlidersHorizontalIcon, TriangleAlertIcon } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
@@ -14,7 +14,7 @@ import { useEffect, useId, useState } from 'react'
 import { toast } from 'sonner'
 import { browserApi } from '@/lib/api/browser'
 import { cvMoving, poolApi, poolKeys, poolQueries } from '@/lib/api/pool'
-import { type ApplicationStatus, type CvSummary, type PoolItem } from '@/lib/api/types'
+import { type ApplicationStatus, type CvSummary, type PoolItem, type RebuildResult } from '@/lib/api/types'
 import {
     activePoolCount,
     applyPoolFilters,
@@ -31,10 +31,12 @@ import {
     toggleValue,
     valuesOf,
 } from '@/lib/pool/filters'
+import { batches, REBUILD_PARTS, rebuildable, summarize } from '@/lib/pool/rebuild'
 import { cn } from '@/lib/utils'
 import { usePlace } from '../../vacancies/_components/vacancy-facts'
 import { FitBadge, GroupBadge, StatusBadge } from './pool-badges'
 import { ReadinessBadges } from './readiness'
+import { StaleBadge, useRebuildLines } from './stale'
 
 const SEARCH_DELAY_MS = 350
 /** Rows shown before "Show more". */
@@ -63,6 +65,7 @@ const PANEL_KEYS = [
     'baseCv',
     'flags',
     'hasCv',
+    'stale',
     'vacancy',
 ] as const satisfies readonly SetKey[]
 
@@ -283,6 +286,40 @@ export function PoolScreen() {
         },
     })
 
+    // Rebuild of the ticked rows by today's rules (D-175): the gateway skips sent ones and says so.
+    const rebuildLines = useRebuildLines()
+    const [rebuildSaid, setRebuildSaid] = useState<string[] | null>(null)
+    const rebuild = useMutation({
+        mutationKey: [
+            ...poolKeys.all,
+            'rebuild',
+        ],
+        mutationFn: async (targets: PoolItem[]) => {
+            const results: RebuildResult[] = []
+            for (const ids of batches(targets.map(row => row.id)))
+                results.push(
+                    await poolApi.rebuild(browserApi, {
+                        applicationIds: ids,
+                        parts: [
+                            ...REBUILD_PARTS,
+                        ],
+                        onlyStale: true,
+                    }),
+                )
+            return summarize(results)
+        },
+        onSuccess: summary => {
+            const said = rebuildLines(summary)
+            setRebuildSaid(said)
+            if (summary.failed > 0) toast.error(said.join(' '))
+            else toast.success(said.join(' '))
+            void queryClient.invalidateQueries({
+                queryKey: poolKeys.all,
+            })
+        },
+        onError: () => toast.error(t('rebuild.error')),
+    })
+
     if (pool.isPending)
         return (
             <div className="grid gap-3">
@@ -480,6 +517,30 @@ export function PoolScreen() {
                             </label>
                         )}
                     </div>
+                    {rebuildSaid && (
+                        <section
+                            aria-label={t('rebuild.resultLabel')}
+                            className="flex flex-wrap items-start justify-between gap-3 border border-warn/40 bg-warn-soft px-4 py-3"
+                        >
+                            <div
+                                role="status"
+                                className="grid gap-0.5 text-sm"
+                            >
+                                {rebuildSaid.map(line => (
+                                    <p key={line}>{line}</p>
+                                ))}
+                            </div>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setRebuildSaid(null)}
+                                className="h-11"
+                            >
+                                {t('rebuild.dismiss')}
+                            </Button>
+                        </section>
+                    )}
                     {rows.length === 0 ? (
                         <div className="grid justify-items-start gap-3 border border-dashed border-line p-5">
                             <p className="text-sm">{t('list.nothingFound')}</p>
@@ -607,6 +668,28 @@ export function PoolScreen() {
                     </Button>
                     <Button
                         type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={rebuild.isPending}
+                        aria-busy={rebuild.isPending || undefined}
+                        onClick={() => rebuild.mutate(selected)}
+                        className="h-11"
+                    >
+                        {rebuild.isPending ? (
+                            <Loader2Icon
+                                aria-hidden="true"
+                                className="animate-spin motion-reduce:animate-none"
+                            />
+                        ) : (
+                            <RotateCwIcon aria-hidden="true" />
+                        )}
+                        {t('rebuild.bulk', {
+                            // Sent rows and rows with nothing stale are sent too: the gateway says why it skips them.
+                            count: selected.filter(rebuildable).length,
+                        })}
+                    </Button>
+                    <Button
+                        type="button"
                         variant="ghost"
                         size="sm"
                         onClick={() => setTicked(new Set())}
@@ -643,6 +726,8 @@ function valueLabel(t: Translate, key: SetKey, value: string): string {
             return t(`flagsFilter.${value as 'yes'}`)
         case 'hasCv':
             return t(`hasCvs.${value as 'yes'}`)
+        case 'stale':
+            return t(`staleValues.${value as 'yes'}`)
         case 'vacancy':
             return t(`vacancyStates.${value as 'ready'}`)
     }
@@ -747,6 +832,7 @@ function PoolRow({ row, ticked, onTick }: { row: PoolItem; ticked: boolean; onTi
                             })}
                         </Badge>
                     )}
+                    <StaleBadge stale={row.stale} />
                     {row.sameAs && <Badge variant="secondary">{t('vacancyStates.same')}</Badge>}
                     {/* A CV being made says its stage; the readiness below says what is ready to send. */}
                     {row.cv && (!row.readiness || cvMoving(row.cv)) && <CvState cv={row.cv} />}

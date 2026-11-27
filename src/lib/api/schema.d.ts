@@ -550,6 +550,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pool/rebuild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Build applications anew by today’s rules
+         * @description Up to 100 applications. With `onlyStale` (default) only the parts built by older rules. An application sent or later is always skipped (D-175), one without a vacancy too. A part built from a part started now (a CV of a new match) is in `later`. 404 when an id is not the caller’s application.
+         */
+        post: operations["PoolController_rebuild_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pool/applied-before": {
         parameters: {
             query?: never;
@@ -605,6 +625,26 @@ export interface paths {
          * @description One model call, unless a match of the same profile and vacancy versions exists (`force: true` makes a new one). 409 while the application has no vacancy. Follow it at `GET /pool/{id}`.
          */
         post: operations["PoolController_match_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/{id}/rebuild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Build one application anew by today’s rules, as `POST /pool/rebuild` does for many
+         * @description Sent or later is skipped (D-175).
+         */
+        post: operations["PoolController_rebuildOne_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2487,6 +2527,71 @@ export interface components {
             match: boolean;
             cv: boolean;
             materials: boolean;
+        };
+        Rebuild: {
+            applicationIds: string[];
+            /**
+             * @description What to build anew: the vacancy's parse, the match, the CV, the materials (answers and letters). By default all.
+             * @default [
+             *       "vacancy",
+             *       "match",
+             *       "cv",
+             *       "materials"
+             *     ]
+             */
+            parts: ("vacancy" | "match" | "cv" | "materials")[];
+            /**
+             * @description `true` (default): only the parts built by older rules than today's.
+             * @default true
+             */
+            onlyStale: boolean;
+        };
+        RebuildOne: {
+            /**
+             * @description What to build anew: the vacancy's parse, the match, the CV, the materials (answers and letters). By default all.
+             * @default [
+             *       "vacancy",
+             *       "match",
+             *       "cv",
+             *       "materials"
+             *     ]
+             */
+            parts: ("vacancy" | "match" | "cv" | "materials")[];
+            /**
+             * @description `true` (default): only the parts built by older rules than today's.
+             * @default true
+             */
+            onlyStale: boolean;
+        };
+        RebuildResult: {
+            /** @description What was started now, per application. */
+            started: {
+                /** Format: uuid */
+                applicationId: string;
+                parts: ("vacancy" | "match" | "cv" | "materials")[];
+            }[];
+            /** @description Parts that wait for a part started now (a CV for its new match): rebuild them once `after` is done. */
+            later: {
+                /** Format: uuid */
+                applicationId: string;
+                parts: ("vacancy" | "match" | "cv" | "materials")[];
+                after: ("vacancy" | "match" | "cv" | "materials")[];
+            }[];
+            /** @description Not touched: sent or later (D-175), nothing built by older rules, or no vacancy yet. */
+            skipped: {
+                /** Format: uuid */
+                applicationId: string;
+                /** @enum {string} */
+                reason: "sent" | "not_stale" | "no_vacancy";
+            }[];
+            /** @description A part its service refused or could not start, with the service's error code. */
+            failed: {
+                /** Format: uuid */
+                applicationId: string;
+                /** @enum {string} */
+                part: "vacancy" | "match" | "cv" | "materials";
+                code: string;
+            }[];
         };
     };
     responses: never;
@@ -5201,6 +5306,101 @@ export interface operations {
             };
         };
     };
+    PoolController_rebuild_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Rebuild"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RebuildResult"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not in a state that allows this, or based on a version that is no longer current (CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     PoolController_appliedBefore_v1: {
         parameters: {
             query?: {
@@ -5479,6 +5679,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Match"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not in a state that allows this, or based on a version that is no longer current (CONFLICT) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PoolController_rebuildOne_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RebuildOne"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RebuildResult"];
                 };
             };
             /** @description Validation failed (VALIDATION_FAILED) */

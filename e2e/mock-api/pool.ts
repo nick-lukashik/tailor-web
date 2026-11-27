@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto'
 import { type AgendaRow, handleAgenda, type PoolAccess, quietInterviews, recordsOf, resetAgenda } from './agenda.ts'
 import { pdfOf, pngOf } from './files.ts'
-import { type PackContext, packRoute, packState, resetPacks, seedPack } from './packs.ts'
+import { type PackContext, packRoute, packState, resetPacks, seedPack, start as startPack } from './packs.ts'
 import { needsTextItems, type Reply, seededVacancy, seedNeedsText, vacancyForPool } from './vacancies.ts'
 
 const STATUSES = [
@@ -104,7 +104,18 @@ type Row = {
     history: Event[]
     matches: MatchRun[]
     cvs: CvRun[]
+    /** The parts built by older rules than today's (D-175); a rebuild clears them. */
+    stale: Set<Part>
 }
+
+/** The parts of an application that can be built anew. */
+const PARTS = [
+    'vacancy',
+    'match',
+    'cv',
+    'materials',
+] as const
+type Part = (typeof PARTS)[number]
 
 const PERSON = '00000000-0000-7000-8000-000000000001'
 const PROFILE_VERSION = 3
@@ -286,7 +297,7 @@ function matchView(run: MatchRun) {
         result,
         reusedFrom: null,
         origin: 'person',
-        stale: false,
+        stale: rows.find(row => row.id === run.applicationId)?.stale.has('match') ?? false,
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
     }
@@ -539,7 +550,7 @@ function cvView(row: Row, run: CvRun) {
             : null,
         report: ready ? cvReportOf(run) : null,
         origin: 'person',
-        stale: false,
+        stale: row.stale.has('cv') && run === newestReadyCv(row),
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
     }
@@ -611,14 +622,13 @@ function readinessOf(row: Row) {
 }
 
 /** What of the application was built by older rules than today's (D-175). */
-function staleOf(_row: Row) {
-    return {
-        vacancy: false,
-        match: false,
-        cv: false,
-        materials: false,
-    }
-}
+const staleOf = (row: Row) =>
+    Object.fromEntries(
+        PARTS.map(part => [
+            part,
+            row.stale.has(part),
+        ]),
+    ) as Record<Part, boolean>
 
 function view(row: Row) {
     const vacancy = row.vacancyId ? vacancyForPool(row.vacancyId) : null
@@ -688,6 +698,8 @@ type SeedRow = {
     sameAsOf?: string
     /** Ready CV versions, by the profile version each was made from. */
     cvs?: number[]
+    /** Built by older rules than today's. */
+    stale?: Part[]
     history?: [
         string,
         string | null,
@@ -723,6 +735,7 @@ function addRow(input: SeedRow): Row | null {
         history: [],
         matches: [],
         cvs: [],
+        stale: new Set(input.stale),
     }
     event(row, 'created', null, 'new', PERSON, at)
     if (row.sameAs) event(row, 'same_as', null, row.sameAs, null, at)
@@ -753,6 +766,10 @@ export function resetPool() {
             3,
         ],
         daysAgo: 8,
+        stale: [
+            'cv',
+            'materials',
+        ],
         plan: {
             coverage: [
                 'closed',
@@ -796,6 +813,10 @@ export function resetPool() {
         priority: 3,
         cvVariant: 'without_ai_only',
         daysAgo: 6,
+        stale: [
+            'vacancy',
+            'match',
+        ],
         plan: {
             coverage: [
                 'closed',
@@ -824,6 +845,9 @@ export function resetPool() {
         cvVariant: 'with_ai_only',
         notes: 'An AI product role: lead with the assistant cases.',
         daysAgo: 5,
+        stale: [
+            'match',
+        ],
         plan: {
             coverage: [
                 'closed',
@@ -865,6 +889,9 @@ export function resetPool() {
         priority: 3,
         cvVariant: 'without_ai_only',
         daysAgo: 30,
+        stale: [
+            'cv',
+        ],
         plan: {
             coverage: [
                 'missing',
@@ -1060,6 +1087,116 @@ function update(row: Row, body: Body): Reply {
     }
 }
 
+const SENT: Status[] = [
+    'applied',
+    'hr',
+    'tech',
+    'final',
+    'offer',
+    'rejected',
+    'ghosted',
+]
+
+type RebuildResult = {
+    started: {
+        applicationId: string
+        parts: Part[]
+    }[]
+    later: {
+        applicationId: string
+        parts: Part[]
+        after: Part[]
+    }[]
+    skipped: {
+        applicationId: string
+        reason: 'sent' | 'not_stale' | 'no_vacancy'
+    }[]
+    failed: {
+        applicationId: string
+        part: Part
+        code: string
+    }[]
+}
+
+/**
+ * Builds the parts of an application anew by today's rules (D-175), as the gateway does: never a sent
+ * one, only the stale parts unless told otherwise; a part made from one started now waits for it.
+ */
+function rebuildRow(row: Row, parts: Part[], onlyStale: boolean, into: RebuildResult) {
+    if (SENT.includes(row.status))
+        return into.skipped.push({
+            applicationId: row.id,
+            reason: 'sent',
+        })
+    if (!row.vacancyId)
+        return into.skipped.push({
+            applicationId: row.id,
+            reason: 'no_vacancy',
+        })
+    const wanted = parts.filter(part => !onlyStale || row.stale.has(part))
+    if (wanted.length === 0)
+        return into.skipped.push({
+            applicationId: row.id,
+            reason: 'not_stale',
+        })
+    const startNow: Part[] = []
+    const later: Part[] = []
+    for (const part of PARTS.filter(part => wanted.includes(part))) {
+        // A CV waits for a new match, the materials for a new CV.
+        const source = part === 'cv' ? 'match' : part === 'materials' ? 'cv' : null
+        if (source && startNow.includes(source)) later.push(part)
+        else startNow.push(part)
+    }
+    for (const part of startNow) {
+        row.stale.delete(part)
+        if (part === 'match') startMatch(row)
+        if (part === 'cv' && latestDone(row)) startCv(row)
+        if (part === 'materials') startPack(packContext(row))
+    }
+    into.started.push({
+        applicationId: row.id,
+        parts: startNow,
+    })
+    if (later.length > 0)
+        into.later.push({
+            applicationId: row.id,
+            parts: later,
+            after: startNow.filter(part => part === 'match' || part === 'cv'),
+        })
+}
+
+function rebuild(ids: unknown, body: Body): Reply {
+    const list = Array.isArray(ids) ? ids : []
+    if (list.length === 0 || list.length > 100)
+        return fail(400, 'VALIDATION_FAILED', 'Request validation failed', {
+            details: [
+                {
+                    path: 'applicationIds',
+                    message: 'From 1 to 100 applications',
+                },
+            ],
+        })
+    const parts = Array.isArray(body.parts)
+        ? (body.parts as Part[])
+        : [
+              ...PARTS,
+          ]
+    const onlyStale = body.onlyStale !== false
+    const found = list.map(id => rows.find(row => row.id === id))
+    if (found.some(row => !row)) return fail(404, 'NOT_FOUND', 'Application not found')
+    const result: RebuildResult = {
+        started: [],
+        later: [],
+        skipped: [],
+        failed: [],
+    }
+    for (const row of found as Row[]) rebuildRow(row, parts, onlyStale, result)
+    return {
+        status: 200,
+        body: result,
+    }
+}
+
 /** The answer to a pool route of the gateway (`path` without `/api/v1`), or null when it is not one. */
 export function handlePool(method: string, path: string, query: URLSearchParams, body: unknown): Reply | null {
     if (!path.startsWith('/pool')) return null
@@ -1067,6 +1204,18 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
     const agenda = handleAgenda(method, path, query, input, poolAccess, needsText)
     if (agenda) return agenda
     if (method === 'GET' && path === '/pool') return listReply(query)
+    if (method === 'POST' && path === '/pool/rebuild') return rebuild(input.applicationIds, input)
+    const rebuildOne = /^\/pool\/([^/]+)\/rebuild$/.exec(path)
+    if (method === 'POST' && rebuildOne) {
+        const id = decodeURIComponent(rebuildOne[1] ?? '')
+        if (!rows.some(row => row.id === id)) return fail(404, 'NOT_FOUND', 'Application not found')
+        return rebuild(
+            [
+                id,
+            ],
+            input,
+        )
+    }
     if (method === 'POST' && path === '/pool') {
         const vacancyId = typeof input.vacancyId === 'string' ? input.vacancyId : ''
         const vacancy = vacancyForPool(vacancyId)
@@ -1098,6 +1247,7 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
             history: [],
             matches: [],
             cvs: [],
+            stale: new Set(),
         }
         event(row, 'created', null, row.status, PERSON, at)
         startMatch(row)
@@ -1238,6 +1388,7 @@ function packContext(row: Row): PackContext {
         matchId: latestDone(row)?.id ?? null,
         cvId: cv?.id ?? null,
         cvUrl: cv ? `${CV_PUBLIC}/${row.id}/${fileName(row)}` : null,
+        stale: row.stale.has('materials'),
     }
 }
 
