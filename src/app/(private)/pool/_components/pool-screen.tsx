@@ -332,13 +332,6 @@ export function PoolScreen() {
                     >
                         <Link href="/vacancies">{t('list.toBase')}</Link>
                     </Button>
-                    <Button
-                        asChild
-                        size="sm"
-                        variant="outline"
-                    >
-                        <Link href="/pool/import">{t('importLink')}</Link>
-                    </Button>
                 </div>
             </div>
         )

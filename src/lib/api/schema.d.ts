@@ -114,26 +114,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/vacancies/intake/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Add the vacancies of a JSON file of the old format
-         * @description `file` is the parsed JSON: a list of vacancies, `{ items }`, `{ vacancies }` or one vacancy; each has `url` (or `link`) and `text` (or `rawText`). Other fields are ignored; entries with neither are skipped and counted.
-         */
-        post: operations["IntakeController_import_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/vacancies/intake/items/{rawId}": {
         parameters: {
             query?: never;
@@ -509,26 +489,6 @@ export interface paths {
         patch: operations["AgendaController_updateTask_v1"];
         trace?: never;
     };
-    "/api/v1/pool/import/sheets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Import the owner’s sheets «Воронка», «Собеседования», «Почта: тесты и интервью»
-         * @description Funnel rows by period (a second import replaces their figures), interviews by company (a company with no application makes one with no vacancy, and the application moves on to the stage), tasks to the one applied application of their company or on their own. Rows imported before are kept. «Скинуть описание» is `GET /pool/needs-text`.
-         */
-        post: operations["AgendaController_importSheets_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/pool/{id}/interviews": {
         parameters: {
             query?: never;
@@ -601,26 +561,6 @@ export interface paths {
         get: operations["PoolController_appliedBefore_v1"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pool/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Import the owner’s queue sheet: its links to intake, every row into the pool
-         * @description One application per row number, with its group, priority, status and notes; a row with a link waits for its vacancy and gets it when the link is read and parsed. A second import sends only links the pool has no raw item for (`intake: all` sends every link again) and leaves status, group, priority and notes as the person set them.
-         */
-        post: operations["PoolController_importQueue_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1350,9 +1290,6 @@ export interface components {
             } | null;
             /** Format: date-time */
             updatedAt: string;
-        };
-        IntakeImport: {
-            file: unknown;
         };
         RunList: {
             items: components["schemas"]["Run"][];
@@ -2139,93 +2076,6 @@ export interface components {
             /** Format: uri */
             link?: string | null;
         };
-        SheetsImport: {
-            /** @default sheets */
-            source: string;
-            timeZone?: string;
-            year?: number;
-            funnel?: {
-                goals?: {
-                    appliedToHr?: number;
-                    hrToTech?: number;
-                    techPassed?: number;
-                };
-                /** @default [] */
-                rows: ({
-                    row?: number;
-                    week: string;
-                    applied?: number | (null) | "";
-                    hr?: number | (null) | "";
-                    tech?: number | (null) | "";
-                    passed?: number | (null) | "";
-                    offers?: number | (null) | "";
-                } & {
-                    [key: string]: unknown;
-                })[];
-            };
-            /** @default [] */
-            interviews: ({
-                row?: number;
-                /** Format: date */
-                date: string;
-                time?: string | null;
-                endTime?: string | null;
-                company: string;
-                stage: string;
-                result?: string | null;
-                issues?: string | null;
-                reason?: string | null;
-                next?: string | null;
-            } & {
-                [key: string]: unknown;
-            })[];
-            /** @default [] */
-            tasks: ({
-                row?: number;
-                /** Format: date */
-                date?: string | null;
-                company: string;
-                ask: string;
-                type?: string | null;
-                todo?: string | null;
-                status?: string | null;
-                link?: string | number | (null);
-            } & {
-                [key: string]: unknown;
-            })[];
-        };
-        SheetsImportResult: {
-            funnel: {
-                created: number;
-                updated: number;
-                kept: number;
-                total: number;
-                refused: number;
-            };
-            interviews: {
-                created: number;
-                updated: number;
-                kept: number;
-                total: number;
-                refused: number;
-            };
-            tasks: {
-                created: number;
-                updated: number;
-                kept: number;
-                total: number;
-                refused: number;
-            };
-            applicationsCreated: number;
-            tasksLinked: number;
-            statusesMoved: number;
-            problems: {
-                /** @enum {string} */
-                sheet: "funnel" | "interviews" | "tasks";
-                row: number | null;
-                problem: string;
-            }[];
-        };
         CreateInterview: {
             /** Format: date */
             day: string;
@@ -2313,63 +2163,6 @@ export interface components {
         AppliedBefore: {
             companyKey: string | null;
             items: components["schemas"]["Application"][];
-        };
-        QueueFile: {
-            source?: string;
-            exportedAt?: string;
-            rows: ({
-                number: number;
-                group?: string | null;
-                priority?: number | string | (null);
-                vacancy?: string | null;
-                url?: string | null;
-                cv?: string | number | boolean | (null);
-                notes?: string | null;
-                check?: string | number | boolean | (null);
-                status?: string | null;
-                baseCv?: string | number | boolean | (null);
-                missing?: string | number | boolean | (null);
-                textNeeded?: string | number | boolean | (null);
-            } & {
-                [key: string]: unknown;
-            })[];
-            /**
-             * @default new
-             * @enum {string}
-             */
-            intake: "new" | "all";
-        } & {
-            [key: string]: unknown;
-        };
-        QueueImportView: {
-            intake: {
-                runIds: string[];
-                sent: number;
-                kept: number;
-                refused: {
-                    number: number;
-                    reason: string;
-                }[];
-            };
-            pool: components["schemas"]["QueueImportResult"];
-        };
-        QueueImportResult: {
-            created: number;
-            updated: number;
-            outcomes: {
-                linked: number;
-                waiting: number;
-                same_as: number;
-                no_vacancy: number;
-            };
-            items: {
-                ref: string;
-                /** Format: uuid */
-                applicationId: string;
-                created: boolean;
-                /** @enum {string} */
-                outcome: "linked" | "waiting" | "same_as" | "no_vacancy";
-            }[];
         };
         ApplicationView: {
             application: components["schemas"]["Application"];
@@ -3223,92 +3016,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Intake"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakeProgress"];
-                };
-            };
-            /** @description Validation failed (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request body over 1 MiB (PAYLOAD_TOO_LARGE) */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    IntakeController_import_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IntakeImport"];
             };
         };
         responses: {
@@ -5128,92 +4835,6 @@ export interface operations {
             };
         };
     };
-    AgendaController_importSheets_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SheetsImport"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SheetsImportResult"];
-                };
-            };
-            /** @description Validation failed (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request body over 1 MiB (PAYLOAD_TOO_LARGE) */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
     AgendaController_createInterview_v1: {
         parameters: {
             query?: never;
@@ -5617,92 +5238,6 @@ export interface operations {
             };
             /** @description Not found (NOT_FOUND) */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    PoolController_importQueue_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["QueueFile"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QueueImportView"];
-                };
-            };
-            /** @description Validation failed (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request body over 1 MiB (PAYLOAD_TOO_LARGE) */
-            413: {
                 headers: {
                     [name: string]: unknown;
                 };

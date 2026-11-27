@@ -105,13 +105,10 @@ const UPSTREAM_ROUTES = new Set([
 
 /**
  * Calls the gateway gives more than 10 s, by method and path: API_RENDER_TIMEOUT_MS. The master
- * CV waits for tailor-tex (up to 68 s at the gateway); the queue import sends a sheet's links to
- * intake and every row into the pool (30 s at the gateway); so does the import of the other sheets.
+ * CV waits for tailor-tex (up to 68 s at the gateway).
  */
 const SLOW_ROUTES = new Set([
     'GET /api/profile/cv.pdf',
-    'POST /api/pool/import',
-    'POST /api/pool/import/sheets',
 ])
 
 const RESPONSE_HEADERS = [

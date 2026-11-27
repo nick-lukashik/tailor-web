@@ -15,8 +15,6 @@ import {
     type PackList,
     type PoolItem,
     type PoolQuery,
-    type QueueFile,
-    type QueueImport,
     type SavedAnswer,
     type UpdateApplicationInput,
 } from './types'
@@ -105,13 +103,6 @@ export const poolApi = {
                 vacancyId,
             },
             signal,
-        }),
-    /** The owner's queue sheet: links to intake, every row into the pool (30 s at the gateway). */
-    importQueue: (api: ApiClient, file: QueueFile) =>
-        api.request<QueueImport>(`${api.prefix}/pool/import`, {
-            method: 'POST',
-            body: file,
-            timeoutMs: 75_000,
         }),
 }
 

@@ -26,7 +26,6 @@ const GATED = [
     '/vacancies/add',
     '/vacancies/00000000-0000-4000-8000-000000000000',
     '/pool',
-    '/pool/import',
     '/today',
     '/pool/funnel',
     '/pool/interviews',

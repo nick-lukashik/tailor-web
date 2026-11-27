@@ -71,8 +71,6 @@ export type MatchResult = NonNullable<Match['result']>
 export type MatchRequirement = MatchResult['requirements'][number]
 export type MatchFit = NonNullable<Match['fit']>
 export type AppliedBefore = JsonOf<paths['/api/v1/pool/applied-before']['get']['responses'][200]>
-export type QueueFile = JsonOf<paths['/api/v1/pool/import']['post']['requestBody']>
-export type QueueImport = JsonOf<paths['/api/v1/pool/import']['post']['responses'][200]>
 
 // The CV of an application (tailor-api-generator through the gateway).
 
@@ -127,5 +125,3 @@ export type NeedsText = JsonOf<paths['/api/v1/pool/needs-text']['get']['response
 export type NeedsTextItem = NeedsText['items'][number]
 export type TrackerSettings = JsonOf<paths['/api/v1/pool/settings']['get']['responses'][200]>
 export type UpdateTrackerSettingsInput = JsonOf<paths['/api/v1/pool/settings']['patch']['requestBody']>
-export type SheetsFile = JsonOf<paths['/api/v1/pool/import/sheets']['post']['requestBody']>
-export type SheetsImportResult = JsonOf<paths['/api/v1/pool/import/sheets']['post']['responses'][200]>

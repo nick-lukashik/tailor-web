@@ -6,7 +6,7 @@ import { Textarea } from '@nick-lukashik/ui/textarea'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2Icon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { type ChangeEvent, type FormEvent, useId, useRef, useState } from 'react'
+import { type FormEvent, useId, useState } from 'react'
 import { browserApi } from '@/lib/api/browser'
 import { isApiError } from '@/lib/api/errors'
 import { type IntakeProgress } from '@/lib/api/types'
@@ -14,30 +14,25 @@ import { vacanciesApi, vacancyKeys } from '@/lib/api/vacancies'
 import { cn } from '@/lib/utils'
 import { INTAKE_MAX, parseLinks, TEXT_MAX } from '@/lib/vacancies/intake'
 
-type Mode = 'links' | 'text' | 'file'
+type Mode = 'links' | 'text'
 const MODES: Mode[] = [
     'links',
     'text',
-    'file',
 ]
-/** The /api proxy's cap: a larger file cannot be sent anyway. */
-const MAX_FILE_BYTES = 1024 * 1024
 
 /**
  * What a person adds: links (one per line, a batch at once), the text of one vacancy
- * (with its link when there is one), or a JSON file of the old format. Lines that are
- * not links are named and left out, the rest goes.
+ * (with its link when there is one). Lines that are not links are named and left out,
+ * the rest goes.
  */
 export function IntakeForm({ onStarted }: { onStarted: (progress: IntakeProgress) => void }) {
     const t = useTranslations('vacancies.add')
     const id = useId()
     const queryClient = useQueryClient()
-    const fileInput = useRef<HTMLInputElement>(null)
     const [mode, setMode] = useState<Mode>('links')
     const [links, setLinks] = useState('')
     const [text, setText] = useState('')
     const [textLink, setTextLink] = useState('')
-    const [fileName, setFileName] = useState<string | null>(null)
     const [problem, setProblem] = useState<string | null>(null)
 
     const parsed = parseLinks(links)
@@ -57,7 +52,6 @@ export function IntakeForm({ onStarted }: { onStarted: (progress: IntakeProgress
                 setText('')
                 setTextLink('')
             }
-            setFileName(null)
             onStarted(progress)
         },
         onError: error => {
@@ -89,7 +83,7 @@ export function IntakeForm({ onStarted }: { onStarted: (progress: IntakeProgress
                     })),
                 }),
             )
-        } else if (mode === 'text') {
+        } else {
             if (text.trim() === '') return setProblem(t('errors.noText'))
             const link = textLink.trim()
             if (link && parseLinks(link).links[0] !== link) return setProblem(t('errors.badLink'))
@@ -107,23 +101,7 @@ export function IntakeForm({ onStarted }: { onStarted: (progress: IntakeProgress
                     ],
                 }),
             )
-        } else fileInput.current?.click()
-    }
-
-    const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0]
-        event.target.value = ''
-        if (!file) return
-        setFileName(file.name)
-        if (file.size > MAX_FILE_BYTES) return setProblem(t('errors.tooLarge'))
-        let json: unknown
-        try {
-            json = JSON.parse(await file.text())
-        } catch {
-            return setProblem(t('errors.notJson'))
         }
-        setProblem(null)
-        start.mutate(() => vacanciesApi.importFile(browserApi, json))
     }
 
     const pending = start.isPending
@@ -243,28 +221,6 @@ export function IntakeForm({ onStarted }: { onStarted: (progress: IntakeProgress
                 </div>
             )}
 
-            {mode === 'file' && (
-                <div className="grid gap-2">
-                    <p className="text-sm text-soft">{t('file.help')}</p>
-                    <input
-                        ref={fileInput}
-                        type="file"
-                        accept="application/json,.json"
-                        // Opened by the button below; out of the tab order and the accessibility tree.
-                        className="hidden"
-                        aria-label={t('file.label')}
-                        onChange={onFile}
-                    />
-                    {fileName && (
-                        <p className="text-xs text-muted-foreground">
-                            {t('file.chosen', {
-                                name: fileName,
-                            })}
-                        </p>
-                    )}
-                </div>
-            )}
-
             {problem && (
                 <p
                     role="alert"
@@ -287,7 +243,7 @@ export function IntakeForm({ onStarted }: { onStarted: (progress: IntakeProgress
                             className="animate-spin motion-reduce:animate-none"
                         />
                     )}
-                    {mode === 'file' ? t('file.choose') : t('submit')}
+                    {t('submit')}
                 </Button>
                 <p className="text-xs text-muted-foreground">{t('note')}</p>
             </div>

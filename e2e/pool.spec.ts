@@ -295,78 +295,22 @@ test.describe('an application', () => {
     })
 })
 
-test.describe('the queue import', () => {
-    test('imports a queue file and sums up the outcome', async ({ page }) => {
+test.describe('no import in the app (D-166)', () => {
+    test('the parts have no import, and its address is no screen', async ({ page }) => {
+        await page.goto('/pool')
+        const parts = page.getByRole('navigation', {
+            name: p.nav.label,
+        })
+        await expect(parts.getByRole('link')).toHaveText([
+            p.nav.list,
+            p.nav.funnel,
+            p.nav.interviews,
+            p.nav.tasks,
+            p.nav.needsText,
+            p.nav.settings,
+        ])
+        // `import` is no screen now, only an id no application has.
         await page.goto('/pool/import')
-        await page.getByLabel(p.import.intake.all).check()
-        await page.getByLabel(p.import.fileLabel).setInputFiles({
-            name: 'queue.json',
-            mimeType: 'application/json',
-            buffer: Buffer.from(
-                JSON.stringify({
-                    source: 'e2e',
-                    rows: [
-                        {
-                            number: 1,
-                            group: 'A',
-                            priority: 1,
-                            vacancy: 'Aldercroft — Platform Engineer',
-                            url: 'https://jobs.example.com/aldercroft/platform-engineer',
-                            status: 'Не начато',
-                        },
-                        {
-                            number: 2,
-                            group: 'B',
-                            vacancy: 'Brightwater — Frontend Engineer',
-                            url: 'https://jobs.example.com/brightwater/frontend',
-                            status: 'Отправлено',
-                        },
-                        {
-                            number: 3,
-                            group: '?',
-                            vacancy: 'A company without a link',
-                            url: null,
-                        },
-                    ],
-                }),
-            ),
-        })
-        await expect(
-            page.getByRole('heading', {
-                name: '3 rows imported',
-            }),
-        ).toBeVisible()
-        await expect(page.getByText('3 new, 0 refreshed')).toBeVisible()
-        const pool = page.getByRole('region', {
-            name: '3 rows imported',
-        })
-        await expect(pool).toContainText(`${p.import.result.outcomes.same_as}1`)
-        await expect(pool).toContainText(`${p.import.result.outcomes.waiting}1`)
-        await expect(pool).toContainText(`${p.import.result.outcomes.no_vacancy}1`)
-        await page
-            .getByRole('link', {
-                name: p.import.result.open,
-            })
-            .click()
-        await expect(
-            page.getByRole('status').filter({
-                hasText: '10 of 10 applications',
-            }),
-        ).toBeVisible()
-    })
-
-    test('a file that is not a queue is refused before anything is sent', async ({ page }) => {
-        await page.goto('/pool/import')
-        await page.getByLabel(p.import.fileLabel).setInputFiles({
-            name: 'notes.json',
-            mimeType: 'application/json',
-            buffer: Buffer.from(
-                JSON.stringify({
-                    vacancies: [],
-                }),
-            ),
-        })
-        await expect(page.getByText(p.import.errors.notQueue)).toBeVisible()
-        expect((await mockApi.requests()).filter(received => received.method === 'POST')).toEqual([])
+        await expect(page.getByText(p.application.notFound)).toBeVisible()
     })
 })
