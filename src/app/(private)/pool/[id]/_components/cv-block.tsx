@@ -456,6 +456,7 @@ function Versions({
                                 >
                                     {t(`statuses.${item.status}`)}
                                 </Badge>
+                                {item.stale && <StaleMark />}
                                 <span className="text-xs text-muted-foreground">
                                     {format.dateTime(new Date(item.finishedAt ?? item.createdAt), {
                                         dateStyle: 'medium',

@@ -49,6 +49,8 @@ export type PackContext = {
     matchId: string | null
     cvId: string | null
     cvUrl: string | null
+    /** The newest pack was made by older rules than today's. */
+    stale: boolean
 }
 
 const STEPS = [
@@ -275,6 +277,7 @@ function packView(context: PackContext, run: PackRun) {
               }
             : null,
         origin: 'person',
+        stale: context.stale && run === packs.get(context.applicationId)?.at(-1),
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
         editedAt: run.editedAt,

@@ -6990,10 +6990,31 @@
                                 "type": "integer",
                                 "minimum": -9007199254740991,
                                 "maximum": 9007199254740991
+                            },
+                            "vacancyParse": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                    "prompt": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "format": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    }
+                                },
+                                "required": ["prompt", "format"],
+                                "additionalProperties": false
                             }
                         },
-                        "required": ["prompt", "model", "profile", "vacancy"],
+                        "required": ["prompt", "model", "profile", "vacancy", "vacancyParse"],
                         "additionalProperties": false
+                    },
+                    "stale": {
+                        "type": "boolean"
                     },
                     "title": {
                         "nullable": true,
@@ -7065,6 +7086,7 @@
                     "failureCode",
                     "matchId",
                     "versions",
+                    "stale",
                     "title",
                     "inputs",
                     "report",
@@ -7164,6 +7186,29 @@
                             "required": ["name", "required"],
                             "additionalProperties": false
                         }
+                    },
+                    "substitutions": {
+                        "default": [],
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "caseId": {
+                                    "type": "string"
+                                },
+                                "from": {
+                                    "type": "string"
+                                },
+                                "to": {
+                                    "type": "string"
+                                },
+                                "family": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": ["caseId", "from", "to", "family"],
+                            "additionalProperties": false
+                        }
                     }
                 },
                 "required": [
@@ -7174,7 +7219,8 @@
                     "fillPages",
                     "aiRole",
                     "employments",
-                    "vacancySkills"
+                    "vacancySkills",
+                    "substitutions"
                 ],
                 "additionalProperties": false
             },
@@ -7267,9 +7313,36 @@
                         },
                         "required": ["builds", "nearMiss", "fillOffered", "fillDropped", "lastPageFill"],
                         "additionalProperties": false
+                    },
+                    "substitutions": {
+                        "default": [],
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "caseId": {
+                                    "type": "string"
+                                },
+                                "from": {
+                                    "type": "string"
+                                },
+                                "to": {
+                                    "type": "string"
+                                },
+                                "family": {
+                                    "type": "string"
+                                },
+                                "outcome": {
+                                    "type": "string",
+                                    "enum": ["model", "code", "absent"]
+                                }
+                            },
+                            "required": ["caseId", "from", "to", "family", "outcome"],
+                            "additionalProperties": false
+                        }
                     }
                 },
-                "required": ["check", "fit"],
+                "required": ["check", "fit", "substitutions"],
                 "additionalProperties": false
             },
             "CvSummary": {
@@ -8429,10 +8502,31 @@
                                 "type": "integer",
                                 "minimum": -9007199254740991,
                                 "maximum": 9007199254740991
+                            },
+                            "vacancyParse": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                    "prompt": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "format": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    }
+                                },
+                                "required": ["prompt", "format"],
+                                "additionalProperties": false
                             }
                         },
-                        "required": ["prompt", "format", "model", "profile", "vacancy"],
+                        "required": ["prompt", "format", "model", "profile", "vacancy", "vacancyParse"],
                         "additionalProperties": false
+                    },
+                    "stale": {
+                        "type": "boolean"
                     },
                     "group": {
                         "nullable": true,
@@ -8488,6 +8582,7 @@
                     "status",
                     "failureCode",
                     "versions",
+                    "stale",
                     "group",
                     "fit",
                     "score",
@@ -8505,7 +8600,7 @@
                 "properties": {
                     "formatVersion": {
                         "type": "number",
-                        "enum": [4]
+                        "enum": [5]
                     },
                     "requirements": {
                         "type": "array",
@@ -8850,10 +8945,31 @@
                                 "type": "integer",
                                 "minimum": -9007199254740991,
                                 "maximum": 9007199254740991
+                            },
+                            "vacancyParse": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                    "prompt": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    },
+                                    "format": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                    }
+                                },
+                                "required": ["prompt", "format"],
+                                "additionalProperties": false
                             }
                         },
-                        "required": ["prompt", "model", "profile", "vacancy"],
+                        "required": ["prompt", "model", "profile", "vacancy", "vacancyParse"],
                         "additionalProperties": false
+                    },
+                    "stale": {
+                        "type": "boolean"
                     },
                     "content": {
                         "nullable": true,
@@ -9099,6 +9215,7 @@
                     "matchId",
                     "cvId",
                     "versions",
+                    "stale",
                     "content",
                     "check",
                     "origin",
@@ -12392,6 +12509,26 @@
                     "quoteCheck": {
                         "$ref": "#/components/schemas/QuoteCheck"
                     },
+                    "parse": {
+                        "type": "object",
+                        "properties": {
+                            "promptVersion": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "formatVersion": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                            },
+                            "stale": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": ["promptVersion", "formatVersion", "stale"],
+                        "additionalProperties": false
+                    },
                     "applyForm": {
                         "nullable": true,
                         "allOf": [
@@ -12413,7 +12550,16 @@
                         }
                     }
                 },
-                "required": ["vacancy", "document", "source", "quoteCheck", "applyForm", "versions", "duplicates"],
+                "required": [
+                    "vacancy",
+                    "document",
+                    "source",
+                    "quoteCheck",
+                    "parse",
+                    "applyForm",
+                    "versions",
+                    "duplicates"
+                ],
                 "additionalProperties": false
             },
             "VacancyFacets": {

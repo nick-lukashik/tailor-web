@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto'
 import { type AgendaRow, handleAgenda, type PoolAccess, quietInterviews, recordsOf, resetAgenda } from './agenda.ts'
 import { pdfOf, pngOf } from './files.ts'
 import { type PackContext, packRoute, packState, resetPacks, seedPack, start as startPack } from './packs.ts'
-import { needsTextItems, type Reply, seededVacancy, seedNeedsText, vacancyForPool } from './vacancies.ts'
+import { needsTextItems, type Reply, seededVacancy, seedNeedsText, staleParses, vacancyForPool } from './vacancies.ts'
 
 const STATUSES = [
     'new',
@@ -295,6 +295,7 @@ function matchView(run: MatchRun) {
         result,
         reusedFrom: null,
         origin: 'person',
+        stale: rows.find(row => row.id === run.applicationId)?.stale.has('match') ?? false,
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
     }
@@ -549,6 +550,7 @@ function cvView(row: Row, run: CvRun) {
             : null,
         report: ready ? cvReportOf(run) : null,
         origin: 'person',
+        stale: row.stale.has('cv') && run === newestReadyCv(row),
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
     }
@@ -732,6 +734,7 @@ function addRow(input: SeedRow): Row | null {
         cvs: [],
         stale: new Set(input.stale),
     }
+    if (vacancyId && input.stale?.includes('vacancy')) staleParses.add(vacancyId)
     event(row, 'created', null, 'new', PERSON, at)
     if (row.sameAs) event(row, 'same_as', null, row.sameAs, null, at)
     for (const [kind, from, to] of input.history ?? []) {
@@ -1139,6 +1142,7 @@ function rebuildRow(row: Row, parts: Part[], onlyStale: boolean, into: RebuildRe
     }
     for (const part of startNow) {
         row.stale.delete(part)
+        if (part === 'vacancy' && row.vacancyId) staleParses.delete(row.vacancyId)
         if (part === 'match') startMatch(row)
         if (part === 'cv' && latestDone(row)) startCv(row)
         if (part === 'materials') startPack(packContext(row))
@@ -1377,6 +1381,7 @@ function packContext(row: Row): PackContext {
         matchId: latestDone(row)?.id ?? null,
         cvId: cv?.id ?? null,
         cvUrl: cv ? `${CV_PUBLIC}/${row.id}/${fileName(row)}` : null,
+        stale: row.stale.has('materials'),
     }
 }
 

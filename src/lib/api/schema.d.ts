@@ -1151,7 +1151,12 @@ export interface components {
                 model: string;
                 profile: number | null;
                 vacancy: number | null;
+                vacancyParse: {
+                    prompt: number;
+                    format: number;
+                } | null;
             };
+            stale: boolean;
             title: string | null;
             inputs: components["schemas"]["CvInputs"] | null;
             report: components["schemas"]["CvReport"] | null;
@@ -1191,6 +1196,13 @@ export interface components {
                 /** @enum {string} */
                 kind?: "technology" | "keyword";
             }[];
+            /** @default [] */
+            substitutions: {
+                caseId: string;
+                from: string;
+                to: string;
+                family: string;
+            }[];
         };
         CvList: {
             items: components["schemas"]["Cv"][];
@@ -1214,6 +1226,15 @@ export interface components {
                 fillDropped: string[];
                 lastPageFill: number;
             } | null;
+            /** @default [] */
+            substitutions: {
+                caseId: string;
+                from: string;
+                to: string;
+                family: string;
+                /** @enum {string} */
+                outcome: "model" | "code" | "absent";
+            }[];
         };
         CvSummary: {
             /** Format: uuid */
@@ -1510,7 +1531,12 @@ export interface components {
                 model: string;
                 profile: number | null;
                 vacancy: number | null;
+                vacancyParse: {
+                    prompt: number;
+                    format: number;
+                } | null;
             };
+            stale: boolean;
             /** @enum {string|null} */
             group: "A" | "B" | "C" | "D" | null;
             /** @enum {string|null} */
@@ -1528,7 +1554,7 @@ export interface components {
         };
         MatchResult: {
             /** @enum {number} */
-            formatVersion: 4;
+            formatVersion: 5;
             requirements: {
                 id: string;
                 text: string;
@@ -1619,7 +1645,12 @@ export interface components {
                 model: string;
                 profile: number | null;
                 vacancy: number | null;
+                vacancyParse: {
+                    prompt: number;
+                    format: number;
+                } | null;
             };
+            stale: boolean;
             content: {
                 /** @enum {string} */
                 language: "en" | "ru";
@@ -2573,6 +2604,11 @@ export interface components {
             document: components["schemas"]["Vacancy"];
             source: components["schemas"]["VacancyVersionRef"];
             quoteCheck: components["schemas"]["QuoteCheck"];
+            parse: {
+                promptVersion: number;
+                formatVersion: number;
+                stale: boolean;
+            };
             applyForm: components["schemas"]["CatalogApplyForm"] | null;
             versions: components["schemas"]["VacancyVersionRef"][];
             duplicates: components["schemas"]["VacancySummary"][];

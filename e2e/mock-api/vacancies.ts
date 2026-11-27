@@ -418,9 +418,13 @@ function addVacancy(input: {
     return vacancy
 }
 
+/** Vacancies whose newest parse is by older rules than the parser's (D-175): the pool's seed marks them. */
+export const staleParses = new Set<string>()
+
 export function resetVacancies() {
     vacancies = []
     runs = []
+    staleParses.clear()
     const day = 24 * 3_600_000
     const at = (daysAgo: number) => new Date(Date.parse('2026-02-20T10:00:00.000Z') - daysAgo * day).toISOString()
     // Oldest first: addVacancy puts each new one on top.
@@ -941,6 +945,11 @@ function card(vacancy: Vacancy): Reply {
             source: refOf(current),
             quoteCheck: current.quoteCheck,
             applyForm: vacancy.applyForm,
+            parse: {
+                promptVersion: current.promptVersion,
+                formatVersion: current.formatVersion,
+                stale: staleParses.has(vacancy.id),
+            },
             versions: vacancy.versions.map(refOf).reverse(),
             duplicates: vacancies
                 .filter(

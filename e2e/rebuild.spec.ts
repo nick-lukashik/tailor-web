@@ -1,5 +1,5 @@
 import { type Page } from '@playwright/test'
-import { en, expect, test } from './fixtures'
+import { en, expect, mockApi, test } from './fixtures'
 
 // Parts built by older rules than today's (D-175) against the mock's seed (e2e/mock-api/pool.ts):
 // Harbor & Pine's vacancy and match, Quietloop's match, Northwind's CV and materials (sent),
@@ -130,7 +130,9 @@ test.describe('old rules', () => {
                 .getByRole('region', {
                     name: en.pool.cv.title,
                 })
-                .getByText(en.pool.stale.mark),
+                .getByText(en.pool.stale.mark)
+                // The block's own mark; the newest version in the list carries one too.
+                .first(),
         ).toBeVisible()
         await expect(
             page
@@ -139,6 +141,43 @@ test.describe('old rules', () => {
                 })
                 .getByText(en.pool.stale.mark),
         ).toBeVisible()
+    })
+
+    test('the vacancy card marks a parse by older rules, until the vacancy is rebuilt', async ({ page }) => {
+        const id = await mockApi.vacancyId('Harbor & Pine')
+        await page.goto(`/vacancies/${id}`)
+        await expect(
+            page.getByText(en.pool.stale.mark, {
+                exact: true,
+            }),
+        ).toBeVisible()
+        await openApplication(page, 'Backend Engineer, Node.js')
+        await page
+            .getByRole('region', {
+                name: r.title,
+            })
+            .getByRole('button', {
+                name: r.one,
+            })
+            .click()
+        await expect(
+            page
+                .getByRole('region', {
+                    name: r.title,
+                })
+                .getByRole('status'),
+        ).toContainText(plural(r.started, 1))
+        await page.goto(`/vacancies/${id}`)
+        await expect(
+            page.getByRole('heading', {
+                level: 1,
+            }),
+        ).toBeVisible()
+        await expect(
+            page.getByText(en.pool.stale.mark, {
+                exact: true,
+            }),
+        ).toHaveCount(0)
     })
 
     test('the day marks a row built by older rules', async ({ page }) => {

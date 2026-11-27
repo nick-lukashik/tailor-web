@@ -14,6 +14,7 @@ import { type VacancyDocument, type VacancySkill, type VacancyView } from '@/lib
 import { vacanciesApi, vacancyKeys, vacancyQueries } from '@/lib/api/vacancies'
 import { cn } from '@/lib/utils'
 import { shortLink } from '@/lib/vacancies/intake'
+import { StaleMark } from '../../../pool/_components/stale'
 import { AddToPool } from '../../_components/add-to-pool'
 import { usePlace, VacancyBadges } from '../../_components/vacancy-facts'
 import { Reparse } from './reparse'
@@ -321,6 +322,7 @@ export function VacancyCard({ id }: { id: string }) {
                             {place(document)}
                         </Badge>
                     )}
+                    {view.parse.stale && <StaleMark />}
                     {document.salary && <Salary salary={document.salary} />}
                     {document.seniority && <Badge variant="outline">{document.seniority}</Badge>}
                     {document.employmentType && (
