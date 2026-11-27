@@ -440,8 +440,8 @@ function cvReportOf(run: CvRun) {
         fit: {
             builds: run.version > 1 ? 3 : 2,
             nearMiss: false,
-            extrasOffered: 2,
-            extrasAdded:
+            fillOffered: 2,
+            fillDropped:
                 run.version > 1
                     ? [
                           'c5',
@@ -505,6 +505,7 @@ function cvView(row: Row, run: CvRun) {
                           {
                               employmentId: 'acme',
                               target: 5,
+                              fill: 1,
                               min: 3,
                               suggested: [
                                   'c1',
@@ -520,6 +521,7 @@ function cvView(row: Row, run: CvRun) {
                           {
                               employmentId: 'botlab',
                               target: 2,
+                              fill: 0,
                               min: 1,
                               suggested: [
                                   'c4',
