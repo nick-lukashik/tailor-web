@@ -229,7 +229,7 @@ export function IntakeProgressView({
                             >
                                 {item.position + 1}
                             </span>
-                            <div className="grid min-w-0 gap-1">
+                            <div className="grid min-w-0 gap-1.5">
                                 {item.url ? (
                                     <a
                                         href={item.url}

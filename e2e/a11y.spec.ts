@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { type Page } from '@playwright/test'
-import { en, expect, mockApi, ru, test } from './fixtures'
+import { animationsDone, en, expect, mockApi, ru, test } from './fixtures'
 
 const WCAG = [
     'wcag2a',
@@ -11,6 +11,7 @@ const WCAG = [
 ]
 
 async function expectNoViolations(page: Page) {
+    await animationsDone(page)
     const results = await new AxeBuilder({
         page,
     })
