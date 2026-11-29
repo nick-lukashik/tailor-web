@@ -17,6 +17,9 @@ export type Profile = JsonOf<paths['/api/v1/profile']['get']['responses'][200]>
 /** The document as the backend stores it: every default filled in. */
 export type ProfileDocument = Profile['document']
 export type ProfileSectionKey = keyof ProfileDocument
+export type BaseCvImport = JsonOf<paths['/api/v1/profile/base-cv/import']['post']['responses'][200]>
+export type BaseCvPreview = JsonOf<paths['/api/v1/profile/base-cv/preview']['get']['responses'][200]>
+export type ProfileCase = ProfileDocument['cases'][number]
 export type SaveProfileInput = JsonOf<paths['/api/v1/profile']['put']['requestBody']>
 export type SavedProfile = JsonOf<paths['/api/v1/profile']['put']['responses'][200]>
 export type ProfileVersionSummary = JsonOf<paths['/api/v1/profile/versions']['get']['responses'][200]>[number]

@@ -187,11 +187,12 @@ test.describe('profile: the form', () => {
                 name: text.fields.settings.factsMode._,
             })
             .selectOption('free')
-        await page
-            .getByRole('spinbutton', {
+        // The number of pages stands with the CV rules now (e2e/base-cv.spec.ts).
+        await expect(
+            page.getByRole('spinbutton', {
                 name: text.fields.settings.maxPages._,
-            })
-            .fill('1')
+            }),
+        ).toHaveCount(0)
 
         await save(page)
         await expect(savedToast(page, 4)).toBeVisible()
@@ -206,7 +207,6 @@ test.describe('profile: the form', () => {
         expect(document.settings).toMatchObject({
             cvShowPhone: false,
             factsMode: 'free',
-            maxPages: 1,
         })
     })
 

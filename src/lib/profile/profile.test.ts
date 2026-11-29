@@ -4,13 +4,13 @@ import en from '@/i18n/messages/en.json'
 import ru from '@/i18n/messages/ru.json'
 import { type ProfileDocument } from '@/lib/api/types'
 import { changedSections, deepEqual } from './diff'
-import { blankDocument, CASE_CATEGORIES, SECTIONS, sectionCount } from './document'
-import { type FieldSpec, OPTIONS, SECTION_FIELDS, specKeys } from './form-spec'
+import { BLANK_CV_RULES, blankDocument, CASE_CATEGORIES, cvRulesDefaults, SECTIONS, sectionCount } from './document'
+import { type FieldSpec, MOVED_FIELDS, OPTIONS, SECTION_FIELDS, specKeys } from './form-spec'
 import { parseImport, planImport } from './import'
 import { countBySection, itemsOnPath, remapIssues, sectionOf, withoutIssuesAt } from './issues'
 import { normalizeImport } from './normalize'
 import { getIn, isUnder, remapPath, removal, setIn, swap } from './paths'
-import { followEmploymentId, followProjectId } from './refs'
+import { followCaseId, followEmploymentId, followProjectId } from './refs'
 import { caseCategories, documentShape, profileDocumentSchema, profileSections } from './schema'
 
 const sample = (): ProfileDocument =>
@@ -196,6 +196,21 @@ describe('references', () => {
         expect(followEmploymentId(twins, 0, 'other')).toBe(twins)
     })
 
+    it('the base CV follows a renamed employment and a renamed case', () => {
+        const document = setIn(sample(), 'baseCv.employments', [
+            {
+                employmentId: 'acme',
+                caseIds: [
+                    sample().cases[0]?.id,
+                ],
+            },
+        ])
+        expect(followEmploymentId(document, 0, 'acme-inc').baseCv.employments[0]?.employmentId).toBe('acme-inc')
+        expect(followCaseId(document, 0, 'renamed').baseCv.employments[0]?.caseIds).toEqual([
+            'renamed',
+        ])
+    })
+
     it('cases follow a renamed project of their employment', () => {
         expect(followProjectId(sample(), 0, 0, 'store').cases[0]?.projectId).toBe('store')
     })
@@ -348,8 +363,15 @@ describe('import', () => {
 })
 
 describe('the blank document', () => {
-    it('is what the schema makes of {}', () => {
-        expect(blankDocument()).toEqual(profileDocumentSchema.parse({}))
+    it('is what the schema makes of {}, with the CV rules read from its JSON Schema', () => {
+        const defaults = cvRulesDefaults(jsonSchema)
+        expect(defaults.prompt).not.toBe('')
+        expect(blankDocument(defaults)).toEqual(profileDocumentSchema.parse({}))
+    })
+
+    it('keeps blank CV rules when the schema cannot be read', () => {
+        expect(cvRulesDefaults(null)).toEqual(BLANK_CV_RULES)
+        expect(blankDocument().cvRules).toEqual(BLANK_CV_RULES)
     })
 
     it('has the sections and categories of the schema, in its order', () => {
@@ -413,6 +435,7 @@ describe('the form spec', () => {
         schemaLeaves(jsonSchema, '', fromSchema)
         const fromSpec: string[] = []
         for (const section of SECTIONS) specLeaves(SECTION_FIELDS[section], section, fromSpec)
+        for (const moved of MOVED_FIELDS) specLeaves(moved.fields, moved.base, fromSpec)
         expect(fromSpec.sort()).toEqual(fromSchema.sort())
     })
 

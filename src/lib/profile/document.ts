@@ -15,6 +15,8 @@ export const SECTIONS = [
     'answers',
     'voice',
     'settings',
+    'baseCv',
+    'cvRules',
 ] as const satisfies readonly ProfileSectionKey[]
 
 export type Section = (typeof SECTIONS)[number]
@@ -37,11 +39,51 @@ export const CASE_CATEGORIES = [
     'AI',
 ] as const
 
+export type CvRules = ProfileDocument['cvRules']
+
+/** The CV rules of a blank document when the backend's own defaults could not be read. */
+export const BLANK_CV_RULES: CvRules = {
+    prompt: '',
+    title: '',
+    skillRows: '',
+    fillPages: true,
+}
+
+type Json = Record<string, unknown>
+const asJson = (value: unknown): Json => (typeof value === 'object' && value !== null ? (value as Json) : {})
+
+/**
+ * The backend's default CV rules (D-163), read from the JSON Schema of the document it serves
+ * (`GET /profile/schema`): they are its rules in words, never copied here. Missing ones stay blank.
+ */
+export function cvRulesDefaults(schema: unknown): CvRules {
+    const root = asJson(schema)
+    const resolve = (node: Json): Json => {
+        const ref = node.$ref
+        if (typeof ref !== 'string') return node
+        const name = ref.split('/').at(-1) ?? ''
+        return asJson(asJson(root.$defs)[name] ?? asJson(asJson(root.definitions)[name]))
+    }
+    const rules = resolve(asJson(asJson(resolve(root).properties).cvRules))
+    const fields = asJson(rules.properties)
+    const text = (key: keyof CvRules) => {
+        const value = asJson(fields[key]).default
+        return typeof value === 'string' ? value : ''
+    }
+    const fill = asJson(fields.fillPages).default
+    return {
+        prompt: text('prompt'),
+        title: text('title'),
+        skillRows: text('skillRows'),
+        fillPages: typeof fill === 'boolean' ? fill : true,
+    }
+}
+
 /**
  * The document before the first save: what the backend makes of `{}` (a unit test
- * compares the two), so the form has every section to fill.
+ * compares the two), so the form has every section to fill. The CV rules are the backend's.
  */
-export function blankDocument(): ProfileDocument {
+export function blankDocument(cvRules: CvRules = BLANK_CV_RULES): ProfileDocument {
     return {
         person: {
             names: [],
@@ -107,6 +149,16 @@ export function blankDocument(): ProfileDocument {
                 cv: '',
                 letters: '',
             },
+        },
+        baseCv: {
+            title: '',
+            stackLine: '',
+            summary: '',
+            employments: [],
+            skillRows: [],
+        },
+        cvRules: {
+            ...cvRules,
         },
     }
 }

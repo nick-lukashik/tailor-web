@@ -542,6 +542,206 @@
                 "tags": ["profile"]
             }
         },
+        "/api/v1/profile/base-cv/import": {
+            "post": {
+                "description": "A .tex is read by its commands, a PDF through `pdftotext -layout`; bullets are matched to the profile cases by text, unmatched ones are proposed as new cases. No model is called and nothing is saved: the person edits the result and saves it with `PUT /profile` (proposed cases into `cases`, the structure into `baseCv`). Before the first save of the profile everything is read but no employment matches. 413 over 2 MiB, 422 for a PDF that cannot be read.",
+                "operationId": "BaseCvController_import_v1",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["file"],
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "description": "The CV: a .tex of the Minimal violet family or a PDF with text, 2 MiB at most"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BaseCvImport"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation failed (VALIDATION_FAILED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No valid access token (UNAUTHORIZED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the tailor role (FORBIDDEN)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Request body over 1 MiB (PAYLOAD_TOO_LARGE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The profile does not make a CV: what is missing, a TeX error or too many pages (UNPROCESSABLE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error (INTERNAL)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "Request over its budget, 10 s unless the route says otherwise (TIMEOUT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "Read a CV file into a base CV, without saving: the structure, matched and proposed cases (D-179)",
+                "tags": ["profile"]
+            }
+        },
+        "/api/v1/profile/base-cv/preview": {
+            "get": {
+                "description": "The base CV resolved against the profile (cases as their full text, after the fixed bullets), with the fallbacks of an empty base CV; `issues` lists what keeps it from the PDF. 404 before the first save.",
+                "operationId": "BaseCvController_preview_v1",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BaseCvPreview"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No valid access token (UNAUTHORIZED)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The token lacks the tailor role (FORBIDDEN)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found (NOT_FOUND)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error (INTERNAL)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "504": {
+                        "description": "Request over its budget, 10 s unless the route says otherwise (TIMEOUT)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "summary": "What the master CV prints, as JSON: title, stack line, summary, employments with bullets, skill rows",
+                "tags": ["profile"]
+            }
+        },
         "/api/v1/vacancies/intake": {
             "post": {
                 "description": "Answers at once with the run and one item per entry. An entry with a text is `fetched`; an entry with only a link is `queued` until its reader finishes. Poll `GET /vacancies/intake/{runId}` for the stages after that.",
@@ -5830,6 +6030,20 @@
                                 "$ref": "#/components/schemas/ProfileSettings"
                             }
                         ]
+                    },
+                    "baseCv": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProfileBaseCv"
+                            }
+                        ]
+                    },
+                    "cvRules": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProfileCvRules"
+                            }
+                        ]
                     }
                 },
                 "required": [
@@ -5845,7 +6059,9 @@
                     "applicationFacts",
                     "answers",
                     "voice",
-                    "settings"
+                    "settings",
+                    "baseCv",
+                    "cvRules"
                 ],
                 "additionalProperties": false
             },
@@ -6237,266 +6453,7 @@
                 "maxItems": 500,
                 "type": "array",
                 "items": {
-                    "type": "object",
-                    "properties": {
-                        "id": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
-                        },
-                        "employmentId": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
-                        },
-                        "projectId": {
-                            "default": null,
-                            "nullable": true,
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64,
-                            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
-                        },
-                        "title": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200
-                        },
-                        "primaryTheme": {
-                            "default": "",
-                            "type": "string",
-                            "maxLength": 100
-                        },
-                        "secondaryThemes": {
-                            "default": [],
-                            "maxItems": 20,
-                            "type": "array",
-                            "items": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 100
-                            }
-                        },
-                        "achievementGroup": {
-                            "default": "",
-                            "type": "string",
-                            "maxLength": 64
-                        },
-                        "technologies": {
-                            "default": [],
-                            "maxItems": 100,
-                            "type": "array",
-                            "items": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 100
-                            }
-                        },
-                        "capabilities": {
-                            "default": [],
-                            "maxItems": 50,
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "id": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 64,
-                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
-                                    },
-                                    "name": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 200
-                                    }
-                                },
-                                "required": ["id", "name"],
-                                "additionalProperties": false
-                            }
-                        },
-                        "keyClaims": {
-                            "default": [],
-                            "maxItems": 20,
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "id": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 64,
-                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
-                                    },
-                                    "text": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 1000
-                                    }
-                                },
-                                "required": ["id", "text"],
-                                "additionalProperties": false
-                            }
-                        },
-                        "metricClaims": {
-                            "default": [],
-                            "maxItems": 20,
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "id": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 64,
-                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
-                                    },
-                                    "text": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 1000
-                                    }
-                                },
-                                "required": ["id", "text"],
-                                "additionalProperties": false
-                            }
-                        },
-                        "variants": {
-                            "type": "object",
-                            "properties": {
-                                "full": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 5000
-                                },
-                                "compact": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 5000
-                                },
-                                "minimal": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 5000
-                                }
-                            },
-                            "required": ["full", "compact", "minimal"],
-                            "additionalProperties": false
-                        },
-                        "categoryRatings": {
-                            "type": "object",
-                            "properties": {
-                                "FE": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                },
-                                "BE": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                },
-                                "AR": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                },
-                                "RE": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                },
-                                "PF": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                },
-                                "QA": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                },
-                                "SE": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                },
-                                "OW": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                },
-                                "EE": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                },
-                                "CO": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                },
-                                "UX": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                },
-                                "AI": {
-                                    "default": 0,
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 5
-                                }
-                            },
-                            "required": ["FE", "BE", "AR", "RE", "PF", "QA", "SE", "OW", "EE", "CO", "UX", "AI"],
-                            "additionalProperties": false
-                        },
-                        "whenVacancyMentions": {
-                            "default": [],
-                            "maxItems": 50,
-                            "type": "array",
-                            "items": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 100
-                            }
-                        },
-                        "active": {
-                            "default": true,
-                            "type": "boolean"
-                        }
-                    },
-                    "required": [
-                        "id",
-                        "employmentId",
-                        "projectId",
-                        "title",
-                        "primaryTheme",
-                        "secondaryThemes",
-                        "achievementGroup",
-                        "technologies",
-                        "capabilities",
-                        "keyClaims",
-                        "metricClaims",
-                        "variants",
-                        "categoryRatings",
-                        "whenVacancyMentions",
-                        "active"
-                    ],
-                    "additionalProperties": false
+                    "$ref": "#/components/schemas/ProfileCase"
                 }
             },
             "ProfileSkills": {
@@ -12382,6 +12339,556 @@
                     }
                 },
                 "required": ["started", "later", "skipped", "failed"],
+                "additionalProperties": false
+            },
+            "ProfileCase": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                    },
+                    "employmentId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                    },
+                    "projectId": {
+                        "default": null,
+                        "nullable": true,
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                    },
+                    "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "primaryTheme": {
+                        "default": "",
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "secondaryThemes": {
+                        "default": [],
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        }
+                    },
+                    "achievementGroup": {
+                        "default": "",
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "technologies": {
+                        "default": [],
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        }
+                    },
+                    "capabilities": {
+                        "default": [],
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64,
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                }
+                            },
+                            "required": ["id", "name"],
+                            "additionalProperties": false
+                        }
+                    },
+                    "keyClaims": {
+                        "default": [],
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64,
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1000
+                                }
+                            },
+                            "required": ["id", "text"],
+                            "additionalProperties": false
+                        }
+                    },
+                    "metricClaims": {
+                        "default": [],
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64,
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1000
+                                }
+                            },
+                            "required": ["id", "text"],
+                            "additionalProperties": false
+                        }
+                    },
+                    "variants": {
+                        "type": "object",
+                        "properties": {
+                            "full": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                            },
+                            "compact": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                            },
+                            "minimal": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                            }
+                        },
+                        "required": ["full", "compact", "minimal"],
+                        "additionalProperties": false
+                    },
+                    "categoryRatings": {
+                        "type": "object",
+                        "properties": {
+                            "FE": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            },
+                            "BE": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            },
+                            "AR": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            },
+                            "RE": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            },
+                            "PF": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            },
+                            "QA": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            },
+                            "SE": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            },
+                            "OW": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            },
+                            "EE": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            },
+                            "CO": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            },
+                            "UX": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            },
+                            "AI": {
+                                "default": 0,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 5
+                            }
+                        },
+                        "required": ["FE", "BE", "AR", "RE", "PF", "QA", "SE", "OW", "EE", "CO", "UX", "AI"],
+                        "additionalProperties": false
+                    },
+                    "whenVacancyMentions": {
+                        "default": [],
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        }
+                    },
+                    "active": {
+                        "default": true,
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "employmentId",
+                    "projectId",
+                    "title",
+                    "primaryTheme",
+                    "secondaryThemes",
+                    "achievementGroup",
+                    "technologies",
+                    "capabilities",
+                    "keyClaims",
+                    "metricClaims",
+                    "variants",
+                    "categoryRatings",
+                    "whenVacancyMentions",
+                    "active"
+                ],
+                "additionalProperties": false
+            },
+            "ProfileBaseCv": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "default": "",
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "stackLine": {
+                        "default": "",
+                        "type": "string",
+                        "maxLength": 1000
+                    },
+                    "summary": {
+                        "default": "",
+                        "type": "string",
+                        "maxLength": 5000
+                    },
+                    "employments": {
+                        "default": [],
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "employmentId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64,
+                                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                                },
+                                "caseIds": {
+                                    "default": [],
+                                    "maxItems": 50,
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64,
+                                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                                    }
+                                }
+                            },
+                            "required": ["employmentId", "caseIds"],
+                            "additionalProperties": false
+                        }
+                    },
+                    "skillRows": {
+                        "default": [],
+                        "maxItems": 50,
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "label": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100
+                                },
+                                "items": {
+                                    "default": [],
+                                    "maxItems": 100,
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100
+                                    }
+                                }
+                            },
+                            "required": ["label", "items"],
+                            "additionalProperties": false
+                        }
+                    }
+                },
+                "required": ["title", "stackLine", "summary", "employments", "skillRows"],
+                "additionalProperties": false
+            },
+            "ProfileCvRules": {
+                "type": "object",
+                "properties": {
+                    "prompt": {
+                        "default": "Every bullet is one of my cases, rewritten for the vacancy: no new employers, projects, products, tools, scale, team sizes, metrics or results, and never two cases merged into one bullet.\nEvery figure comes from its case unchanged, with its unit and any bound (up to, over); no hedges such as about or roughly before a figure.\nLead each bullet with what matters for this vacancy: a clear action, the concrete engineering mechanism and a result. Use the vacancy's words for the same kind of work and its spelling of the technologies the case used.\nEvery bullet is one English sentence of at most two printed lines; the strongest achievements in more detail, the rest tighter; no two bullets of one employment open with the same word.\nA few **bold** spans for results or mechanisms, never whole sentences.\nThe summary keeps its facts and length and shifts the emphasis to what the vacancy needs: its main stack, product types, end-to-end ownership. No employer-specific projects or figures there, no first person, and no AI terms for a role that is not about AI.\nNever use the long dash.",
+                        "type": "string",
+                        "maxLength": 5000
+                    },
+                    "title": {
+                        "default": "A level, then the role in plain English as the vacancy names it, without its location, work format, contract terms or a product or team after a comma or dash. Senior unless the vacancy states a level (Lead for a lead, staff or principal role); never an entry-level word. A technology in brackets only when I have it; keep the bracket of my base CV title when the role is about it. At most 60 characters.",
+                        "type": "string",
+                        "maxLength": 1000
+                    },
+                    "skillRows": {
+                        "default": "My rows with their labels, in their order. Every skill the vacancy lists goes in once, in the row it fits best, spelled as the vacancy spells it when that is English (React, React.js and ReactJS are one skill). A technology of the same family the vacancy asks for takes the place of mine (Kafka for RabbitMQ, Vue for React). In a row the vacancy's skills first, technologies before other keywords; my core skills never drop off. No row of its own for the vacancy's keywords.",
+                        "type": "string",
+                        "maxLength": 1000
+                    },
+                    "fillPages": {
+                        "default": true,
+                        "type": "boolean"
+                    }
+                },
+                "required": ["prompt", "title", "skillRows", "fillPages"],
+                "additionalProperties": false
+            },
+            "BaseCvImport": {
+                "type": "object",
+                "properties": {
+                    "baseCv": {
+                        "$ref": "#/components/schemas/ProfileBaseCv"
+                    },
+                    "cases": {
+                        "type": "object",
+                        "properties": {
+                            "matched": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "caseId": {
+                                            "type": "string"
+                                        },
+                                        "bulletsMatched": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "similarity": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1
+                                        },
+                                        "sameText": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": ["caseId", "bulletsMatched", "similarity", "sameText"],
+                                    "additionalProperties": false
+                                }
+                            },
+                            "proposed": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ProfileCase"
+                                }
+                            }
+                        },
+                        "required": ["matched", "proposed"],
+                        "additionalProperties": false
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": ["baseCv", "cases", "warnings"],
+                "additionalProperties": false
+            },
+            "BaseCvPreview": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                    },
+                    "selection": {
+                        "type": "string",
+                        "enum": ["baseCv", "profile"]
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "stackLine": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "employments": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "employmentId": {
+                                    "type": "string"
+                                },
+                                "title": {
+                                    "type": "string"
+                                },
+                                "company": {
+                                    "type": "string"
+                                },
+                                "dates": {
+                                    "type": "string"
+                                },
+                                "location": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": "string"
+                                },
+                                "bullets": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "caseId": {
+                                                "nullable": true,
+                                                "type": "string"
+                                            },
+                                            "text": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": ["caseId", "text"],
+                                        "additionalProperties": false
+                                    }
+                                }
+                            },
+                            "required": [
+                                "employmentId",
+                                "title",
+                                "company",
+                                "dates",
+                                "location",
+                                "description",
+                                "bullets"
+                            ],
+                            "additionalProperties": false
+                        }
+                    },
+                    "skillRows": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "label": {
+                                    "type": "string"
+                                },
+                                "items": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "required": ["label", "items"],
+                            "additionalProperties": false
+                        }
+                    },
+                    "issues": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "path": {
+                                    "type": "string"
+                                },
+                                "message": {
+                                    "type": "string"
+                                },
+                                "code": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": ["path", "message"],
+                            "additionalProperties": false
+                        }
+                    }
+                },
+                "required": [
+                    "version",
+                    "selection",
+                    "title",
+                    "stackLine",
+                    "summary",
+                    "employments",
+                    "skillRows",
+                    "issues"
+                ],
                 "additionalProperties": false
             }
         }

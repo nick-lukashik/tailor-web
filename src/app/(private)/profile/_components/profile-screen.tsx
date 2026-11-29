@@ -19,7 +19,7 @@ import { isApiError } from '@/lib/api/errors'
 import { profileApi, profileKeys, profileQueries } from '@/lib/api/profile'
 import { type Profile, type ProfileDocument, type ProfileVersion } from '@/lib/api/types'
 import { changedSections } from '@/lib/profile/diff'
-import { blankDocument, isSection, type Section } from '@/lib/profile/document'
+import { blankDocument, cvRulesDefaults, isSection, type Section } from '@/lib/profile/document'
 import { downloadDocument } from '@/lib/profile/download'
 import { issueText } from '@/lib/profile/issue-text'
 import { countBySection, documentIssues, sectionOf } from '@/lib/profile/issues'
@@ -67,10 +67,16 @@ export function ProfileScreen() {
         () => false,
     )
     const profile = useQuery(profileQueries.current(browserApi))
+    // Before the first save the form starts from a blank document with the backend's CV rules.
+    const schema = useQuery({
+        ...profileQueries.schema(browserApi),
+        enabled: profile.data === null,
+    })
+    const waiting = profile.isPending || (profile.data === null && schema.isPending)
 
     return (
         <div className="flex min-h-full flex-1 flex-col">
-            {!hydrated || profile.isPending ? (
+            {!hydrated || waiting ? (
                 <div
                     role="status"
                     aria-label={t('loading')}
@@ -101,19 +107,23 @@ export function ProfileScreen() {
                     </Button>
                 </div>
             ) : (
-                <ProfileEditor initial={profile.data} />
+                <ProfileEditor
+                    initial={profile.data}
+                    blank={blankDocument(schema.data === undefined ? undefined : cvRulesDefaults(schema.data))}
+                />
             )}
         </div>
     )
 }
 
-function ProfileEditor({ initial }: { initial: Profile | null }) {
+function ProfileEditor({ initial, blank }: { initial: Profile | null; blank: ProfileDocument }) {
     const t = useTranslations('profile')
     const format = useFormatter()
     const queryClient = useQueryClient()
     const [state, dispatch] = useReducer(editorReducer, initial, base =>
         initialState({
             base,
+            blank,
             section: sectionInAddress(),
         }),
     )
@@ -130,7 +140,7 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
 
     const { base, draft, issues } = state
     const saved = base?.document ?? null
-    const changed = saved ? changedSections(draft, saved) : changedSections(draft, blankDocument())
+    const changed = saved ? changedSections(draft, saved) : changedSections(draft, state.blank)
     const dirty = changed.length > 0
     const shown = viewing?.document ?? draft
 
@@ -246,6 +256,10 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
             queryClient.setQueryData(profileKeys.current(), next)
             void queryClient.invalidateQueries({
                 queryKey: profileKeys.versions(),
+            })
+            // The base CV's preview is of the saved profile.
+            queryClient.removeQueries({
+                queryKey: profileKeys.baseCvPreview(),
             })
             dispatch({
                 type: 'saved',
@@ -538,6 +552,8 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
                                     <SectionForm
                                         section={state.section}
                                         document={shown}
+                                        saved={base !== null}
+                                        dirty={dirty}
                                     />
                                 </fieldset>
                             </DocumentProvider>

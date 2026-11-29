@@ -93,6 +93,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profile/base-cv/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read a CV file into a base CV, without saving: the structure, matched and proposed cases (D-179)
+         * @description A .tex is read by its commands, a PDF through `pdftotext -layout`; bullets are matched to the profile cases by text, unmatched ones are proposed as new cases. No model is called and nothing is saved: the person edits the result and saves it with `PUT /profile` (proposed cases into `cases`, the structure into `baseCv`). Before the first save of the profile everything is read but no employment matches. 413 over 2 MiB, 422 for a PDF that cannot be read.
+         */
+        post: operations["BaseCvController_import_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/base-cv/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the master CV prints, as JSON: title, stack line, summary, employments with bullets, skill rows
+         * @description The base CV resolved against the profile (cases as their full text, after the fixed bullets), with the fallbacks of an empty base CV; `issues` lists what keeps it from the PDF. 404 before the first save.
+         */
+        get: operations["BaseCvController_preview_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vacancies/intake": {
         parameters: {
             query?: never;
@@ -879,6 +919,8 @@ export interface components {
             answers: components["schemas"]["ProfileAnswers"];
             voice: components["schemas"]["ProfileVoice"];
             settings: components["schemas"]["ProfileSettings"];
+            baseCv: components["schemas"]["ProfileBaseCv"];
+            cvRules: components["schemas"]["ProfileCvRules"];
         };
         ProfilePerson: {
             /** @default [] */
@@ -991,71 +1033,7 @@ export interface components {
             }[];
         }[];
         /** @default [] */
-        ProfileCases: {
-            id: string;
-            employmentId: string;
-            /** @default null */
-            projectId: string | null;
-            title: string;
-            /** @default  */
-            primaryTheme: string;
-            /** @default [] */
-            secondaryThemes: string[];
-            /** @default  */
-            achievementGroup: string;
-            /** @default [] */
-            technologies: string[];
-            /** @default [] */
-            capabilities: {
-                id: string;
-                name: string;
-            }[];
-            /** @default [] */
-            keyClaims: {
-                id: string;
-                text: string;
-            }[];
-            /** @default [] */
-            metricClaims: {
-                id: string;
-                text: string;
-            }[];
-            variants: {
-                full: string;
-                compact: string;
-                minimal: string;
-            };
-            categoryRatings: {
-                /** @default 0 */
-                FE: number;
-                /** @default 0 */
-                BE: number;
-                /** @default 0 */
-                AR: number;
-                /** @default 0 */
-                RE: number;
-                /** @default 0 */
-                PF: number;
-                /** @default 0 */
-                QA: number;
-                /** @default 0 */
-                SE: number;
-                /** @default 0 */
-                OW: number;
-                /** @default 0 */
-                EE: number;
-                /** @default 0 */
-                CO: number;
-                /** @default 0 */
-                UX: number;
-                /** @default 0 */
-                AI: number;
-            };
-            /** @default [] */
-            whenVacancyMentions: string[];
-            /** @default true */
-            active: boolean;
-        }[];
+        ProfileCases: components["schemas"]["ProfileCase"][];
         /** @default [] */
         ProfileSkills: {
             label: string;
@@ -2593,6 +2571,151 @@ export interface components {
                 code: string;
             }[];
         };
+        ProfileCase: {
+            id: string;
+            employmentId: string;
+            /** @default null */
+            projectId: string | null;
+            title: string;
+            /** @default  */
+            primaryTheme: string;
+            /** @default [] */
+            secondaryThemes: string[];
+            /** @default  */
+            achievementGroup: string;
+            /** @default [] */
+            technologies: string[];
+            /** @default [] */
+            capabilities: {
+                id: string;
+                name: string;
+            }[];
+            /** @default [] */
+            keyClaims: {
+                id: string;
+                text: string;
+            }[];
+            /** @default [] */
+            metricClaims: {
+                id: string;
+                text: string;
+            }[];
+            variants: {
+                full: string;
+                compact: string;
+                minimal: string;
+            };
+            categoryRatings: {
+                /** @default 0 */
+                FE: number;
+                /** @default 0 */
+                BE: number;
+                /** @default 0 */
+                AR: number;
+                /** @default 0 */
+                RE: number;
+                /** @default 0 */
+                PF: number;
+                /** @default 0 */
+                QA: number;
+                /** @default 0 */
+                SE: number;
+                /** @default 0 */
+                OW: number;
+                /** @default 0 */
+                EE: number;
+                /** @default 0 */
+                CO: number;
+                /** @default 0 */
+                UX: number;
+                /** @default 0 */
+                AI: number;
+            };
+            /** @default [] */
+            whenVacancyMentions: string[];
+            /** @default true */
+            active: boolean;
+        };
+        ProfileBaseCv: {
+            /** @default  */
+            title: string;
+            /** @default  */
+            stackLine: string;
+            /** @default  */
+            summary: string;
+            /** @default [] */
+            employments: {
+                employmentId: string;
+                /** @default [] */
+                caseIds: string[];
+            }[];
+            /** @default [] */
+            skillRows: {
+                label: string;
+                /** @default [] */
+                items: string[];
+            }[];
+        };
+        ProfileCvRules: {
+            /**
+             * @default Every bullet is one of my cases, rewritten for the vacancy: no new employers, projects, products, tools, scale, team sizes, metrics or results, and never two cases merged into one bullet.
+             *     Every figure comes from its case unchanged, with its unit and any bound (up to, over); no hedges such as about or roughly before a figure.
+             *     Lead each bullet with what matters for this vacancy: a clear action, the concrete engineering mechanism and a result. Use the vacancy's words for the same kind of work and its spelling of the technologies the case used.
+             *     Every bullet is one English sentence of at most two printed lines; the strongest achievements in more detail, the rest tighter; no two bullets of one employment open with the same word.
+             *     A few **bold** spans for results or mechanisms, never whole sentences.
+             *     The summary keeps its facts and length and shifts the emphasis to what the vacancy needs: its main stack, product types, end-to-end ownership. No employer-specific projects or figures there, no first person, and no AI terms for a role that is not about AI.
+             *     Never use the long dash.
+             */
+            prompt: string;
+            /** @default A level, then the role in plain English as the vacancy names it, without its location, work format, contract terms or a product or team after a comma or dash. Senior unless the vacancy states a level (Lead for a lead, staff or principal role); never an entry-level word. A technology in brackets only when I have it; keep the bracket of my base CV title when the role is about it. At most 60 characters. */
+            title: string;
+            /** @default My rows with their labels, in their order. Every skill the vacancy lists goes in once, in the row it fits best, spelled as the vacancy spells it when that is English (React, React.js and ReactJS are one skill). A technology of the same family the vacancy asks for takes the place of mine (Kafka for RabbitMQ, Vue for React). In a row the vacancy's skills first, technologies before other keywords; my core skills never drop off. No row of its own for the vacancy's keywords. */
+            skillRows: string;
+            /** @default true */
+            fillPages: boolean;
+        };
+        BaseCvImport: {
+            baseCv: components["schemas"]["ProfileBaseCv"];
+            cases: {
+                matched: {
+                    caseId: string;
+                    bulletsMatched: string[];
+                    similarity: number;
+                    sameText: boolean;
+                }[];
+                proposed: components["schemas"]["ProfileCase"][];
+            };
+            warnings: string[];
+        };
+        BaseCvPreview: {
+            version: number;
+            /** @enum {string} */
+            selection: "baseCv" | "profile";
+            title: string;
+            stackLine: string;
+            summary: string[];
+            employments: {
+                employmentId: string;
+                title: string;
+                company: string;
+                dates: string;
+                location: string;
+                description: string;
+                bullets: {
+                    caseId: string | null;
+                    text: string;
+                }[];
+            }[];
+            skillRows: {
+                label: string;
+                items: string[];
+            }[];
+            issues: {
+                path: string;
+                message: string;
+                code?: string;
+            }[];
+        };
     };
     responses: never;
     parameters: never;
@@ -3040,6 +3163,180 @@ export interface operations {
                 };
             };
             /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    BaseCvController_import_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description The CV: a .tex of the Minimal violet family or a PDF with text, 2 MiB at most
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BaseCvImport"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request body over 1 MiB (PAYLOAD_TOO_LARGE) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The profile does not make a CV: what is missing, a TeX error or too many pages (UNPROCESSABLE) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    BaseCvController_preview_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BaseCvPreview"];
+                };
+            };
+            /** @description No valid access token (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;

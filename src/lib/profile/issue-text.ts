@@ -26,6 +26,9 @@ export type IssueKind =
     | 'duplicateId'
     | 'noEmployment'
     | 'noProject'
+    | 'noCase'
+    | 'inBaseCvTwice'
+    | 'caseOfOtherEmployment'
     | 'slug'
     | 'month'
     | 'e164'
@@ -153,6 +156,28 @@ const RULES: Rule[] = [
         ],
     ],
     [
+        /^no case "(.*)"$/,
+        'noCase',
+        [
+            'id',
+        ],
+    ],
+    [
+        /^(?:employment|case) "(.*)" is already in the base CV$/,
+        'inBaseCvTwice',
+        [
+            'id',
+        ],
+    ],
+    [
+        /^case "(.*)" belongs to employment "(.*)"$/,
+        'caseOfOtherEmployment',
+        [
+            'id',
+            'employment',
+        ],
+    ],
+    [
         /^letters, digits and _ \. : - only/,
         'slug',
     ],
@@ -230,12 +255,19 @@ const FAMILIES: Record<string, IssueKind[]> = {
     ],
     duplicate_id: [
         'duplicateId',
+        'inBaseCvTwice',
     ],
     unknown_employment: [
         'noEmployment',
     ],
     unknown_project: [
         'noProject',
+    ],
+    unknown_case: [
+        'noCase',
+    ],
+    case_of_other_employment: [
+        'caseOfOtherEmployment',
     ],
 }
 

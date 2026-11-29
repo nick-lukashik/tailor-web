@@ -210,6 +210,32 @@ test.describe('accessibility', () => {
                     await expectNoViolations(page)
                 })
 
+                test('the base CV, a file read and the preview open', async ({ page }) => {
+                    await page.goto(`/profile?lang=${lang}&section=baseCv`)
+                    await page.getByLabel(messages.profile.baseCv.upload).setInputFiles({
+                        name: 'cv.tex',
+                        mimeType: 'application/x-tex',
+                        buffer: Buffer.from('\\section{Experience}'),
+                    })
+                    await expect(
+                        page.getByRole('button', {
+                            name: messages.profile.baseCv.review.apply,
+                        }),
+                    ).toBeVisible()
+                    await page
+                        .getByRole('button', {
+                            name: messages.profile.baseCv.preview.show,
+                        })
+                        .click()
+                    await expect(
+                        page.getByRole('region', {
+                            name: messages.profile.baseCv.preview.label,
+                        }),
+                    ).toBeVisible()
+                    await page.evaluate(() => window.scrollTo(0, 0))
+                    await expectNoViolations(page)
+                })
+
                 test('one case opened by its address', async ({ page }) => {
                     await page.goto(`/profile?lang=${lang}&section=cases&case=c3`)
                     await expect(page.locator(':focus')).toHaveValue('Cut page load time in half')

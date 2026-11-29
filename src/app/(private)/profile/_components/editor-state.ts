@@ -2,7 +2,7 @@ import { type Profile, type ProfileDocument } from '@/lib/api/types'
 import { blankDocument, type Section } from '@/lib/profile/document'
 import { type Issue, itemsOnPath, remapIssues, sectionOf, withoutIssuesAt } from '@/lib/profile/issues'
 import { getIn, type IndexMap, remapPath, setIn, splitPath } from '@/lib/profile/paths'
-import { followEmploymentId, followProjectId } from '@/lib/profile/refs'
+import { followCaseId, followEmploymentId, followProjectId } from '@/lib/profile/refs'
 
 /**
  * Everything the editor holds: the saved profile it started from, the document as
@@ -12,6 +12,8 @@ import { followEmploymentId, followProjectId } from '@/lib/profile/refs'
 export type EditorState = {
     /** The saved profile; null before the first save. */
     base: Profile | null
+    /** The document before the first save. */
+    blank: ProfileDocument
     draft: ProfileDocument
     issues: Issue[]
     /** Paths of the list items that are open (`cases.3`). */
@@ -86,10 +88,20 @@ export type EditorAction =
           keepView?: boolean
       }
 
-export function initialState({ base, section }: { base: Profile | null; section: Section }): EditorState {
+export function initialState({
+    base,
+    section,
+    blank = blankDocument(),
+}: {
+    base: Profile | null
+    section: Section
+    /** The document before the first save, with the backend's default CV rules. */
+    blank?: ProfileDocument
+}): EditorState {
     return {
         base,
-        draft: base?.document ?? blankDocument(),
+        blank,
+        draft: base?.document ?? blank,
         issues: [],
         open: [],
         section,
@@ -116,6 +128,8 @@ function write(draft: ProfileDocument, path: string, value: unknown): ProfileDoc
         if (keys.length === 5 && keys[2] === 'projects')
             document = followProjectId(document, Number(keys[1]), Number(keys[3]), value)
     }
+    if (typeof value === 'string' && keys[0] === 'cases' && keys.length === 3 && keys[2] === 'id')
+        document = followCaseId(document, Number(keys[1]), value)
     return setIn(document, path, value)
 }
 
@@ -217,7 +231,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
             return {
                 ...state,
                 base: action.base,
-                draft: action.base?.document ?? blankDocument(),
+                draft: action.base?.document ?? state.blank,
                 issues: [],
                 open: action.keepView ? state.open : [],
             }

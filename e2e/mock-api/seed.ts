@@ -15,7 +15,7 @@ const ratings = (given: Record<string, number>) => ({
     ...given,
 })
 
-const profileCase = (
+export const profileCase = (
     id: string,
     employmentId: string,
     title: string,
@@ -352,5 +352,43 @@ export const seedDocument = {
             cv: '',
             letters: '',
         },
+    },
+    baseCv: {
+        title: 'Senior Full-Stack Engineer',
+        stackLine: 'TypeScript · React · Node.js · PostgreSQL',
+        summary:
+            'Full-stack engineer with eight years of product work, from checkout flows to **LLM features**.\n\nI like small teams and short feedback loops.',
+        employments: [
+            {
+                employmentId: 'acme',
+                caseIds: [
+                    'c1',
+                    'c3',
+                    'c2',
+                ],
+            },
+            {
+                employmentId: 'botlab',
+                caseIds: [
+                    'c4',
+                ],
+            },
+        ],
+        skillRows: [
+            {
+                label: 'Frontend',
+                items: [
+                    'React',
+                    'TypeScript',
+                ],
+            },
+            {
+                label: 'Backend',
+                items: [
+                    'Node.js',
+                    'PostgreSQL',
+                ],
+            },
+        ],
     },
 }

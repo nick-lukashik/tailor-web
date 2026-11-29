@@ -3,13 +3,25 @@
 import { useTranslations } from 'next-intl'
 import { type ProfileDocument } from '@/lib/api/types'
 import { type Section } from '@/lib/profile/document'
-import { SECTION_FIELDS } from '@/lib/profile/form-spec'
+import { MOVED_FIELDS, SECTION_FIELDS } from '@/lib/profile/form-spec'
 import { asArray } from '@/lib/profile/paths'
+import { BaseCvTools } from './base-cv-tools'
 import { CasesSection } from './cases-section'
 import { Fields } from './fields'
 
 /** The form of one section: its title, what it is for, and its fields from the form spec. */
-export function SectionForm({ section, document }: { section: Section; document: ProfileDocument }) {
+export function SectionForm({
+    section,
+    document,
+    saved = false,
+    dirty = false,
+}: {
+    section: Section
+    document: ProfileDocument
+    /** A version is saved: the base CV's PDF and preview have something to show. */
+    saved?: boolean
+    dirty?: boolean
+}) {
     const t = useTranslations('profile.sections')
     const value: unknown = document[section]
     return (
@@ -27,6 +39,12 @@ export function SectionForm({ section, document }: { section: Section; document:
                 </h2>
                 <p className="max-w-3xl text-sm text-soft">{t(`${section}.lead`)}</p>
             </div>
+            {section === 'baseCv' && (
+                <BaseCvTools
+                    saved={saved}
+                    dirty={dirty}
+                />
+            )}
             {section === 'cases' ? (
                 <CasesSection value={asArray(value)} />
             ) : (
@@ -37,6 +55,15 @@ export function SectionForm({ section, document }: { section: Section; document:
                     value={value}
                 />
             )}
+            {MOVED_FIELDS.filter(moved => moved.section === section).map(moved => (
+                <Fields
+                    key={moved.base}
+                    specs={moved.fields}
+                    base={moved.base}
+                    textBase={moved.base}
+                    value={document[moved.base]}
+                />
+            ))}
         </section>
     )
 }

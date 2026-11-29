@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { fieldId } from './editor-state'
 import { Fields } from './fields'
 import { useFieldText, useForm } from './form-context'
-import { ItemBadges } from './item-badges'
+import { ItemBadges, useItemName } from './item-badges'
 
 type ListSpec = Extract<
     FieldSpec,
@@ -366,8 +366,10 @@ export function ItemList({
         if (first)
             setTimeout(() => document.getElementById(fieldId(joinPath(joinPath(path, at), first.key)))?.focus(), 0)
     }
+    const named = useItemName(key)
     const nameOf = (item: unknown, index: number) =>
-        itemTitle(item, spec.title ?? nameKeys(spec.fields)).title
+        named(item)?.title
+        || itemTitle(item, spec.title ?? nameKeys(spec.fields)).title
         || t('item', {
             number: index + 1,
         })
@@ -393,7 +395,7 @@ export function ItemList({
                 <ul className="border border-foreground">
                     {value.map((item, index) => {
                         const itemPath = joinPath(path, index)
-                        const { title, note } = itemTitle(item, spec.title)
+                        const { title, note } = named(item) ?? itemTitle(item, spec.title)
                         return (
                             <ItemCard
                                 // biome-ignore lint/suspicious/noArrayIndexKey: items have no stable identity (ids are edited)

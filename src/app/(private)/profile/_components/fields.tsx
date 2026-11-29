@@ -11,6 +11,7 @@ import { type FieldSpec, textKey } from '@/lib/profile/form-spec'
 import { messagesAt } from '@/lib/profile/issues'
 import { asArray, asRecord, asText, getIn, joinPath } from '@/lib/profile/paths'
 import { cn } from '@/lib/utils'
+import { CaseRefs } from './case-refs'
 import { fieldId } from './editor-state'
 import { useDocument, useFieldText, useForm, useOptionText } from './form-context'
 import { ItemList, LinesField } from './item-list'
@@ -483,16 +484,35 @@ function Field({ spec, base, textBase, value, quiet, row }: FieldProps) {
                             describedBy={aria.describedBy}
                             onChange={next => {
                                 set(next)
-                                // A project belongs to one employment: it does not move with the case.
-                                dispatch({
-                                    type: 'set',
-                                    path: joinPath(base, 'projectId'),
-                                    value: null,
-                                })
+                                // A project belongs to one employment: it does not move with the case. The cases
+                                // of an employment of the base CV are that employment's: they go with it.
+                                dispatch(
+                                    base.startsWith('baseCv.')
+                                        ? {
+                                              type: 'set',
+                                              path: joinPath(base, 'caseIds'),
+                                              value: [],
+                                          }
+                                        : {
+                                              type: 'set',
+                                              path: joinPath(base, 'projectId'),
+                                              value: null,
+                                          },
+                                )
                             }}
                         />
                     )}
                 </Shell>
+            )
+        case 'caseRefs':
+            return (
+                <CaseRefs
+                    path={path}
+                    textKey={key}
+                    value={value}
+                    max={spec.max}
+                    width={spec.width}
+                />
             )
         case 'projectRef':
             return (
