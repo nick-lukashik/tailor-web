@@ -1120,8 +1120,7 @@
             "modeLabel": "What to add",
             "modes": {
                 "links": "Links",
-                "text": "Text",
-                "file": "JSON file"
+                "text": "Text"
             },
             "links": {
                 "label": "Links, one per line",
@@ -1135,12 +1134,6 @@
                 "help": "Your text wins over the page: parsing goes by it.",
                 "link": "Its link, if there is one"
             },
-            "file": {
-                "help": "A JSON file of the old format: a list of vacancies, { items } or { vacancies }, each with a url and a text. Other fields are left out.",
-                "label": "JSON file of vacancies",
-                "chosen": "File: {name}",
-                "choose": "Choose a file"
-            },
             "submit": "Add",
             "note": "Raw material is kept as it came; duplicates are found by the link.",
             "errors": {
@@ -1150,8 +1143,7 @@
                 "noLinks": "There is no link here yet.",
                 "tooMany": "At most {max} links at once.",
                 "noText": "Paste the text of the vacancy first.",
-                "badLink": "This is not a link: start with https://",
-                "notJson": "This file is not valid JSON."
+                "badLink": "This is not a link: start with https://"
             },
             "runs": "Earlier intakes",
             "noRuns": "Nothing added yet.",
@@ -1351,7 +1343,6 @@
         },
         "heading": "Applications",
         "lead": "The vacancies you took from the base: where each one stands, its group and how well your profile covers it.",
-        "importLink": "Import the queue",
         "statusAll": "All",
         "groupNamed": "Group {group}",
         "flags": "{count, plural, one {# red flag} other {# red flags}}",
@@ -1428,7 +1419,7 @@
             "loading": "Loading applications…",
             "failed": "Could not load the applications.",
             "retry": "Try again",
-            "empty": "No applications yet: take vacancies from the base or import the old queue.",
+            "empty": "No applications yet: take vacancies from the base.",
             "toBase": "Go to the base",
             "nothingFound": "No application matches these filters.",
             "more": "{count, plural, one {Show # more} other {Show # more}}",
@@ -1577,87 +1568,6 @@
                 "at": "Finished",
                 "reused": "the answer of an earlier match for the same versions"
             }
-        },
-        "import": {
-            "meta": {
-                "title": "Import the sheets",
-                "description": "The old spreadsheet, sheet by sheet: the queue, the funnel, interviews and mail tasks."
-            },
-            "heading": "Import the sheets",
-            "lead": "A JSON export of the old queue sheet: every row becomes an application with its group, priority, status and notes; its links go to the base. A second import refreshes the sheet columns and keeps what you changed here.",
-            "intake": {
-                "label": "Links to the base",
-                "new": "Only new links",
-                "newHelp": "Rows the pool already has a raw item for are not read again.",
-                "all": "Every link",
-                "allHelp": "Every link is read again: slower, for a sheet whose links changed."
-            },
-            "help": "{ rows: [{ number, group, priority, vacancy, url, status, notes, … }] }, up to 1000 rows and 1 MB.",
-            "fileLabel": "JSON file of the queue",
-            "choose": "Choose a file",
-            "chosen": "File: {name}",
-            "working": "Importing: up to half a minute…",
-            "errors": {
-                "tooLarge": "The file is over 1 MB.",
-                "notJson": "This file is not valid JSON.",
-                "notQueue": "This is not a queue: it needs rows, each with its number.",
-                "refused": "Not imported: {details}",
-                "slow": "The import did not answer in time. Open the applications in a minute: what was done stays.",
-                "failed": "Could not import. Try again."
-            },
-            "result": {
-                "title": "{count, plural, one {# row imported} other {# rows imported}}",
-                "pool": "Applications",
-                "created": "{created} new, {updated} refreshed",
-                "outcomes": {
-                    "linked": "Linked to a vacancy of the base",
-                    "waiting": "Wait for their vacancy",
-                    "same_as": "Repeat another application",
-                    "no_vacancy": "Without a link"
-                },
-                "open": "Open the applications",
-                "intake": "Links to the base",
-                "sent": "{sent} sent to be read, {kept} already known",
-                "run": "Intake {number}",
-                "refused": "{count, plural, one {# row was not sent} other {# rows were not sent}}"
-            },
-            "sheets": {
-                "title": "The other sheets",
-                "lead": "A JSON export of “Воронка”, “Собеседования” and “Почта: тесты и интервью” ({ funnel, interviews, tasks }). Rows imported before are kept; a period of the funnel takes the new figures.",
-                "choose": "Choose the sheets file",
-                "file": "File: {name}",
-                "rows": "Funnel rows: {funnel}, interviews: {interviews}, tasks: {tasks}",
-                "notSheets": "This is not an export of the sheets: it needs funnel, interviews or tasks.",
-                "notJson": "This file is not JSON.",
-                "start": "Import the sheets",
-                "running": "Importing: up to half a minute…",
-                "failed": "The import failed: {reason}",
-                "timeout": "The import ran out of time; what was done stays. Import the file again to finish.",
-                "result": {
-                    "title": "Imported",
-                    "funnel": "Funnel: {created} new, {updated} updated, {refused} not read",
-                    "interviews": "Interviews: {created} new, {kept} kept, {refused} not read",
-                    "tasks": "Tasks: {created} new, {kept} kept, {refused} not read",
-                    "applications": "{count, plural, =0 {No application made.} one {# application made for a company with none.} other {# applications made for companies with none.}}",
-                    "linked": "{count, plural, =0 {No task joined an application.} one {# task joined its application.} other {# tasks joined their applications.}}",
-                    "moved": "{count, plural, =0 {No status moved.} one {# status moved on by an interview.} other {# statuses moved on by interviews.}}",
-                    "problems": "Rows it could not read",
-                    "problemSheet": "{sheet}: {problem}",
-                    "problemRow": "{sheet}, row {row}: {problem}",
-                    "sheets": {
-                        "funnel": "Funnel",
-                        "interviews": "Interviews",
-                        "tasks": "Tasks"
-                    },
-                    "toToday": "To today",
-                    "toFunnel": "To the funnel"
-                },
-                "queueTitle": "The queue",
-                "fileLabel": "The sheets’ JSON file",
-                "tooLarge": "The file is over 1 MB: export fewer rows.",
-                "another": "Choose another file"
-            },
-            "pageLead": "Your old spreadsheet, sheet by sheet: the queue into the applications and the base, the funnel, interviews and mail tasks into the agenda."
         },
         "cv": {
             "title": "CV",
@@ -1952,8 +1862,7 @@
             "interviews": "Interviews",
             "tasks": "Mail tasks",
             "needsText": "Needs text",
-            "settings": "Settings",
-            "import": "Import"
+            "settings": "Settings"
         },
         "listLabel": "Applications"
     },

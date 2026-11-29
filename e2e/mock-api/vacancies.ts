@@ -1318,45 +1318,6 @@ export function handleVacancies(method: string, path: string, query: Query, body
             body: progress(startRun(entries)),
         }
     }
-    if (method === 'POST' && path === '/vacancies/intake/import') {
-        const file = (
-            body as
-                | {
-                      file?: unknown
-                  }
-                | undefined
-        )?.file
-        const record = (file ?? {}) as Record<string, unknown>
-        const list = Array.isArray(file)
-            ? file
-            : Array.isArray(record.items)
-              ? record.items
-              : Array.isArray(record.vacancies)
-                ? record.vacancies
-                : file && typeof file === 'object'
-                  ? [
-                        file,
-                    ]
-                  : []
-        const entries = list.flatMap(raw => {
-            const entry = (raw ?? {}) as Record<string, unknown>
-            const url = entry.url ?? entry.link
-            const text = entry.text ?? entry.rawText
-            return isUrl(url) || (typeof text === 'string' && text.trim())
-                ? [
-                      {
-                          url: isUrl(url) ? (url as string) : undefined,
-                          text: typeof text === 'string' ? text : '',
-                      },
-                  ]
-                : []
-        })
-        if (entries.length === 0) return fail(400, 'VALIDATION_FAILED', 'The file has no vacancy with a link or a text')
-        return {
-            status: 201,
-            body: progress(startRun(entries, list.length - entries.length)),
-        }
-    }
     if (method === 'GET' && path === '/vacancies/intake') {
         return {
             status: 200,
@@ -1544,9 +1505,6 @@ export function vacancyForPool(id: string) {
         requirements: (vacancy.versions.at(-1) as Version).document.requirementItems,
     }
 }
-
-/** The vacancy of the base read from a link, if any. */
-export const vacancyByUrl = (url: string) => vacancies.find(vacancy => vacancy.url === url)?.id ?? null
 
 /** The pool's seed: links that could not be read, waiting for the person's text (one run of them). */
 export function seedNeedsText(urls: string[]): string[] {

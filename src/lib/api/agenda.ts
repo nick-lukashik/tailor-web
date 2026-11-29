@@ -9,8 +9,6 @@ import {
     type Interview,
     type InterviewList,
     type NeedsText,
-    type SheetsFile,
-    type SheetsImportResult,
     type Task,
     type TaskList,
     type TodayView,
@@ -110,13 +108,6 @@ export const agendaApi = {
             body: {
                 note,
             },
-        }),
-    importSheets: (api: ApiClient, file: SheetsFile) =>
-        api.request<SheetsImportResult>(`${pool(api)}/import/sheets`, {
-            method: 'POST',
-            body: file,
-            // The gateway gives the sheets' import 30 s, as the queue's.
-            timeoutMs: 75_000,
         }),
 }
 

@@ -31,10 +31,6 @@ const PARTS = [
         '/pool/settings',
         'settings',
     ],
-    [
-        '/pool/import',
-        'import',
-    ],
 ] as const
 
 export function PoolNav() {

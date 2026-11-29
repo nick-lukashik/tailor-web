@@ -24,14 +24,6 @@ export const vacanciesApi = {
             method: 'POST',
             body: input,
         }),
-    /** A JSON file of the old format, parsed in the browser and sent as it is. */
-    importFile: (api: ApiClient, file: unknown) =>
-        api.request<IntakeProgress>(`${api.prefix}/vacancies/intake/import`, {
-            method: 'POST',
-            body: {
-                file,
-            },
-        }),
     runs: (api: ApiClient, signal?: AbortSignal) =>
         api.request<IntakeRunList>(`${api.prefix}/vacancies/intake`, {
             signal,

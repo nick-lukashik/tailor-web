@@ -380,56 +380,15 @@ test.describe('adding vacancies', () => {
         await expect(row).toContainText('attempt 2')
     })
 
-    test('a JSON file of the old format', async ({ page }) => {
+    test('adds by links or by text, not by a file (D-166)', async ({ page }) => {
         await page.goto('/vacancies/add')
-        await page
-            .getByRole('button', {
-                name: v.add.modes.file,
-            })
-            .click()
-        await page.getByLabel(v.add.file.label).setInputFiles({
-            name: 'vacancies.json',
-            mimeType: 'application/json',
-            buffer: Buffer.from(
-                JSON.stringify({
-                    vacancies: [
-                        {
-                            url: 'https://jobs.example.com/cobalt/staff-frontend',
-                        },
-                        {
-                            rawText: 'Fernhill is hiring a Backend Engineer: Go and PostgreSQL.',
-                            company: 'Fernhill',
-                        },
-                        {
-                            title: 'Neither a link nor a text',
-                        },
-                    ],
-                }),
-            ),
+        const modes = page.getByRole('group', {
+            name: v.add.modeLabel,
         })
-        await expect(
-            page.getByRole('heading', {
-                name: 'Intake: 2 vacancies',
-            }),
-        ).toBeVisible()
-        await expect(page.getByText('1 entry of the file had neither a link nor a text and was skipped.')).toBeVisible()
-        await expect(item(page, 'cobalt/staff-frontend')).toContainText(v.stages.in_catalog)
-    })
-
-    test('a file that is not JSON is refused before anything is sent', async ({ page }) => {
-        await page.goto('/vacancies/add')
-        await page
-            .getByRole('button', {
-                name: v.add.modes.file,
-            })
-            .click()
-        await page.getByLabel(v.add.file.label).setInputFiles({
-            name: 'notes.json',
-            mimeType: 'application/json',
-            buffer: Buffer.from('{ not json'),
-        })
-        await expect(page.getByText(v.add.errors.notJson)).toBeVisible()
-        expect((await mockApi.requests()).filter(received => received.method === 'POST')).toEqual([])
+        await expect(modes.getByRole('button')).toHaveText([
+            v.add.modes.links,
+            v.add.modes.text,
+        ])
     })
 
     test('earlier runs are listed and open again', async ({ page }) => {

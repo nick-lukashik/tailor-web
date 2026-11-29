@@ -2,14 +2,12 @@
 // tailor-api-generator), in memory. Invented data on top of the seeded vacancies.
 //
 // Rules: a new application is matched at once; a match moves queued → running → done on
-// each read of its application. A row of an imported queue whose link is a vacancy of the
-// base is linked (or the same as the application the person has for it), a row with another
-// link waits for its vacancy, a row without a link has none.
+// each read of its application.
 import { randomUUID } from 'node:crypto'
 import { type AgendaRow, handleAgenda, type PoolAccess, quietInterviews, recordsOf, resetAgenda } from './agenda.ts'
 import { pdfOf, pngOf } from './files.ts'
 import { type PackContext, packRoute, resetPacks, seedPack } from './packs.ts'
-import { needsTextItems, type Reply, seededVacancy, seedNeedsText, vacancyByUrl, vacancyForPool } from './vacancies.ts'
+import { needsTextItems, type Reply, seededVacancy, seedNeedsText, vacancyForPool } from './vacancies.ts'
 
 const STATUSES = [
     'new',
@@ -1027,159 +1025,6 @@ function update(row: Row, body: Body): Reply {
     }
 }
 
-type QueueRow = Record<string, unknown> & {
-    number: number
-}
-
-const GROUPS: Record<string, Group> = {
-    A: 'A',
-    B: 'B',
-    C: 'C',
-    D: 'D',
-}
-const SHEET_STATUSES: Record<string, Status> = {
-    'Не начато': 'new',
-    Отправлено: 'applied',
-    Пропущено: 'skipped',
-}
-
-function importQueue(body: Body): Reply {
-    const queueRows = Array.isArray(body.rows) ? (body.rows as QueueRow[]) : []
-    if (queueRows.length === 0 || queueRows.some(row => !Number.isInteger(row.number)))
-        return fail(400, 'VALIDATION_FAILED', 'Request validation failed', {
-            details: [
-                {
-                    path: 'rows',
-                    message: 'Too small: expected array to have >=1 items',
-                    code: 'too_small',
-                },
-            ],
-        })
-    const source = typeof body.source === 'string' ? body.source : 'queue'
-    const outcomes = {
-        linked: 0,
-        waiting: 0,
-        same_as: 0,
-        no_vacancy: 0,
-    }
-    const items: {
-        ref: string
-        applicationId: string
-        created: boolean
-        outcome: keyof typeof outcomes
-    }[] = []
-    const refused: {
-        number: number
-        reason: string
-    }[] = []
-    let created = 0
-    let updated = 0
-    let sent = 0
-    for (const queueRow of queueRows) {
-        const ref = `queue:${queueRow.number}`
-        const url = typeof queueRow.url === 'string' ? queueRow.url.trim() : ''
-        if (url && !/^https?:\/\//.test(url))
-            refused.push({
-                number: queueRow.number,
-                reason: 'not a link',
-            })
-        const linkOk = /^https?:\/\//.test(url)
-        if (linkOk) sent += 1
-        const vacancyId = linkOk ? vacancyByUrl(url) : null
-        let row = rows.find(entry => entry.externalRef === ref)
-        const isNew = !row
-        if (!row) {
-            const owner = vacancyId
-                ? rows.find(entry => entry.vacancyId === vacancyId && !entry.externalRef)
-                : undefined
-            const at = now()
-            row = {
-                id: randomUUID(),
-                vacancyId: owner ? null : vacancyId,
-                rawId: linkOk && !vacancyId ? randomUUID() : null,
-                label: typeof queueRow.vacancy === 'string' ? queueRow.vacancy : null,
-                status: SHEET_STATUSES[String(queueRow.status ?? '')] ?? 'new',
-                group: GROUPS[String(queueRow.group ?? '')] ?? null,
-                priority:
-                    typeof queueRow.priority === 'number'
-                        ? queueRow.priority
-                        : Number.isInteger(Number(queueRow.priority))
-                            && queueRow.priority !== null
-                            && queueRow.priority !== ''
-                          ? Number(queueRow.priority)
-                          : null,
-                notes: typeof queueRow.notes === 'string' ? queueRow.notes : '',
-                cvVariant: String(queueRow.cv ?? '').startsWith('С')
-                    ? 'with_ai_only'
-                    : String(queueRow.cv ?? '').startsWith('Без')
-                      ? 'without_ai_only'
-                      : null,
-                externalRef: ref,
-                sameAs: owner?.id ?? null,
-                imported: null,
-                revision: 1,
-                createdAt: at,
-                updatedAt: at,
-                statusChangedAt: at,
-                activityAt: at,
-                history: [],
-                matches: [],
-                cvs: [],
-            }
-            event(row, 'imported', null, row.status, PERSON, at)
-            if (row.sameAs) event(row, 'same_as', null, row.sameAs, null, at)
-            rows.push(row)
-            created += 1
-        } else updated += 1
-        row.imported = {
-            source,
-            ref,
-            columns: Object.fromEntries(
-                Object.entries(queueRow).map(([key, value]) => [
-                    key,
-                    typeof value === 'object' ? JSON.stringify(value) : (value as string | number | boolean | null),
-                ]),
-            ),
-        }
-        const outcome: keyof typeof outcomes = row.sameAs
-            ? 'same_as'
-            : row.vacancyId
-              ? 'linked'
-              : row.rawId
-                ? 'waiting'
-                : 'no_vacancy'
-        outcomes[outcome] += 1
-        items.push({
-            ref,
-            applicationId: row.id,
-            created: isNew,
-            outcome,
-        })
-    }
-    const intake = body.intake === 'all' ? 'all' : 'new'
-    return {
-        status: 200,
-        body: {
-            intake: {
-                runIds: sent
-                    ? [
-                          randomUUID(),
-                      ]
-                    : [],
-                sent: intake === 'all' ? sent : Math.max(0, sent - outcomes.linked),
-                kept: intake === 'all' ? 0 : outcomes.linked,
-                refused,
-            },
-            pool: {
-                created,
-                updated,
-                outcomes,
-                items,
-            },
-        },
-    }
-}
-
 /** The answer to a pool route of the gateway (`path` without `/api/v1`), or null when it is not one. */
 export function handlePool(method: string, path: string, query: URLSearchParams, body: unknown): Reply | null {
     if (!path.startsWith('/pool')) return null
@@ -1240,7 +1085,6 @@ export function handlePool(method: string, path: string, query: URLSearchParams,
             },
         }
     }
-    if (method === 'POST' && path === '/pool/import') return importQueue(input)
     const packReply = handlePackRoute(method, path, input)
     if (packReply) return packReply
     const cvPath = /^\/pool\/([^/]+)\/(cv|cvs)(?:\/([^/]+)(\/file|\/text|\/preview\.png)?)?$/.exec(path)
@@ -1415,34 +1259,6 @@ const poolAccess: PoolAccess = {
     touch: id => {
         const row = rows.find(entry => entry.id === id)
         if (row) row.activityAt = now()
-    },
-    create: company => {
-        const at = now()
-        const row: Row = {
-            id: randomUUID(),
-            vacancyId: null,
-            rawId: null,
-            label: company,
-            status: 'applied',
-            group: null,
-            priority: null,
-            notes: '',
-            cvVariant: null,
-            externalRef: null,
-            sameAs: null,
-            imported: null,
-            revision: 1,
-            createdAt: at,
-            updatedAt: at,
-            statusChangedAt: at,
-            activityAt: at,
-            history: [],
-            matches: [],
-            cvs: [],
-        }
-        event(row, 'created', null, 'applied', null, at, 'import')
-        rows.push(row)
-        return row.id
     },
 }
 

@@ -195,16 +195,6 @@ test.describe('accessibility', () => {
                     await expectNoViolations(page)
                 })
 
-                test('the queue import', async ({ page }) => {
-                    await page.goto(`/pool/import?lang=${lang}`)
-                    await expect(
-                        page.getByRole('heading', {
-                            level: 1,
-                        }),
-                    ).toBeVisible()
-                    await expectNoViolations(page)
-                })
-
                 test('the day, with a "no answer?" row', async ({ page }) => {
                     await mockApi.quietNorthwind()
                     await page.goto(`/today?lang=${lang}`)
