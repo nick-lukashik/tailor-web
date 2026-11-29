@@ -676,6 +676,54 @@ describe('the words of an issue', () => {
         })
     })
 
+    test.for([
+        [
+            'Too small: expected array to have >=2 items',
+            'too_small',
+            'minItems',
+            {
+                count: 2,
+            },
+        ],
+        [
+            'no employment "acme"',
+            'unknown_employment',
+            'noEmployment',
+            {
+                id: 'acme',
+            },
+        ],
+        [
+            'A reworded sentence',
+            'invalid_format',
+            'pattern',
+            {},
+        ],
+        [
+            'Expected something else',
+            'invalid_type',
+            'type',
+            {},
+        ],
+    ] as const)('%s with code %s is %s', async ([message, code, kind, values]) => {
+        const { issueText } = await import('./issue-text')
+        expect(issueText(message, code)).toEqual({
+            kind,
+            values,
+        })
+    })
+
+    it('reads a sentence only as a kind of its code', async () => {
+        const { issueText } = await import('./issue-text')
+        // The sentence looks like an email problem, the code says it is a missing value.
+        expect(issueText('Invalid email address', 'invalid_type')).toEqual({
+            kind: 'type',
+            values: {},
+        })
+        expect(issueText('duplicate id "c1"', 'too_big')).toBeNull()
+        expect(issueText('Something new', 'custom')).toBeNull()
+    })
+
     it('leaves a sentence it does not know to the backend', async () => {
         const { issueText } = await import('./issue-text')
         expect(issueText('Something new')).toBeNull()

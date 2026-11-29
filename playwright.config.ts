@@ -27,7 +27,7 @@ const site = (port: number, env: Record<string, string>) => ({
     env: {
         PORT: String(port),
         HOSTNAME: '127.0.0.1',
-        PROFILE_API_URL: `http://127.0.0.1:${MOCK_API_PORT}`,
+        API_URL: `http://127.0.0.1:${MOCK_API_PORT}`,
         SITE_URL: `http://127.0.0.1:${port}`,
         APP_VERSION: 'e2e',
         LOG_LEVEL: 'warn',
@@ -115,7 +115,7 @@ export default defineConfig({
                   HOME_URL: SSO_HOME_URL,
               }),
               site(API_DOWN_PORT, {
-                  PROFILE_API_URL: `http://127.0.0.1:${DEAD_API_PORT}`,
+                  API_URL: `http://127.0.0.1:${DEAD_API_PORT}`,
               }),
           ],
 })

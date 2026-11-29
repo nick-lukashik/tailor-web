@@ -20,7 +20,7 @@ Source: https://vitest.dev/guide/learn/writing-tests-with-ai (official AI guidan
   `vitest.config.*` before changing anything. Don't add `vite-tsconfig-paths`.
 - Under Vitest, a module that imports `server-only` throws on import. Put `vi.mock('server-only', () => ({}))`
   at the top of the test file instead of deleting the import.
-- Never depend on the real environment. Use `vi.stubEnv('PROFILE_API_URL', 'http://localhost:4010')`, then import the
+- Never depend on the real environment. Use `vi.stubEnv('API_URL', 'http://localhost:4010')`, then import the
   env module dynamically, and reset with `vi.unstubAllEnvs()` (or `unstubEnvs: true` in config).
 
 ## Writing tests (official AI guidance)

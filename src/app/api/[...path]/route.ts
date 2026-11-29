@@ -20,9 +20,9 @@ import {
 } from '@/lib/session/session'
 
 /**
- * Same-origin proxy: /api/:path* → ${PROFILE_API_URL}/api/v1/:path* (tailor-api-profile,
- * the one backend of this step; only `UPSTREAM_ROUTES`). A route handler
- * rather than a rewrite because PROFILE_API_URL is read at runtime (rewrites are
+ * Same-origin proxy: /api/:path* → ${API_URL}/api/v1/:path* (tailor-api-gateway,
+ * the web's single entry into Tailor; only `UPSTREAM_ROUTES`). A route handler
+ * rather than a rewrite because API_URL is read at runtime (rewrites are
  * fixed at build time), and so every call carries the request id, the
  * service contract's limits (1 MiB body, 10 s to read it, 10 s for the
  * API; longer for the PDF the backend builds, `RENDER_ROUTES`), an access
@@ -98,9 +98,10 @@ async function identify(request: NextRequest): Promise<Identity> {
 const UPSTREAM_ROUTES = new Set([
     'me',
     'profile',
+    'vacancies',
 ])
 
-/** GETs that wait for tailor-tex (a PDF build, up to 65 s in the backend): API_RENDER_TIMEOUT_MS. */
+/** GETs that wait for tailor-tex (a PDF build, up to 68 s at the gateway): API_RENDER_TIMEOUT_MS. */
 const RENDER_ROUTES = new Set([
     '/api/profile/cv.pdf',
 ])
@@ -195,7 +196,7 @@ async function forward(request: NextRequest, { params }: RouteContext<'/api/[...
         }
     }
 
-    const target = `${serverEnv.PROFILE_API_URL}${UPSTREAM_PREFIX}/${path.map(encodeURIComponent).join('/')}${request.nextUrl.search}`
+    const target = `${serverEnv.API_URL}${UPSTREAM_PREFIX}/${path.map(encodeURIComponent).join('/')}${request.nextUrl.search}`
     const upstreamHeaders = proxiedRequestHeaders(request.headers, requestId)
     if (identity.session) upstreamHeaders.set('authorization', `Bearer ${identity.session.accessToken}`)
     let upstream: Response

@@ -21,7 +21,7 @@ Official agent tooling. Optional, and the owner decides. Re-run both commands af
 ## Project setup
 
 - Tests live in `e2e/` and run against the production build (standalone server). `webServer` in
-  `playwright.config.ts` starts it together with the mock API that `PROFILE_API_URL` points to. Don't switch e2e to
+  `playwright.config.ts` starts it together with the mock API that `API_URL` points to. Don't switch e2e to
   `next dev`.
 - `page.route()` intercepts only browser requests. Server-side calls (RSC prefetch, and the `/api/*` handler
   calling the backend) reach the mock API server, so change server-side data there.
@@ -36,7 +36,10 @@ Official agent tooling. Optional, and the owner decides. Re-run both commands af
   `test`/`expect` from `./fixtures`: it also fails the test on any CSP violation in the console.
 - The mock validates a save with the backend's own schema (a copy in `src/lib/profile/schema.ts`), so 400s name
   real paths. Its hooks (`mockApi` in `e2e/fixtures.ts`): `clearProfile()` (404 before the first save),
-  `saveElsewhere()` (the next save is a 409), `pdf('busy' | 'unprocessable')` (503 / 422 for the master CV).
+  `saveElsewhere()` (the next save is a 409), `pdf('busy' | 'unprocessable')` (503 / 422 for the master CV),
+  `vacancyId(company)` (a seeded vacancy's id), `clearVacancies()`, `manyVacancies(n)` (paging). Intake rules of
+  the mock: a link with `needs-text` cannot be read, a text with `!fail` fails to parse once, a link already in the
+  base is a duplicate; each read of a run moves its items one stage on.
 
 ## Writing tests
 

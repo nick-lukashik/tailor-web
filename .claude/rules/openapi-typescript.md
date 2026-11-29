@@ -12,7 +12,7 @@ openapi-ts publishes no agent rules, Skills or llms.txt. The flags below were ch
   resolves the project's TypeScript. It is therefore not a devDependency: `scripts/api-types.mjs` runs it
   with `pnpm --package=openapi-typescript@7.13.0 --package=typescript@5.9.3 dlx ...`. Bump both pins there.
 - `pnpm api:types [source]` writes `src/lib/api/schema.d.ts`. The source is the argument (URL or file), else
-  `OPENAPI_URL` (env or `.env.local`), else `e2e/mock-api/openapi.json`, the tailor-api-profile contract the mock serves (a copy of the
+  `OPENAPI_URL` (env or `.env.local`), else `e2e/mock-api/openapi.json`, the tailor-api-gateway contract the mock serves (a copy of the
   document the service publishes at `/openapi.json`).
   Extra flags pass through: `pnpm api:types -- --check`.
 - Never hand-edit the generated file.

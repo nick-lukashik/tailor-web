@@ -10,7 +10,7 @@ async function ready(api: () => Promise<Response>) {
 
 beforeEach(() => {
     vi.resetModules()
-    vi.stubEnv('PROFILE_API_URL', 'http://api.example.com')
+    vi.stubEnv('API_URL', 'http://api.example.com')
     vi.stubEnv('APP_VERSION', 'test')
     vi.stubEnv('LOG_LEVEL', 'silent')
 })

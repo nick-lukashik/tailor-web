@@ -1,7 +1,7 @@
 import { REQUEST_ID_HEADER } from '@/lib/request-id'
 import { ApiError, toApiError } from './errors'
 
-/** Where the backend keeps its routes: `GET ${PROFILE_API_URL}/api/v1/profile`. */
+/** Where the backend keeps its routes: `GET ${API_URL}/api/v1/profile`. */
 export const UPSTREAM_PREFIX = '/api/v1'
 
 export type ApiCall = {
@@ -13,7 +13,7 @@ export type ApiCall = {
 }
 
 export type ApiClientOptions = {
-    /** "" in the browser (same-origin /api proxy), PROFILE_API_URL on the server. */
+    /** "" in the browser (same-origin /api proxy), API_URL on the server. */
     baseUrl: string
     /** Path prefix of the backend's routes: "/api" in the browser (the proxy), `UPSTREAM_PREFIX` on the server. */
     prefix?: string

@@ -27,6 +27,8 @@ export type ApiErrorCode = ContractErrorCode
 export type ApiIssue = {
     path: string
     message: string
+    /** The machine code of the problem (Zod's issue code or the backend's own), when the backend sends one. */
+    code?: string
 }
 
 /** Error body of the contract: `{ code, message, details?, requestId }`. */
@@ -36,6 +38,7 @@ export type ApiErrorBody = {
     details?: {
         path: unknown
         message: string
+        code?: unknown
     }[]
     requestId: string
 }
@@ -113,6 +116,11 @@ export function toApiError(status: number, body: unknown, requestId?: string): A
         const details = (body.details ?? []).map(issue => ({
             path: pathOf(issue.path),
             message: issue.message,
+            ...(typeof issue.code === 'string'
+                ? {
+                      code: issue.code,
+                  }
+                : {}),
         }))
         return new ApiError(status, body.code, body.message, details, body.requestId || requestId, body)
     }

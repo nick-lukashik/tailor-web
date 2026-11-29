@@ -8,7 +8,7 @@ import { seal, unseal } from './seal'
  * The session of the account (copied from landing-web): one sealed cookie on the
  * whole domain, under the secret every site shares. Sign-in happens at id-web; this
  * site reads the cookie, keeps its token fresh, asks id-api who the person is and
- * sends the access token to tailor-api-profile. Tokens never reach the browser's JavaScript.
+ * sends the access token to tailor-api-gateway. Tokens never reach the browser's JavaScript.
  * Null while the site has no accounts (ID_URL, ID_API_URL or SESSION_SECRET unset).
  */
 export const accounts =

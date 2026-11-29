@@ -9,7 +9,7 @@ import { requestSession } from '@/lib/session/request'
 import { createApiClient, UPSTREAM_PREFIX } from './client'
 
 /**
- * The server's client for Server Components and generateMetadata: PROFILE_API_URL
+ * The server's client for Server Components and generateMetadata: API_URL
  * directly, the page's request id, the visitor headers of the allow-list and
  * the person's access token from the session (never the browser's cookies or
  * identity headers), every call logged. One per request (React cache).
@@ -37,7 +37,7 @@ export const serverApi = cache(async () => {
         requestId,
     })
     return createApiClient({
-        baseUrl: serverEnv.PROFILE_API_URL,
+        baseUrl: serverEnv.API_URL,
         prefix: UPSTREAM_PREFIX,
         timeoutMs: serverEnv.API_REQUEST_TIMEOUT_MS,
         headers: () => forwarded,

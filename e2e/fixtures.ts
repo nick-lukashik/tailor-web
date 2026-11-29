@@ -42,7 +42,8 @@ type Fixtures = {
 
 /**
  * Every test fails on any Content Security Policy violation the page reports, and
- * starts from the mock's seed (one profile at version 3, e2e/mock-api/seed.ts).
+ * starts from the mock's seed (one profile at version 3, e2e/mock-api/seed.ts; seven open
+ * vacancies and a closed one, e2e/mock-api/vacancies.ts).
  */
 export const test = base.extend<Fixtures>({
     cspViolations: [
@@ -108,6 +109,23 @@ export const mockApi = {
     pdf: (mode: 'ok' | 'busy' | 'unprocessable') =>
         hook('/__mock/pdf', {
             mode,
+        }),
+    /** The id of a seeded vacancy, by its company (e2e/mock-api/vacancies.ts). */
+    async vacancyId(company: string) {
+        const response = await fetch(`${API_URL}/__mock/vacancies/${encodeURIComponent(company)}`)
+        expect(response.status, `seeded vacancy ${company}`).toBe(200)
+        return (
+            (await response.json()) as {
+                id: string
+            }
+        ).id
+    },
+    /** The base and the intake runs are empty. */
+    clearVacancies: () => hook('/__mock/vacancies/clear'),
+    /** `count` more open vacancies, for paging. */
+    manyVacancies: (count: number) =>
+        hook('/__mock/vacancies/many', {
+            count,
         }),
     /** The saved profile, read straight from the mock. */
     async profile() {

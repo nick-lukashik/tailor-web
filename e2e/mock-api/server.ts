@@ -1,6 +1,7 @@
-// In-memory implementation of the tailor-api-profile contract (./openapi.json), for
+// In-memory implementation of the tailor-api-gateway contract (./openapi.json): the
+// profile here, the vacancies in ./vacancies.ts. For
 // e2e tests and for working on the frontend without a backend:
-//   pnpm mock:api                 # http://localhost:4000
+//   pnpm mock:api                 # http://localhost:4001 (the gateway's port)
 //   PORT=4010 pnpm mock:api
 // The document is validated by the same Zod schema the backend uses (a copy in
 // src/lib/profile/schema.ts), so a refused save names the same paths.
@@ -17,6 +18,12 @@
 //   POST /__mock/profile/clear      the local visitor has no profile (GET /profile is 404)
 //   POST /__mock/profile/bump       saves the current document again, as another tab would (a 409 for the page)
 //   POST /__mock/pdf {"mode"}       "ok" | "busy" (503 with retry-after) | "unprocessable" (422) for GET /api/v1/profile/cv.pdf
+//   GET  /__mock/vacancies/<company> {"id"} of a seeded vacancy (./vacancies.ts)
+//   POST /__mock/vacancies/clear    the base and the intake runs are empty
+//   POST /__mock/vacancies/many {"count"}  that many more open vacancies, for paging
+// Intake (./vacancies.ts): a link with "needs-text" cannot be read (403), a text with
+// "!fail" fails to parse once, a link already in the base is a duplicate; each GET of a
+// run moves its items one stage on.
 // A document whose career.headline is "!slow" never gets an answer to its PUT.
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -24,11 +31,35 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { z } from 'zod'
 import { type ProfileDocument, profileDocumentSchema, profileJsonSchema } from '../../src/lib/profile/schema.ts'
 import { seedDocument } from './seed.ts'
+import { addMany, clearVacancies, handleVacancies, resetVacancies, seededVacancy } from './vacancies.ts'
 
 type Issue = {
     path: string
     message: string
+    code?: string
 }
+
+/** The codes of the backend's own cross-checks; the copy of its schema reports them as Zod's `custom`. */
+const CROSS_CHECKS: [
+    RegExp,
+    string,
+][] = [
+    [
+        /^duplicate id/,
+        'duplicate_id',
+    ],
+    [
+        /^no employment/,
+        'unknown_employment',
+    ],
+    [
+        /^no project/,
+        'unknown_project',
+    ],
+]
+
+const issueCode = (code: string, message: string) =>
+    code === 'custom' ? (CROSS_CHECKS.find(([pattern]) => pattern.test(message))?.[1] ?? code) : code
 /** One request as it arrived, for tests of what the web's proxy forwards. */
 type Received = {
     method: string
@@ -44,7 +75,7 @@ type Version = {
     document: ProfileDocument
 }
 
-const port = Number(process.env.PORT ?? 4000)
+const port = Number(process.env.PORT ?? 4001)
 const saveDelayMs = Number(process.env.MOCK_DELAY_MS ?? 200)
 const openapi = readFileSync(new URL('./openapi.json', import.meta.url), 'utf8')
 const jsonSchema = profileJsonSchema()
@@ -107,6 +138,7 @@ function store(userId: string, document: ProfileDocument, at = new Date()): Vers
 }
 
 function seed() {
+    resetVacancies()
     profiles = new Map()
     received = []
     pdfMode = 'ok'
@@ -249,6 +281,31 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         return ok()
     }
     if (method === 'GET' && raw === '/__mock/requests') return send(res, 200, received, requestId)
+    if (method === 'POST' && raw === '/__mock/vacancies/clear') {
+        clearVacancies()
+        return ok()
+    }
+    if (method === 'POST' && raw === '/__mock/vacancies/many') {
+        const body = (await readJson(req).catch(() => ({}))) as {
+            count?: number
+        }
+        addMany(Math.min(Number(body.count) || 0, 500))
+        return ok()
+    }
+    const seededPath = /^\/__mock\/vacancies\/(.+)$/.exec(raw)
+    if (method === 'GET' && seededPath) {
+        const id = seededVacancy(decodeURIComponent(seededPath[1] ?? ''))
+        return id
+            ? send(
+                  res,
+                  200,
+                  {
+                      id,
+                  },
+                  requestId,
+              )
+            : fail(res, 404, 'NOT_FOUND', 'No such seeded vacancy', requestId)
+    }
     if (method === 'POST' && raw === '/__mock/profile/clear') {
         profiles.delete(LOCAL_VISITOR)
         return ok()
@@ -298,6 +355,30 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         )
     }
     if (!who.allowed) return fail(res, 403, 'FORBIDDEN', 'Forbidden', requestId)
+
+    if (path.startsWith('/vacancies')) {
+        let body: unknown
+        if (method === 'POST') {
+            try {
+                body = await readJson(req, record)
+            } catch {
+                return fail(res, 400, 'VALIDATION_FAILED', 'Body is not JSON', requestId)
+            }
+        }
+        const reply = handleVacancies(method, path, url.searchParams, body)
+        if (reply)
+            return send(
+                res,
+                reply.status,
+                reply.body && typeof reply.body === 'object' && 'code' in reply.body
+                    ? {
+                          ...reply.body,
+                          requestId,
+                      }
+                    : reply.body,
+                requestId,
+            )
+    }
 
     const versions = profiles.get(caller) ?? []
     const current = versions.at(-1)
@@ -379,6 +460,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
                     // As the backend reports them: dotted, from the body (`document.person.email`).
                     path: issue.path.map(String).join('.'),
                     message: issue.message,
+                    code: issueCode(issue.code, issue.message),
                 })),
             })
         const { document, baseVersion } = parsed.data

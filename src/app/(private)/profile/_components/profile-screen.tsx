@@ -174,9 +174,9 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
         focus,
     ])
 
-    /** A message of the backend in the reader's language, where its shape is known; else as it came. */
-    const say = (message: string) => {
-        const known = issueText(message)
+    /** A message of the backend in the reader's language, by its code and shape where known; else as it came. */
+    const say = (message: string, code?: string) => {
+        const known = issueText(message, code)
         return known ? t(`issues.${known.kind}`, known.values as never) : message
     }
     /** Opens the way to a field and focuses it; the address follows its section. */
@@ -266,7 +266,7 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
                           ]
                 ).map(issue => ({
                     ...issue,
-                    message: say(issue.message),
+                    message: say(issue.message, issue.code),
                 }))
                 dispatch({
                     type: 'issues',

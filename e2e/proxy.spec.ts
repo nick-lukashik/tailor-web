@@ -208,16 +208,32 @@ test.describe('/api proxy', () => {
         await expect.poll(async () => (await mockApi.requests())[0]?.aborted).toBe(true)
     })
 
-    test("only the profile service's routes are exposed", async ({ request }) => {
+    test("only the gateway's routes of the web are exposed", async ({ request }) => {
         for (const path of [
             '/api/health/ready',
             '/api/openapi.json',
             '/api/__mock/requests',
+            '/api/__mock/vacancies/clear',
             '/api/v1/profile',
+            '/api/vacanciesx',
         ]) {
             expect((await request.get(path)).status(), path).toBe(404)
         }
         expect(await mockApi.requests()).toEqual([])
+        for (const path of [
+            '/api/me',
+            '/api/vacancies?role=backend',
+            '/api/vacancies/facets',
+            '/api/vacancies/intake',
+        ]) {
+            expect((await request.get(path)).status(), path).toBe(200)
+        }
+        expect((await mockApi.requests()).map(received => received.path)).toEqual([
+            '/api/v1/me',
+            '/api/v1/vacancies',
+            '/api/v1/vacancies/facets',
+            '/api/v1/vacancies/intake',
+        ])
     })
 
     test("a client's identity headers never reach the API", async ({ request }) => {

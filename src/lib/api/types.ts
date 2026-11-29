@@ -21,3 +21,36 @@ export type SaveProfileInput = JsonOf<paths['/api/v1/profile']['put']['requestBo
 export type SavedProfile = JsonOf<paths['/api/v1/profile']['put']['responses'][200]>
 export type ProfileVersionSummary = JsonOf<paths['/api/v1/profile/versions']['get']['responses'][200]>[number]
 export type ProfileVersion = JsonOf<paths['/api/v1/profile/versions/{version}']['get']['responses'][200]>
+
+// Vacancies (tailor-api-gateway joins sources, parser and catalog).
+
+/**
+ * One entry of an intake: a link, a pasted text, or both. Written here, not taken from the
+ * OpenAPI document: there the request's `IntakeItem` is overwritten by the progress item of
+ * the same name (two schemas share the id), so `Intake.items` reads as progress items.
+ */
+export type IntakeEntry = {
+    url?: string
+    text?: string
+}
+export type IntakeInput = {
+    items: IntakeEntry[]
+}
+/** A run and the stage of each of its items. */
+export type IntakeProgress = JsonOf<paths['/api/v1/vacancies/intake/{runId}']['get']['responses'][200]>
+export type IntakeItem = IntakeProgress['items'][number]
+export type IntakeStage = IntakeItem['stage']
+export type IntakeRun = IntakeProgress['run']
+export type IntakeRunList = JsonOf<paths['/api/v1/vacancies/intake']['get']['responses'][200]>
+export type VacancyList = JsonOf<paths['/api/v1/vacancies']['get']['responses'][200]>
+export type VacancySummary = VacancyList['items'][number]
+export type VacancyQuery = NonNullable<paths['/api/v1/vacancies']['get']['parameters']['query']>
+export type VacancyFacets = JsonOf<paths['/api/v1/vacancies/facets']['get']['responses'][200]>
+/** The card: the base's row and document, its source, the quote check, the apply form, versions, raw text, parse report. */
+export type VacancyView = JsonOf<paths['/api/v1/vacancies/{id}']['get']['responses'][200]>
+export type VacancyDocument = VacancyView['document']
+export type VacancyRequirement = VacancyDocument['requirementItems'][number]
+export type VacancySkill = VacancyDocument['skills'][number]
+export type VacancyVersion = JsonOf<paths['/api/v1/vacancies/{id}/versions/{version}']['get']['responses'][200]>
+export type VacancyRole = VacancySummary['role']
+export type VacancyRemote = VacancySummary['remote']
