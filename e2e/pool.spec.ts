@@ -120,7 +120,7 @@ test.describe('the applications', () => {
         await expect(toggle(page, p.statuses.skipped)).toHaveAccessibleName(`${p.statuses.skipped} 2`)
     })
 
-    test('an empty pool leads to the base and the import', async ({ page }) => {
+    test('an empty pool leads to the base', async ({ page }) => {
         await mockApi.clearPool()
         await page.goto('/pool')
         await expect(page.getByText(p.list.empty)).toBeVisible()

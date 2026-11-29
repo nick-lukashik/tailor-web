@@ -4,7 +4,8 @@
 //   a file whose name is not .tex or .pdf      400
 //   a file with "!unreadable" in it            422
 //   over 2 MiB                                 413
-import { type ProfileDocument } from '../../src/lib/profile/schema.ts'
+// biome-ignore lint/style/useImportType: Node's type stripping keeps an inline-type import, and the types have no runtime module.
+import type { ProfileDocument } from '../../src/lib/api/types.ts'
 import { profileCase } from './seed.ts'
 
 export const BASE_CV_MAX_BYTES = 2 * 1024 * 1024

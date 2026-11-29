@@ -34,8 +34,9 @@ Official agent tooling. Optional, and the owner decides. Re-run both commands af
   the mock API (seed titles) may be literal.
 - Start every test from the mock's seed (the `page` fixture in `e2e/fixtures.ts` resets it) and import
   `test`/`expect` from `./fixtures`: it also fails the test on any CSP violation in the console.
-- The mock validates a save with the backend's own schema (a copy in `src/lib/profile/schema.ts`), so 400s name
-  real paths. Its hooks (`mockApi` in `e2e/fixtures.ts`): `clearProfile()` (404 before the first save),
+- The mock validates a save by the contract's JSON Schema (`src/lib/profile/json-schema.ts` over
+  `e2e/mock-api/openapi.json`) and the profile service's checks across sections (`e2e/mock-api/profile-checks.ts`), so
+  400s name real paths. Its hooks (`mockApi` in `e2e/fixtures.ts`): `clearProfile()` (404 before the first save),
   `saveElsewhere()` (the next save is a 409), `pdf('busy' | 'unprocessable')` (503 / 422 for the master CV),
   `vacancyId(company)` (a seeded vacancy's id), `clearVacancies()`, `manyVacancies(n)` (paging), `clearPool()`, `quietNorthwind()`. The
   pool's seed: seven applications on the seeded vacancies (`e2e/mock-api/pool.ts`); a match moves queued → running →

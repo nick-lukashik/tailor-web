@@ -3,8 +3,9 @@
 // e2e tests and for working on the frontend without a backend:
 //   pnpm mock:api                 # http://localhost:4001 (the gateway's port)
 //   PORT=4010 pnpm mock:api
-// The document is validated by the same Zod schema the backend uses (a copy in
-// src/lib/profile/schema.ts), so a refused save names the same paths.
+// The document is validated by the contract itself (the gateway's OpenAPI document, src/lib/profile/json-schema.ts)
+// plus the service's checks across sections (./profile-checks.ts), so a refused save names the same
+// paths, codes and sentences.
 //
 // The caller: no Authorization is a local visitor (the backend's "open" mode), let
 // in. `Bearer <header>.<payload>.<random>` (the unsigned JWT-shaped tokens of
@@ -31,10 +32,12 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
-import { z } from 'zod'
-import { type ProfileDocument, profileDocumentSchema, profileJsonSchema } from '../../src/lib/profile/schema.ts'
+// biome-ignore lint/style/useImportType: Node's type stripping keeps an inline-type import, and the types have no runtime module.
+import type { ProfileDocument } from '../../src/lib/api/types.ts'
+import { schemaOf, validate, withDefaults } from '../../src/lib/profile/json-schema.ts'
 import { BASE_CV_MAX_BYTES, baseCvPreview, filePart, importBaseCv } from './base-cv.ts'
 import { clearPool, failNextCv, handlePool, quietNorthwind, resetPool } from './pool.ts'
+import { crossChecks } from './profile-checks.ts'
 import { seedDocument } from './seed.ts'
 import { addMany, clearVacancies, handleVacancies, resetVacancies, seededVacancy } from './vacancies.ts'
 
@@ -44,7 +47,7 @@ type Issue = {
     code?: string
 }
 
-/** The codes of the backend's own cross-checks; the copy of its schema reports them as Zod's `custom`. */
+/** The codes of the backend's own cross-checks, by their sentences. */
 const CROSS_CHECKS: [
     RegExp,
     string,
@@ -75,8 +78,7 @@ const CROSS_CHECKS: [
     ],
 ]
 
-const issueCode = (code: string, message: string) =>
-    code === 'custom' ? (CROSS_CHECKS.find(([pattern]) => pattern.test(message))?.[1] ?? code) : code
+const crossCode = (message: string) => CROSS_CHECKS.find(([pattern]) => pattern.test(message))?.[1] ?? 'custom'
 /** One request as it arrived, for tests of what the web's proxy forwards. */
 type Received = {
     method: string
@@ -95,7 +97,10 @@ type Version = {
 const port = Number(process.env.PORT ?? 4001)
 const saveDelayMs = Number(process.env.MOCK_DELAY_MS ?? 200)
 const openapi = readFileSync(new URL('./openapi.json', import.meta.url), 'utf8')
-const jsonSchema = profileJsonSchema()
+/** The document's JSON Schema from the contract: what `GET /profile/schema` answers, with its defaults. */
+const jsonSchema = schemaOf(JSON.parse(openapi), 'ProfileDocument')
+/** A document as the service stores it: its defaults filled in. */
+const complete = (document: unknown) => withDefaults(jsonSchema, jsonSchema, document) as ProfileDocument
 const LOCAL_VISITOR = '00000000-0000-4000-8000-000000000000'
 const MAX_VERSIONS = 100
 const PREFIX = '/api/v1'
@@ -160,7 +165,9 @@ function seed() {
     profiles = new Map()
     received = []
     pdfMode = 'ok'
-    const document = profileDocumentSchema.parse(seedDocument)
+    const document = complete(seedDocument)
+    const problems = validate(jsonSchema, jsonSchema, document)
+    if (problems.length > 0) throw new Error(`The seed breaks the contract: ${JSON.stringify(problems)}`)
     // Three versions, so the history has something to open: the headline changed twice.
     const day = 24 * 60 * 60 * 1000
     const start = Date.parse('2026-01-10T09:00:00.000Z')
@@ -263,10 +270,80 @@ async function readJson(req: IncomingMessage, record?: Received): Promise<unknow
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
-const saveBodySchema = z.strictObject({
-    document: profileDocumentSchema,
-    baseVersion: z.number().int().min(0).optional(),
-})
+type Issues = {
+    path: string
+    message: string
+    code: string
+}[]
+
+/** A save's body as the service reads it: `{ document, baseVersion? }`; the problems as it reports them. */
+function readSave(body: unknown):
+    | {
+          ok: true
+          document: ProfileDocument
+          baseVersion?: number
+      }
+    | {
+          ok: false
+          issues: Issues
+      } {
+    const record = (typeof body === 'object' && body !== null && !Array.isArray(body) ? body : {}) as Record<
+        string,
+        unknown
+    >
+    const issues: Issues = []
+    const extra = Object.keys(record).filter(key => key !== 'document' && key !== 'baseVersion')
+    if (extra.length > 0)
+        issues.push({
+            path: '',
+            message: `Unrecognized key${extra.length > 1 ? 's' : ''}: ${extra.map(key => `"${key}"`).join(', ')}`,
+            code: 'unrecognized_keys',
+        })
+    const { baseVersion } = record
+    if (baseVersion !== undefined && !(Number.isInteger(baseVersion) && (baseVersion as number) >= 0))
+        issues.push({
+            path: 'baseVersion',
+            message: 'Invalid input: expected int, received number',
+            code: 'invalid_type',
+        })
+    const document = complete(record.document ?? {})
+    // As the service: the document's shape first, its references across sections when the shape holds.
+    const shape = validate(jsonSchema, jsonSchema, document)
+    const problems =
+        shape.length > 0
+            ? shape
+            : crossChecks(document).map(issue => ({
+                  ...issue,
+                  code: crossCode(issue.message),
+              }))
+    issues.push(
+        ...problems.map(problem => ({
+            // As the backend reports them: dotted, from the body (`document.person.email`).
+            path: [
+                'document',
+                ...problem.path,
+            ]
+                .map(String)
+                .join('.'),
+            message: problem.message,
+            code: problem.code,
+        })),
+    )
+    return issues.length > 0
+        ? {
+              ok: false,
+              issues,
+          }
+        : {
+              ok: true,
+              document,
+              ...(typeof baseVersion === 'number'
+                  ? {
+                        baseVersion,
+                    }
+                  : {}),
+          }
+}
 
 async function handle(req: IncomingMessage, res: ServerResponse) {
     const url = new URL(req.url ?? '/', 'http://mock')
@@ -529,18 +606,13 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         } catch {
             return fail(res, 400, 'VALIDATION_FAILED', 'Body is not JSON', requestId)
         }
-        const parsed = saveBodySchema.safeParse(body)
+        const parsed = readSave(body)
         await sleep(saveDelayMs)
-        if (!parsed.success)
+        if (!parsed.ok)
             return fail(res, 400, 'VALIDATION_FAILED', 'Request validation failed', requestId, {
-                details: parsed.error.issues.map(issue => ({
-                    // As the backend reports them: dotted, from the body (`document.person.email`).
-                    path: issue.path.map(String).join('.'),
-                    message: issue.message,
-                    code: issueCode(issue.code, issue.message),
-                })),
+                details: parsed.issues,
             })
-        const { document, baseVersion } = parsed.data
+        const { document, baseVersion } = parsed
         // Never answers: the caller's deadline is under test.
         if (document.career.headline === '!slow') return
         if (baseVersion !== undefined && baseVersion !== (current?.version ?? 0))

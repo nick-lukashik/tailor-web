@@ -76,23 +76,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/profile/cv.pdf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The master CV: a PDF of the current profile, built on request (about a second, up to 65 s). A 503 carries `retry-after` */
-        get: operations["ProfileController_pdf_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/profile/base-cv/import": {
         parameters: {
             query?: never;
@@ -103,10 +86,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Read a CV file into a base CV, without saving: the structure, matched and proposed cases (D-179)
-         * @description A .tex is read by its commands, a PDF through `pdftotext -layout`; bullets are matched to the profile cases by text, unmatched ones are proposed as new cases. No model is called and nothing is saved: the person edits the result and saves it with `PUT /profile` (proposed cases into `cases`, the structure into `baseCv`). Before the first save of the profile everything is read but no employment matches. 413 over 2 MiB, 422 for a PDF that cannot be read.
+         * Read a base CV (`.tex` or PDF, one file, multipart) into the base CV structure, without saving
+         * @description Passed on to tailor-api-profile as it came, up to 2 MiB (this route only). The answer is the structure, the matched and proposed cases and warnings; the person edits it and saves it with `PUT /profile`.
          */
-        post: operations["BaseCvController_import_v1"];
+        post: operations["ProfileController_importBaseCv_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -120,11 +103,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * What the master CV prints, as JSON: title, stack line, summary, employments with bullets, skill rows
-         * @description The base CV resolved against the profile (cases as their full text, after the fixed bullets), with the fallbacks of an empty base CV; `issues` lists what keeps it from the PDF. 404 before the first save.
-         */
-        get: operations["BaseCvController_preview_v1"];
+        /** What the master CV prints, as JSON: title, stack line, summary, employments with bullets, skill rows */
+        get: operations["ProfileController_preview_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/cv.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The master CV: a PDF of the current profile, built on request (about a second, up to 65 s). A 503 carries `retry-after` */
+        get: operations["ProfileController_pdf_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -388,7 +385,7 @@ export interface paths {
         };
         /**
          * The day: what to apply to (with each newest CV), "no answer?", interviews today and tomorrow, open tasks
-         * @description To apply to: group A first, then priority, then fit, each group within its daily limit after today’s applications. "No answer?" is a list to look at; nothing changes the status by itself. `needsText` counts the links waiting for a text.
+         * @description To apply to: group A first, then priority, then fit, every group, with no daily limit. "No answer?" is a list to look at; nothing changes the status by itself. `needsText` counts the links waiting for a text.
          */
         get: operations["AgendaController_today_v1"];
         put?: never;
@@ -428,12 +425,50 @@ export interface paths {
         };
         /**
          * The weekly funnel with conversions against the goals
-         * @description Monday to Sunday in the person’s zone: applications, HR screens, tech interviews, tech passed, offers. A week takes the figure recorded by hand where the cell was filled, else what Tailor counted.
+         * @description Monday to Sunday in the person’s zone: applications, HR screens, tech interviews, tech passed, offers. A week takes the figure recorded by hand (`PUT /pool/funnel/records`) where one was recorded, else what Tailor counted.
          */
         get: operations["AgendaController_funnel_v1"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/funnel/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The funnel figures the person recorded by hand, by their first day */
+        get: operations["AgendaController_records_v1"];
+        /**
+         * Record funnel figures by hand for a week or a longer period
+         * @description One record per range (`from`, `to`): a second put of the same range replaces it. A week takes a recorded figure over the counted one; a record longer than a week is shown apart.
+         */
+        put: operations["AgendaController_putRecord_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/funnel/records/{recordId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a funnel record: its weeks show what Tailor counted again */
+        delete: operations["AgendaController_deleteRecord_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -446,7 +481,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The tracker’s settings: zone, "no answer?" days, goals, daily limits */
+        /** The tracker’s settings: zone, "no answer?" days, goals */
         get: operations["AgendaController_settings_v1"];
         put?: never;
         post?: never;
@@ -580,30 +615,10 @@ export interface paths {
         get: operations["PoolController_list_v1"];
         put?: never;
         /**
-         * Add a vacancy of the base to the pool
-         * @description 409 with `applicationId` when it is in the pool already.
+         * Add an application: to a vacancy of the base, to a link being read (`rawId`), or by its name only
+         * @description 409 with `applicationId` when the vacancy, or the `externalRef`, is in the pool already. `statusAt` and `countInFunnel: false` enter an application afterwards.
          */
         post: operations["PoolController_add_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pool/rebuild": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Build applications anew by today’s rules
-         * @description Up to 100 applications. With `onlyStale` (default) only the parts built by older rules. An application sent or later is always skipped (D-175), one without a vacancy too. A part built from a part started now (a CV of a new match) is in `later`. 404 when an id is not the caller’s application.
-         */
-        post: operations["PoolController_rebuild_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -621,6 +636,26 @@ export interface paths {
         get: operations["PoolController_appliedBefore_v1"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pool/rebuild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Build applications anew by today’s rules: the vacancy’s parse, the match, the CV, the materials
+         * @description Up to 100 applications. With `onlyStale` (default) only the parts built by older rules. An application sent or later is always skipped (D-175), one without a vacancy too. A part built from a part started now (a CV of a new match) is in `later`: rebuild it once that is done. 404 when an id is not the caller’s application.
+         */
+        post: operations["PoolController_rebuild_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -645,10 +680,27 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Change the status, group, priority, notes or CV variant
+         * Change the status, group, priority or notes
          * @description 409 when `baseRevision` is not the current revision.
          */
         patch: operations["PoolController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/pool/{id}/rebuild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build one application anew by today’s rules, as `POST /pool/rebuild` does for many */
+        post: operations["PoolController_rebuildOne_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/pool/{id}/match": {
@@ -665,26 +717,6 @@ export interface paths {
          * @description One model call, unless a match of the same profile and vacancy versions exists (`force: true` makes a new one). 409 while the application has no vacancy. Follow it at `GET /pool/{id}`.
          */
         post: operations["PoolController_match_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pool/{id}/rebuild": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Build one application anew by today’s rules, as `POST /pool/rebuild` does for many
-         * @description Sent or later is skipped (D-175).
-         */
-        post: operations["PoolController_rebuildOne_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -899,591 +931,119 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        Profile: {
-            version: number;
+        Application: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            vacancyId: string | null;
+            /** Format: uuid */
+            rawId: string | null;
+            label: string | null;
+            /** @enum {string} */
+            status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
+            /** @enum {string|null} */
+            group: "A" | "B" | "C" | "D" | null;
+            priority: number | null;
+            notes: string;
+            externalRef: string | null;
+            /** Format: uuid */
+            sameAs: string | null;
+            vacancy: components["schemas"]["PoolVacancy"] | null;
+            match: components["schemas"]["MatchSummary"] | null;
+            revision: number;
+            /** Format: date-time */
+            createdAt: string;
             /** Format: date-time */
             updatedAt: string;
-            document: components["schemas"]["ProfileDocument"];
+            /** Format: date-time */
+            statusChangedAt: string;
+            /** Format: date-time */
+            activityAt: string;
         };
-        ProfileDocument: {
-            person: components["schemas"]["ProfilePerson"];
-            career: components["schemas"]["ProfileCareer"];
-            employments: components["schemas"]["ProfileEmployments"];
-            cases: components["schemas"]["ProfileCases"];
-            skills: components["schemas"]["ProfileSkills"];
-            education: components["schemas"]["ProfileEducation"];
-            languages: components["schemas"]["ProfileLanguages"];
-            summary: components["schemas"]["ProfileSummary"];
-            story: components["schemas"]["ProfileStory"];
-            applicationFacts: components["schemas"]["ProfileApplicationFacts"];
-            answers: components["schemas"]["ProfileAnswers"];
-            voice: components["schemas"]["ProfileVoice"];
-            settings: components["schemas"]["ProfileSettings"];
-            baseCv: components["schemas"]["ProfileBaseCv"];
-            cvRules: components["schemas"]["ProfileCvRules"];
+        ApplicationDetail: {
+            application: components["schemas"]["Application"];
+            history: components["schemas"]["ApplicationEvent"][];
+            appliedBefore: components["schemas"]["Application"][];
+            sameAs: components["schemas"]["Application"][];
+            interviews: components["schemas"]["Interview"][];
+            tasks: components["schemas"]["Task"][];
         };
-        ProfilePerson: {
-            /** @default [] */
-            names: {
-                /** @enum {string} */
-                locale: "en" | "ru";
-                firstName: string;
-                /** @default  */
-                lastName: string;
-            }[];
-            /** @default [] */
-            signatures: {
-                /** @enum {string} */
-                locale: "en" | "ru";
-                text: string;
-            }[];
-            /** Format: email */
-            email?: string;
-            phone?: {
-                display: string;
-                e164: string;
-            };
-            telegram?: string;
-            location: {
-                /** @default  */
-                city: string;
-                /** @default  */
-                country: string;
-                /** @default  */
-                timezone: string;
-            };
-            /** @default [] */
-            links: {
-                /** @enum {string} */
-                kind: "linkedin" | "github" | "website" | "portfolio" | "telegram" | "email" | "other";
-                /** Format: uri */
-                url: string;
-                /** @default  */
-                label: string;
-            }[];
-            /** @default [] */
-            citizenship: string[];
-            /** @default [] */
-            residence: string[];
-        };
-        ProfileCareer: {
-            /** @default  */
-            headline: string;
-            /** @default [] */
-            targetRoles: {
-                /** @enum {string} */
-                role: "fullstack" | "frontend" | "backend" | "ai_engineer" | "platform" | "devops" | "mobile" | "data" | "qa" | "engineering_manager";
-                headline: string;
-            }[];
-            /** @default  */
-            stackLine: string;
-            careerStartYear?: number;
-            /** @enum {string} */
-            seniority?: "junior" | "middle" | "senior" | "staff" | "principal" | "lead";
-        };
-        /** @default [] */
-        ProfileEmployments: {
+        ApplicationEvent: {
+            /** Format: uuid */
             id: string;
-            /**
-             * @default job
-             * @enum {string}
-             */
-            kind: "job" | "side_projects";
-            company: {
-                name: string;
-                /** Format: uri */
-                website?: string;
-                /** @default  */
-                domain: string;
-                /** @default  */
-                industry: string;
-                /** @default  */
-                size: string;
-                /** @default  */
-                description: string;
-            };
-            title: string;
-            start: string;
-            /** @default null */
-            end: string | null;
-            /** @default  */
-            location: string;
-            /** @enum {string} */
-            format?: "remote" | "hybrid" | "office";
-            /** @default 0 */
-            order: number;
-            quota?: {
-                general: {
-                    min: number;
-                    target: number;
-                };
-                ai: {
-                    min: number;
-                    target: number;
-                };
-            };
-            /** @default [] */
-            fixedBullets: string[];
-            /** @default [] */
-            projects: {
-                id: string;
-                name: string;
-                /** @default  */
-                description: string;
-            }[];
-        }[];
-        /** @default [] */
-        ProfileCases: components["schemas"]["ProfileCase"][];
-        /** @default [] */
-        ProfileSkills: {
+            kind: string;
+            from: string | null;
+            to: string | null;
+            /** Format: uuid */
+            by: string | null;
+            cause: string | null;
+            /** Format: date-time */
+            at: string;
+        };
+        ApplicationView: components["schemas"]["ApplicationDetail"] & {
+            match: components["schemas"]["Match"] | null;
+            matchUnderWay: components["schemas"]["Match"] | null;
+            cv: components["schemas"]["Cv"] | null;
+            cvUnderWay: components["schemas"]["Cv"] | null;
+            readiness: components["schemas"]["Readiness"] | null;
+            stale: components["schemas"]["Stale"] | null;
+            unavailable: "generator"[];
+        };
+        AppliedBefore: {
+            companyKey: string | null;
+            items: components["schemas"]["Application"][];
+        };
+        ApplyField: {
+            key: string;
             label: string;
-            /** @default [] */
-            items: {
-                name: string;
-                /** @default [] */
-                aliases: string[];
-                /** @default false */
-                core: boolean;
-            }[];
-        }[];
-        ProfileEducation: {
-            /** @default [] */
-            degrees: {
-                institution: string;
-                /** @default  */
-                degree: string;
-                /** @default  */
-                field: string;
-                start?: string;
-                end?: string;
-            }[];
-            /** @default [] */
-            certificates: {
-                name: string;
-                /** @default  */
-                issuer: string;
-                year?: number;
-                /** Format: uri */
-                url?: string;
-            }[];
-        };
-        /** @default [] */
-        ProfileLanguages: {
-            code: string;
-            name: string;
             /** @enum {string} */
-            level: "native" | "c2" | "c1" | "b2" | "b1" | "a2" | "a1" | "none";
-            /** @default  */
-            note: string;
-        }[];
-        /** @default [] */
-        ProfileSummary: {
-            id: string;
-            /** @default  */
-            full: string;
-            /** @default  */
-            compact: string;
-        }[];
-        ProfileStory: {
-            /** @default  */
-            aboutMe: string;
-            /** @default [] */
-            careerPath: string[];
-            /** @default [] */
-            personal: {
-                id: string;
-                text: string;
-                /** @default [] */
-                tags: string[];
-            }[];
-            /** @default  */
-            motivation: string;
-        };
-        ProfileApplicationFacts: {
-            workAuthorization: {
-                needsSponsorship?: boolean;
-                /** @default [] */
-                byCountry: {
-                    country: string;
-                    authorized: boolean;
-                    /** @default false */
-                    needsVisa: boolean;
-                }[];
-            };
-            relocation: {
-                willing?: boolean;
-                /** @default [] */
-                destinations: string[];
-            };
-            /** @default [] */
-            workFormats: ("remote" | "hybrid" | "office")[];
-            /** @default [] */
-            salary: {
-                amount: number;
-                currency: string;
-                /** @enum {string} */
-                period: "hour" | "month" | "year";
-                /** @enum {string} */
-                basis?: "gross" | "net";
-                /** @default  */
-                contract: string;
-            }[];
-            noticePeriodWeeks?: number;
-            /** @default  */
-            contract: string;
-            /** @default  */
-            usTaxForm: string;
-            /** Format: date */
-            availableFrom?: string;
-            /**
-             * @default prefer_not_to_say
-             * @enum {string}
-             */
-            eeo: "prefer_not_to_say";
-        };
-        /** @default [] */
-        ProfileAnswers: {
-            id: string;
-            questionClass: string;
-            /** @enum {string} */
-            locale: "en" | "ru";
-            text: string;
-            /** @default  */
-            short: string;
-            /** @default [] */
-            tags: string[];
-        }[];
-        ProfileVoice: {
-            /** @default [] */
-            rules: string[];
-            /** @default [] */
-            stopPhrases: string[];
-            /** @default [] */
-            templates: {
-                id: string;
-                /** @enum {string} */
-                channel: "telegram" | "email" | "linkedin";
-                /** @enum {string} */
-                locale: "en" | "ru";
-                /** @default  */
-                subject: string;
-                text: string;
-            }[];
-            /** @default [] */
-            samples: {
-                /** @enum {string} */
-                locale: "en" | "ru";
-                text: string;
-            }[];
-        };
-        ProfileSettings: {
-            /** @default 2 */
-            maxPages: number;
-            /** @default minimal-violet */
-            template: string;
-            /** @default  */
-            font: string;
-            /**
-             * @default en
-             * @enum {string}
-             */
-            cvLocale: "en";
-            /**
-             * @default strict
-             * @enum {string}
-             */
-            factsMode: "strict" | "free";
-            /** @default true */
-            cvShowLocation: boolean;
-            /** @default true */
-            cvShowPhone: boolean;
-            promptAdditions: {
-                /** @default  */
-                cv: string;
-                /** @default  */
-                letters: string;
-            };
-        };
-        Error: {
-            /** @enum {string} */
-            code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL" | "UNAVAILABLE" | "TIMEOUT";
-            message: string;
-            details?: {
-                path: string;
-                message: string;
-                code?: string;
-            }[];
-            requestId: string;
-        };
-        SaveProfile: {
-            document: components["schemas"]["ProfileDocument"];
-            baseVersion?: number;
-        };
-        SavedProfile: {
-            version: number;
-            sha256: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        ProfileConflict: {
-            /** @enum {string} */
-            code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL" | "UNAVAILABLE" | "TIMEOUT";
-            message: string;
-            details?: {
-                path: string;
-                message: string;
-                code?: string;
-            }[];
-            requestId: string;
-            currentVersion: number;
-        };
-        ProfileVersionList: components["schemas"]["ProfileVersionSummary"][];
-        ProfileVersionSummary: {
-            version: number;
-            sha256: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ProfileVersion: {
-            version: number;
-            /** Format: date-time */
-            createdAt: string;
-            document: components["schemas"]["ProfileDocument"];
-        };
-        Intake: {
-            items: components["schemas"]["IntakeItem"][];
-        };
-        IntakeItem: {
-            /** Format: uri */
-            url?: string;
-            /** @default  */
-            text: string;
-        };
-        IntakeProgress: {
-            run: components["schemas"]["Run"];
-            items: components["schemas"]["IntakeProgressItem"][];
-            skipped?: number;
-            unavailable: ("parser" | "catalog")[];
-        };
-        Run: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            sourceId: string;
-            /** Format: uuid */
-            startedBy: string | null;
-            items: number;
-            skipped: number;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        IntakeProgressItem: {
-            /** Format: uuid */
-            rawId: string;
-            position: number;
-            /** @enum {string} */
-            input: "link" | "text";
-            url: string | null;
-            /** @enum {string} */
-            stage: "queued" | "needs_text" | "fetched" | "failed" | "parsed" | "in_catalog" | "duplicate";
-            reason: string | null;
-            reader: string | null;
-            textLength: number;
-            parse: {
-                /** Format: uuid */
-                id: string;
-                /** @enum {string} */
-                status: "queued" | "running" | "succeeded" | "failed";
-                attempt: number;
-                requirements: number | null;
-                quotesNotFound: number | null;
-            } | null;
-            vacancy: {
-                /** Format: uuid */
-                id: string;
-                title: string | null;
-                company: string | null;
-                /** Format: uuid */
-                similarTo: string | null;
-            } | null;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        RunList: {
-            items: components["schemas"]["Run"][];
+            type: "text" | "textarea" | "select" | "multiselect" | "boolean" | "file" | "other";
+            required: boolean;
+            options?: string[];
         };
         AttachText: {
             text: string;
         };
-        VacancyList: {
-            items: components["schemas"]["VacancySummary"][];
-            total: number;
-            nextCursor: string | null;
-        };
-        VacancySummary: {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            state: "open" | "closed";
-            version: number;
-            url: string | null;
-            /** Format: uuid */
-            duplicateOf: string | null;
-            /** @enum {string} */
-            kind: "general" | "specific";
-            title: string | null;
-            company: string | null;
-            /** @enum {string} */
-            role: "frontend" | "backend" | "fullstack" | "ai" | "mobile" | "devops" | "data" | "qa" | "management" | "other";
-            primaryTech: string | null;
-            seniority: string | null;
-            /** @enum {string} */
-            remote: "remote" | "hybrid" | "onsite" | "unknown";
-            location: string | null;
-            language: string | null;
-            aiRole: boolean;
-            aiRequirements: boolean;
-            tags: string[];
-            technologies: string[];
-            sourceKind: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: date-time */
-            closedAt: string | null;
-        };
-        VacancyFacets: {
-            kind: {
-                value: string;
-                count: number;
-            }[];
-            roles: {
-                value: string;
-                count: number;
-            }[];
-            primaryTech: {
-                value: string;
-                count: number;
-            }[];
-            tags: {
-                value: string;
-                count: number;
-            }[];
-            remote: {
-                value: string;
-                count: number;
-            }[];
-            location: {
-                value: string;
-                count: number;
-            }[];
-            aiRequirements: {
-                value: string;
-                count: number;
-            }[];
-            total: number;
-        };
-        VacancyView: {
-            vacancy: components["schemas"]["VacancySummary"];
-            document: components["schemas"]["Vacancy"];
-            source: components["schemas"]["VacancyVersionRef"];
-            quoteCheck: components["schemas"]["QuoteCheck"];
-            applyForm: components["schemas"]["CatalogApplyForm"] | null;
-            versions: components["schemas"]["VacancyVersionRef"][];
-            duplicates: components["schemas"]["VacancySummary"][];
-            raw: {
-                /** Format: uuid */
-                id: string;
-                revision: number;
-                reader: string | null;
-                url: string | null;
-                text: string;
-                newer: boolean;
-            } | null;
-            parseReport: components["schemas"]["ParseReport"] | null;
-            unavailable: ("sources" | "parser")[];
-        };
-        Vacancy: {
-            /** @enum {number} */
-            formatVersion: 3;
-            promptVersion: number;
-            /** @enum {string} */
-            kind: "general" | "specific";
-            kindReason: string;
-            title: string | null;
-            company: string | null;
-            companyDescription: string | null;
-            seniority: string | null;
-            language: string | null;
-            /** @enum {string} */
-            role: "frontend" | "backend" | "fullstack" | "ai" | "mobile" | "devops" | "data" | "qa" | "management" | "other";
-            primaryTech: string | null;
-            aiRole: boolean;
-            aiRoleReason: string;
-            location: string | null;
-            /** @enum {string} */
-            remote: "remote" | "hybrid" | "onsite" | "unknown";
-            regions: string[];
-            /** @enum {string|null} */
-            employmentType: "full-time" | "part-time" | "contract" | "freelance" | "internship" | "temporary" | null;
-            salary: {
-                min: number | null;
-                max: number | null;
-                currency: string | null;
-                /** @enum {string|null} */
-                period: "hour" | "day" | "week" | "month" | "year" | null;
-            } | null;
-            requirementItems: {
-                id: string;
-                text: string;
-                /** @enum {string} */
-                importance: "must" | "responsibility" | "preferred";
-                categories: ("FE" | "BE" | "AR" | "RE" | "PF" | "QA" | "SE" | "OW" | "EE" | "CO" | "UX" | "AI")[];
-                technologies: string[];
-                quote: string;
-            }[];
-            skills: {
-                name: string;
-                canonical: string;
-                required: boolean;
-                /** @enum {string} */
-                kind: "technology" | "keyword";
-                oneOf: string | null;
-            }[];
-            requirements: string[];
-            responsibilities: string[];
-            niceToHave: string[];
-            tags: string[];
-            applyChannels: {
-                /** @enum {string} */
-                kind: "form" | "email" | "telegram" | "link" | "other";
-                value: string;
-            }[];
-            summary: string;
+        BaseCvImport: {
+            baseCv: components["schemas"]["ProfileBaseCv"];
+            cases: {
+                matched: {
+                    caseId: string;
+                    bulletsMatched: string[];
+                    similarity: number;
+                    sameText: boolean;
+                }[];
+                proposed: components["schemas"]["ProfileCase"][];
+            };
             warnings: string[];
-            aiRequirements: boolean;
         };
-        VacancyVersionRef: {
+        BaseCvPreview: {
             version: number;
-            /** Format: uuid */
-            rawId: string;
-            rawRevision: number;
-            /** Format: uuid */
-            parseId: string;
-            formatVersion: number;
-            promptVersion: number;
-            model: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        QuoteCheck: {
-            total: number;
-            kept: number;
-            dropped: {
-                id: string;
-                text: string;
-                quote: string;
+            /** @enum {string} */
+            selection: "baseCv" | "profile";
+            title: string;
+            stackLine: string;
+            summary: string[];
+            employments: {
+                employmentId: string;
+                title: string;
+                company: string;
+                dates: string;
+                location: string;
+                description: string;
+                bullets: {
+                    caseId: string | null;
+                    text: string;
+                }[];
+            }[];
+            skillRows: {
+                label: string;
+                items: string[];
+            }[];
+            issues: {
+                path: string;
+                message: string;
+                code?: string;
             }[];
         };
         CatalogApplyForm: {
@@ -1494,181 +1054,187 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        ApplyField: {
-            key: string;
-            label: string;
-            /** @enum {string} */
-            type: "text" | "textarea" | "select" | "multiselect" | "boolean" | "file" | "other";
-            required: boolean;
-            options?: string[];
-        };
-        ParseReport: {
-            requirements: {
-                total: number;
-                kept: number;
-                dropped: {
-                    id: string;
-                    text: string;
-                    quote: string;
-                }[];
-            };
-            skills: {
-                total: number;
-                kept: number;
-                respelled: {
-                    from: string;
-                    to: string;
-                }[];
-                rekinded: {
-                    name: string;
-                    from: string;
-                    to: string;
-                }[];
-                merged: string[];
-            };
-        };
-        VacancyVersion: {
-            version: number;
+        CreateApplication: {
             /** Format: uuid */
-            rawId: string;
-            rawRevision: number;
+            vacancyId?: string;
             /** Format: uuid */
-            parseId: string;
-            formatVersion: number;
-            promptVersion: number;
-            model: string;
+            rawId?: string;
+            label?: string;
+            externalRef?: string;
+            /**
+             * @default new
+             * @enum {string}
+             */
+            status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
+            /**
+             * @default null
+             * @enum {string|null}
+             */
+            group: "A" | "B" | "C" | "D" | null;
+            /** @default null */
+            priority: number | null;
+            /** @default  */
+            notes: string;
             /** Format: date-time */
-            createdAt: string;
-            document: components["schemas"]["Vacancy"];
-            quoteCheck: components["schemas"]["QuoteCheck"];
+            statusAt?: string;
+            /** @default true */
+            countInFunnel: boolean;
         };
-        Parse: {
+        CreateInterview: {
+            /** Format: date */
+            day: string;
+            time?: string | null;
+            endTime?: string | null;
+            timeZone?: string;
+            /** @enum {string} */
+            stage: "hr" | "tech" | "live_coding" | "test_task" | "final" | "offer";
+            /** @enum {string|null} */
+            result?: "waiting" | "passed" | "rejected" | "ghosted" | "cancelled" | null;
+            issues?: string;
+            reason?: string;
+            next?: string;
+            externalRef?: string;
+        };
+        CreateTask: {
+            /**
+             * Format: uuid
+             * @default null
+             */
+            applicationId: string | null;
+            /** @default null */
+            company: string | null;
+            /**
+             * @default other
+             * @enum {string}
+             */
+            kind: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
+            ask: string;
+            /** @default  */
+            todo: string;
+            /**
+             * @default todo
+             * @enum {string}
+             */
+            status: "todo" | "done" | "skipped";
+            /**
+             * Format: date
+             * @default null
+             */
+            receivedOn: string | null;
+            /**
+             * Format: date
+             * @default null
+             */
+            dueOn: string | null;
+            /**
+             * Format: uri
+             * @default null
+             */
+            link: string | null;
+            externalRef?: string;
+        };
+        Cv: {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
-            rawId: string;
-            rawRevision: number;
-            attempt: number;
-            /** @enum {string} */
-            status: "queued" | "running" | "succeeded" | "failed";
-            failureCode: string | null;
-            formatVersion: number;
-            promptVersion: number;
-            model: string;
-            effort: string;
+            applicationId: string;
             /** Format: uuid */
-            reusedFrom: string | null;
-            requirements: number | null;
-            quotesNotFound: number | null;
+            vacancyId: string;
+            version: number;
+            /** @enum {string} */
+            status: "queued" | "composing" | "checking" | "rendering" | "ready" | "failed";
+            failureCode: string | null;
+            /** Format: uuid */
+            matchId: string;
+            versions: {
+                prompt: number;
+                model: string;
+                profile: number | null;
+                vacancy: number | null;
+                vacancyParse: {
+                    prompt: number;
+                    format: number;
+                } | null;
+            };
+            stale: boolean;
+            title: string | null;
+            inputs: components["schemas"]["CvInputs"] | null;
+            report: components["schemas"]["CvReport"] | null;
+            pages: number | null;
+            file: {
+                name: string;
+                size: number;
+                /** Format: uri */
+                publicUrl: string;
+            } | null;
+            origin: string;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             finishedAt: string | null;
         };
-        Me: {
-            /** Format: uuid */
-            userId: string;
-            allowed: boolean;
-        };
-        TodayView: {
-            /** Format: date */
-            day: string;
-            timeZone: string;
-            apply: {
-                items: {
-                    /** Format: uuid */
-                    id: string;
-                    /** Format: uuid */
-                    vacancyId: string | null;
-                    /** Format: uuid */
-                    rawId: string | null;
-                    label: string | null;
-                    /** @enum {string} */
-                    status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
-                    /** @enum {string|null} */
-                    group: "A" | "B" | "C" | "D" | null;
-                    priority: number | null;
-                    notes: string;
-                    /** @enum {string|null} */
-                    cvVariant: "with_ai_only" | "without_ai_only" | null;
-                    externalRef: string | null;
-                    /** Format: uuid */
-                    sameAs: string | null;
-                    vacancy: components["schemas"]["PoolVacancy"] | null;
-                    match: components["schemas"]["MatchSummary"] | null;
-                    imported: {
-                        source: string;
-                        ref: string;
-                        columns: {
-                            [key: string]: string | number | boolean | (null);
-                        };
-                    } | null;
-                    revision: number;
-                    /** Format: date-time */
-                    createdAt: string;
-                    /** Format: date-time */
-                    updatedAt: string;
-                    /** Format: date-time */
-                    statusChangedAt: string;
-                    /** Format: date-time */
-                    activityAt: string;
-                    cv: components["schemas"]["CvSummary"] | null;
-                    /** @description Null while the generator cannot be asked. */
-                    readiness: components["schemas"]["Readiness"] | null;
-                    /** @description Null when the generator cannot be asked. */
-                    stale: components["schemas"]["Stale"] | null;
-                }[];
-                appliedToday: {
-                    A: number;
-                    B: number;
-                    C: number;
-                    D: number;
-                };
-                appliedTodayTotal: number;
-                more: number;
-                untriaged: number;
-            };
-            followUps: components["schemas"]["FollowUpItem"][];
-            interviews: {
-                today: components["schemas"]["InterviewItem"][];
-                tomorrow: components["schemas"]["InterviewItem"][];
-            };
-            tasks: components["schemas"]["TaskItem"][];
-            needsText: number | null;
-            unavailable: ("generator" | "sources")[];
-        };
-        PoolVacancy: {
-            /** Format: uuid */
-            id: string;
-            version: number;
-            state: string;
-            url: string | null;
-            title: string | null;
-            company: string | null;
-            role: string;
-            primaryTech: string | null;
-            remote: string;
-            location: string | null;
-            aiRequirements: boolean;
-            technologies: string[];
-            /** Format: uuid */
-            duplicateOf: string | null;
-        };
-        MatchSummary: {
+        CvInputs: {
             /** Format: uuid */
             matchId: string;
-            vacancyVersion: number;
-            profileVersion: number;
-            /** @enum {string} */
-            group: "A" | "B" | "C" | "D";
-            /** @enum {string} */
-            fit: "strong" | "partial" | "weak";
-            score: number;
-            baseCvCoversMusts: boolean;
-            missingSkills: string[];
-            redFlags: string[];
-            /** Format: date-time */
-            finishedAt: string;
+            matchProfileVersion: number | null;
+            general: boolean;
+            title: string;
+            fillPages: boolean;
+            aiRole: boolean;
+            employments: {
+                employmentId: string;
+                target: number;
+                fill: number;
+                min: number;
+                suggested: string[];
+                offered: string[];
+            }[];
+            vacancySkills: {
+                name: string;
+                required: boolean;
+                row?: string;
+                /** @enum {string} */
+                kind?: "technology" | "keyword";
+            }[];
+            /** @default [] */
+            substitutions: {
+                caseId: string;
+                from: string;
+                to: string;
+                family: string;
+            }[];
+        };
+        CvList: {
+            items: components["schemas"]["Cv"][];
+        };
+        CvReport: {
+            check: {
+                rounds: number;
+                checked: number;
+                flagged: {
+                    caseId: string;
+                    problems: string[];
+                    /** @enum {string} */
+                    outcome: "rewritten" | "case_text";
+                }[];
+                answers: unknown[];
+            };
+            fit: {
+                builds: number;
+                nearMiss: boolean;
+                fillOffered: number;
+                fillDropped: string[];
+                lastPageFill: number;
+            } | null;
+            /** @default [] */
+            substitutions: {
+                caseId: string;
+                from: string;
+                to: string;
+                family: string;
+                /** @enum {string} */
+                outcome: "model" | "code" | "absent";
+            }[];
         };
         CvSummary: {
             /** Format: uuid */
@@ -1685,6 +1251,30 @@ export interface components {
             /** Format: date-time */
             finishedAt: string | null;
         };
+        EditPack: {
+            /** @enum {string} */
+            kind: "coverLetter" | "emailSubject" | "emailBody" | "telegram" | "linkedin";
+            text: string;
+        } | {
+            /** @enum {string} */
+            kind: "answer";
+            key: string;
+            text: string;
+        };
+        Error: {
+            /** @enum {string} */
+            code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL" | "UNAVAILABLE" | "TIMEOUT";
+            message: string;
+            details?: {
+                path: string;
+                message: string;
+                code?: string;
+            }[];
+            requestId: string;
+        };
+        FollowUp: {
+            note?: string;
+        };
         FollowUpItem: {
             /** Format: uuid */
             id: string;
@@ -1699,20 +1289,11 @@ export interface components {
             group: "A" | "B" | "C" | "D" | null;
             priority: number | null;
             notes: string;
-            /** @enum {string|null} */
-            cvVariant: "with_ai_only" | "without_ai_only" | null;
             externalRef: string | null;
             /** Format: uuid */
             sameAs: string | null;
             vacancy: components["schemas"]["PoolVacancy"] | null;
             match: components["schemas"]["MatchSummary"] | null;
-            imported: {
-                source: string;
-                ref: string;
-                columns: {
-                    [key: string]: string | number | boolean | (null);
-                };
-            } | null;
             revision: number;
             /** Format: date-time */
             createdAt: string;
@@ -1723,129 +1304,6 @@ export interface components {
             /** Format: date-time */
             activityAt: string;
             silentDays: number;
-        };
-        InterviewItem: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            applicationId: string;
-            /** Format: date */
-            day: string;
-            /** Format: date-time */
-            startsAt: string | null;
-            /** Format: date-time */
-            endsAt: string | null;
-            timeZone: string;
-            /** @enum {string} */
-            stage: "hr" | "tech" | "live_coding" | "test_task" | "final" | "offer";
-            /** @enum {string|null} */
-            result: "waiting" | "passed" | "rejected" | "ghosted" | "cancelled" | null;
-            issues: string;
-            reason: string;
-            next: string;
-            externalRef: string | null;
-            revision: number;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            application: components["schemas"]["Application"];
-        };
-        Application: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            vacancyId: string | null;
-            /** Format: uuid */
-            rawId: string | null;
-            label: string | null;
-            /** @enum {string} */
-            status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
-            /** @enum {string|null} */
-            group: "A" | "B" | "C" | "D" | null;
-            priority: number | null;
-            notes: string;
-            /** @enum {string|null} */
-            cvVariant: "with_ai_only" | "without_ai_only" | null;
-            externalRef: string | null;
-            /** Format: uuid */
-            sameAs: string | null;
-            vacancy: components["schemas"]["PoolVacancy"] | null;
-            match: components["schemas"]["MatchSummary"] | null;
-            imported: {
-                source: string;
-                ref: string;
-                columns: {
-                    [key: string]: string | number | boolean | (null);
-                };
-            } | null;
-            revision: number;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: date-time */
-            statusChangedAt: string;
-            /** Format: date-time */
-            activityAt: string;
-        };
-        TaskItem: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            applicationId: string | null;
-            company: string | null;
-            /** @enum {string} */
-            kind: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
-            ask: string;
-            todo: string;
-            /** @enum {string} */
-            status: "todo" | "done" | "skipped";
-            /** Format: date */
-            receivedOn: string | null;
-            /** Format: date */
-            dueOn: string | null;
-            link: string | null;
-            externalRef: string | null;
-            revision: number;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            application: components["schemas"]["Application"] | null;
-        };
-        NeedsText: {
-            items: {
-                raw: components["schemas"]["RawItem"];
-                application: components["schemas"]["Application"] | null;
-            }[];
-        };
-        RawItem: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            runId: string;
-            /** Format: uuid */
-            sourceId: string;
-            /** Format: uuid */
-            addedBy: string | null;
-            position: number;
-            /** @enum {string} */
-            input: "link" | "text";
-            url: string | null;
-            urlKey: string | null;
-            /** @enum {string} */
-            state: "queued" | "fetched" | "needs_text";
-            reason: string | null;
-            /** @enum {string|null} */
-            reader: "greenhouse" | "lever" | "ashby" | "workable" | "page" | "text" | null;
-            revision: number;
-            textLength: number;
-            textSha256: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
         };
         Funnel: {
             timeZone: string;
@@ -1929,42 +1387,74 @@ export interface components {
                 belowGoal: ("appliedToHr" | "hrToTech" | "techPassed")[];
             }[];
         };
-        TrackerSettings: {
-            timeZone: string;
-            followUpDays: number;
-            goals: {
-                appliedToHr: number;
-                hrToTech: number;
-                techPassed: number;
-            };
-            revision: number;
-        };
-        UpdateTrackerSettings: {
-            timeZone?: string;
-            followUpDays?: number;
-            goals?: {
-                appliedToHr?: number;
-                hrToTech?: number;
-                techPassed?: number;
-            };
-        };
-        InterviewList: {
-            items: components["schemas"]["InterviewItem"][];
-        };
-        UpdateInterview: {
-            baseRevision?: number;
+        FunnelRecord: {
+            /** Format: uuid */
+            id: string;
+            label: string;
             /** Format: date */
-            day?: string;
-            time?: string | null;
-            endTime?: string | null;
-            timeZone?: string;
+            from: string;
+            /** Format: date */
+            to: string;
+            estimate: boolean;
+            applied: number | null;
+            hr: number | null;
+            tech: number | null;
+            passed: number | null;
+            offers: number | null;
+            source: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        FunnelRecordList: {
+            items: components["schemas"]["FunnelRecord"][];
+        };
+        Intake: {
+            items: components["schemas"]["IntakeItem"][];
+        };
+        IntakeItem: {
+            /** Format: uri */
+            url?: string;
+            /** @default  */
+            text: string;
+        };
+        IntakeProgress: {
+            run: components["schemas"]["Run"];
+            items: components["schemas"]["IntakeProgressItem"][];
+            unavailable: ("parser" | "catalog")[];
+        };
+        IntakeProgressItem: {
+            /** Format: uuid */
+            rawId: string;
+            position: number;
             /** @enum {string} */
-            stage?: "hr" | "tech" | "live_coding" | "test_task" | "final" | "offer";
-            /** @enum {string|null} */
-            result?: "waiting" | "passed" | "rejected" | "ghosted" | "cancelled" | null;
-            issues?: string;
-            reason?: string;
-            next?: string;
+            input: "link" | "text";
+            url: string | null;
+            /** @enum {string} */
+            stage: "queued" | "needs_text" | "fetched" | "failed" | "parsed" | "in_catalog" | "duplicate";
+            reason: string | null;
+            reader: string | null;
+            textLength: number;
+            parse: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                status: "queued" | "running" | "succeeded" | "failed";
+                attempt: number;
+                requirements: number | null;
+                quotesNotFound: number | null;
+            } | null;
+            vacancy: {
+                /** Format: uuid */
+                id: string;
+                title: string | null;
+                company: string | null;
+                /** Format: uuid */
+                similarTo: string | null;
+            } | null;
+            /** Format: date-time */
+            updatedAt: string;
         };
         Interview: {
             /** Format: uuid */
@@ -1992,208 +1482,38 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        TaskList: {
-            items: components["schemas"]["TaskItem"][];
-        };
-        CreateTask: {
-            /**
-             * Format: uuid
-             * @default null
-             */
-            applicationId: string | null;
-            /** @default null */
-            company: string | null;
-            /**
-             * @default other
-             * @enum {string}
-             */
-            kind: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
-            ask: string;
-            /** @default  */
-            todo: string;
-            /**
-             * @default todo
-             * @enum {string}
-             */
-            status: "todo" | "done" | "skipped";
-            /**
-             * Format: date
-             * @default null
-             */
-            receivedOn: string | null;
-            /**
-             * Format: date
-             * @default null
-             */
-            dueOn: string | null;
-            /**
-             * Format: uri
-             * @default null
-             */
-            link: string | null;
-        };
-        Task: {
+        InterviewItem: {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
-            applicationId: string | null;
-            company: string | null;
-            /** @enum {string} */
-            kind: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
-            ask: string;
-            todo: string;
-            /** @enum {string} */
-            status: "todo" | "done" | "skipped";
+            applicationId: string;
             /** Format: date */
-            receivedOn: string | null;
-            /** Format: date */
-            dueOn: string | null;
-            link: string | null;
+            day: string;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            timeZone: string;
+            /** @enum {string} */
+            stage: "hr" | "tech" | "live_coding" | "test_task" | "final" | "offer";
+            /** @enum {string|null} */
+            result: "waiting" | "passed" | "rejected" | "ghosted" | "cancelled" | null;
+            issues: string;
+            reason: string;
+            next: string;
             externalRef: string | null;
             revision: number;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
-        };
-        UpdateTask: {
-            baseRevision?: number;
-            /** Format: uuid */
-            applicationId?: string | null;
-            company?: string | null;
-            /** @enum {string} */
-            kind?: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
-            ask?: string;
-            todo?: string;
-            /** @enum {string} */
-            status?: "todo" | "done" | "skipped";
-            /** Format: date */
-            receivedOn?: string | null;
-            /** Format: date */
-            dueOn?: string | null;
-            /** Format: uri */
-            link?: string | null;
-        };
-        CreateInterview: {
-            /** Format: date */
-            day: string;
-            time?: string | null;
-            endTime?: string | null;
-            timeZone?: string;
-            /** @enum {string} */
-            stage: "hr" | "tech" | "live_coding" | "test_task" | "final" | "offer";
-            /** @enum {string|null} */
-            result?: "waiting" | "passed" | "rejected" | "ghosted" | "cancelled" | null;
-            issues?: string;
-            reason?: string;
-            next?: string;
-        };
-        FollowUp: {
-            note?: string;
-        };
-        PoolList: {
-            items: {
-                /** Format: uuid */
-                id: string;
-                /** Format: uuid */
-                vacancyId: string | null;
-                /** Format: uuid */
-                rawId: string | null;
-                label: string | null;
-                /** @enum {string} */
-                status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
-                /** @enum {string|null} */
-                group: "A" | "B" | "C" | "D" | null;
-                priority: number | null;
-                notes: string;
-                /** @enum {string|null} */
-                cvVariant: "with_ai_only" | "without_ai_only" | null;
-                externalRef: string | null;
-                /** Format: uuid */
-                sameAs: string | null;
-                vacancy: components["schemas"]["PoolVacancy"] | null;
-                match: components["schemas"]["MatchSummary"] | null;
-                imported: {
-                    source: string;
-                    ref: string;
-                    columns: {
-                        [key: string]: string | number | boolean | (null);
-                    };
-                } | null;
-                revision: number;
-                /** Format: date-time */
-                createdAt: string;
-                /** Format: date-time */
-                updatedAt: string;
-                /** Format: date-time */
-                statusChangedAt: string;
-                /** Format: date-time */
-                activityAt: string;
-                cv: components["schemas"]["CvSummary"] | null;
-                /** @description Null while the generator cannot be asked. */
-                readiness: components["schemas"]["Readiness"] | null;
-                /** @description Null when the generator cannot be asked. */
-                stale: components["schemas"]["Stale"] | null;
-            }[];
-            total: number;
-            nextCursor: string | null;
-            unavailable: "generator"[];
-        };
-        CreateApplication: {
-            /** Format: uuid */
-            vacancyId: string;
-            /**
-             * @default new
-             * @enum {string}
-             */
-            status: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
-            /**
-             * @default null
-             * @enum {string|null}
-             */
-            group: "A" | "B" | "C" | "D" | null;
-            /** @default null */
-            priority: number | null;
-            /** @default  */
-            notes: string;
-            /**
-             * @default null
-             * @enum {string|null}
-             */
-            cvVariant: "with_ai_only" | "without_ai_only" | null;
-        };
-        AppliedBefore: {
-            companyKey: string | null;
-            items: components["schemas"]["Application"][];
-        };
-        ApplicationView: {
             application: components["schemas"]["Application"];
-            history: components["schemas"]["ApplicationEvent"][];
-            appliedBefore: components["schemas"]["Application"][];
-            sameAs: components["schemas"]["Application"][];
-            interviews: components["schemas"]["Interview"][];
-            tasks: components["schemas"]["Task"][];
-            match: components["schemas"]["Match"] | null;
-            matchUnderWay: components["schemas"]["Match"] | null;
-            cv: components["schemas"]["Cv"] | null;
-            cvUnderWay: components["schemas"]["Cv"] | null;
-            unavailable: "generator"[];
-            /** @description Null while the generator cannot be asked. */
-            readiness: components["schemas"]["Readiness"] | null;
-            /** @description Null when the generator cannot be asked. */
-            stale: components["schemas"]["Stale"] | null;
         };
-        ApplicationEvent: {
-            /** Format: uuid */
-            id: string;
-            kind: string;
-            from: string | null;
-            to: string | null;
-            /** Format: uuid */
-            by: string | null;
-            cause: string | null;
-            /** Format: date-time */
-            at: string;
+        InterviewList: {
+            items: components["schemas"]["InterviewItem"][];
+        };
+        KeepAnswer: {
+            questionClass?: string;
         };
         Match: {
             /** Format: uuid */
@@ -2211,7 +1531,12 @@ export interface components {
                 model: string;
                 profile: number | null;
                 vacancy: number | null;
+                vacancyParse: {
+                    prompt: number;
+                    format: number;
+                } | null;
             };
+            stale: boolean;
             /** @enum {string|null} */
             group: "A" | "B" | "C" | "D" | null;
             /** @enum {string|null} */
@@ -2226,12 +1551,10 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             finishedAt: string | null;
-            /** @description Built with older rules than today's: a prompt, the vacancy's parse or the format moved on (D-175). */
-            stale: boolean;
         };
         MatchResult: {
             /** @enum {number} */
-            formatVersion: 3;
+            formatVersion: 5;
             requirements: {
                 id: string;
                 text: string;
@@ -2275,110 +1598,32 @@ export interface components {
             summary: string;
             corrections: string[];
         };
-        Cv: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            applicationId: string;
-            /** Format: uuid */
-            vacancyId: string;
-            version: number;
-            /** @enum {string} */
-            status: "queued" | "composing" | "checking" | "rendering" | "ready" | "failed";
-            failureCode: string | null;
+        MatchSummary: {
             /** Format: uuid */
             matchId: string;
-            versions: {
-                prompt: number;
-                model: string;
-                profile: number | null;
-                vacancy: number | null;
-            };
-            title: string | null;
-            inputs: components["schemas"]["CvInputs"] | null;
-            report: components["schemas"]["CvReport"] | null;
-            pages: number | null;
-            file: {
-                name: string;
-                size: number;
-                /** Format: uri */
-                publicUrl: string;
-            } | null;
-            origin: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            finishedAt: string | null;
-            /** @description Built with older rules than today's: a prompt, the vacancy's parse or the format moved on (D-175). */
-            stale: boolean;
-        };
-        CvInputs: {
-            /** Format: uuid */
-            matchId: string;
-            matchProfileVersion: number | null;
-            general: boolean;
-            title: string;
-            aiRole: boolean;
-            employments: {
-                employmentId: string;
-                target: number;
-                extras: number;
-                min: number;
-                suggested: string[];
-                offered: string[];
-            }[];
-            vacancySkills: {
-                name: string;
-                required: boolean;
-                row?: string;
-                /** @enum {string} */
-                kind?: "technology" | "keyword";
-            }[];
-        };
-        CvReport: {
-            check: {
-                rounds: number;
-                checked: number;
-                flagged: {
-                    caseId: string;
-                    problems: string[];
-                    /** @enum {string} */
-                    outcome: "rewritten" | "case_text";
-                }[];
-                answers: unknown[];
-            };
-            fit: {
-                builds: number;
-                nearMiss: boolean;
-                extrasOffered: number;
-                extrasAdded: string[];
-                lastPageFill: number;
-            } | null;
-        };
-        UpdateApplication: {
-            baseRevision?: number;
+            vacancyVersion: number;
+            profileVersion: number;
             /** @enum {string} */
-            status?: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
-            /** @enum {string|null} */
-            group?: "A" | "B" | "C" | "D" | null;
-            priority?: number | null;
-            notes?: string;
-            /** @enum {string|null} */
-            cvVariant?: "with_ai_only" | "without_ai_only" | null;
+            group: "A" | "B" | "C" | "D";
+            /** @enum {string} */
+            fit: "strong" | "partial" | "weak";
+            score: number;
+            baseCvCoversMusts: boolean;
+            missingSkills: string[];
+            redFlags: string[];
+            /** Format: date-time */
+            finishedAt: string;
         };
-        RunMatch: {
-            /** @default false */
-            force: boolean;
+        Me: {
+            /** Format: uuid */
+            userId: string;
+            allowed: boolean;
         };
-        RunCv: {
-            /**
-             * Format: uuid
-             * @default null
-             */
-            matchId: string | null;
-        };
-        CvList: {
-            items: components["schemas"]["Cv"][];
+        NeedsText: {
+            items: {
+                raw: components["schemas"]["RawItem"];
+                application: components["schemas"]["Application"] | null;
+            }[];
         };
         Pack: {
             /** Format: uuid */
@@ -2400,7 +1645,12 @@ export interface components {
                 model: string;
                 profile: number | null;
                 vacancy: number | null;
+                vacancyParse: {
+                    prompt: number;
+                    format: number;
+                } | null;
             };
+            stale: boolean;
             content: {
                 /** @enum {string} */
                 language: "en" | "ru";
@@ -2463,113 +1713,181 @@ export interface components {
             finishedAt: string | null;
             /** Format: date-time */
             editedAt: string | null;
-            /** @description Built with older rules than today's: a prompt, the vacancy's parse or the format moved on (D-175). */
-            stale: boolean;
         };
         PackList: {
             items: components["schemas"]["Pack"][];
         };
-        EditPack: {
-            /** @enum {string} */
-            kind: "coverLetter" | "emailSubject" | "emailBody" | "telegram" | "linkedin";
-            text: string;
-        } | {
-            /** @enum {string} */
-            kind: "answer";
-            key: string;
-            text: string;
-        };
-        KeepAnswer: {
-            questionClass?: string;
-        };
-        SavedAnswer: {
+        Parse: {
+            /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            rawId: string;
+            rawRevision: number;
+            attempt: number;
+            /** @enum {string} */
+            status: "queued" | "running" | "succeeded" | "failed";
+            failureCode: string | null;
+            formatVersion: number;
+            promptVersion: number;
+            model: string;
+            effort: string;
+            /** Format: uuid */
+            reusedFrom: string | null;
+            requirements: number | null;
+            quotesNotFound: number | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+        };
+        ParseReport: {
+            requirements: {
+                total: number;
+                kept: number;
+                dropped: {
+                    id: string;
+                    text: string;
+                    quote: string;
+                }[];
+            };
+            skills: {
+                total: number;
+                kept: number;
+                respelled: {
+                    from: string;
+                    to: string;
+                }[];
+                rekinded: {
+                    name: string;
+                    from: string;
+                    to: string;
+                }[];
+                merged: string[];
+            };
+        };
+        PoolList: {
+            items: components["schemas"]["PoolRow"][];
+            total: number;
+            nextCursor: string | null;
+            /** @description Services that could not be asked just now (`cv`, `readiness` and `stale` are null for every row then). */
+            unavailable: "generator"[];
+        };
+        PoolRow: components["schemas"]["Application"] & {
+            cv: components["schemas"]["CvSummary"] | null;
+            readiness: components["schemas"]["Readiness"] | null;
+            stale: components["schemas"]["Stale"] | null;
+        };
+        PoolVacancy: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            state: string;
+            url: string | null;
+            title: string | null;
+            company: string | null;
+            role: string;
+            primaryTech: string | null;
+            remote: string;
+            location: string | null;
+            aiRequirements: boolean;
+            technologies: string[];
+            /** Format: uuid */
+            duplicateOf: string | null;
+        };
+        Profile: {
             version: number;
             /** Format: date-time */
             updatedAt: string;
+            document: components["schemas"]["ProfileDocument"];
         };
-        /** @description What is made for an application (the generator's readiness, D-159): the match, the CV, the form answers and the letters (cover letter and messages) of the materials. */
-        Readiness: {
+        /** @default [] */
+        ProfileAnswers: {
+            id: string;
+            questionClass: string;
             /** @enum {string} */
-            match: "ready" | "running" | "none" | "failed";
-            /** @enum {string} */
-            cv: "ready" | "running" | "none" | "failed";
-            /** @enum {string} */
-            answers: "ready" | "running" | "none" | "failed";
-            /** @enum {string} */
-            letters: "ready" | "running" | "none" | "failed";
-        };
-        /** @description Built by older rules than today's (D-175): a prompt or format version older than the current one; for the vacancy, its parse is older or a newer parse exists. */
-        Stale: {
-            vacancy: boolean;
-            match: boolean;
-            cv: boolean;
-            materials: boolean;
-        };
-        Rebuild: {
-            applicationIds: string[];
-            /**
-             * @description What to build anew: the vacancy's parse, the match, the CV, the materials (answers and letters). By default all.
-             * @default [
-             *       "vacancy",
-             *       "match",
-             *       "cv",
-             *       "materials"
-             *     ]
-             */
-            parts: ("vacancy" | "match" | "cv" | "materials")[];
-            /**
-             * @description `true` (default): only the parts built by older rules than today's.
-             * @default true
-             */
-            onlyStale: boolean;
-        };
-        RebuildOne: {
-            /**
-             * @description What to build anew: the vacancy's parse, the match, the CV, the materials (answers and letters). By default all.
-             * @default [
-             *       "vacancy",
-             *       "match",
-             *       "cv",
-             *       "materials"
-             *     ]
-             */
-            parts: ("vacancy" | "match" | "cv" | "materials")[];
-            /**
-             * @description `true` (default): only the parts built by older rules than today's.
-             * @default true
-             */
-            onlyStale: boolean;
-        };
-        RebuildResult: {
-            /** @description What was started now, per application. */
-            started: {
-                /** Format: uuid */
-                applicationId: string;
-                parts: ("vacancy" | "match" | "cv" | "materials")[];
-            }[];
-            /** @description Parts that wait for a part started now (a CV for its new match): rebuild them once `after` is done. */
-            later: {
-                /** Format: uuid */
-                applicationId: string;
-                parts: ("vacancy" | "match" | "cv" | "materials")[];
-                after: ("vacancy" | "match" | "cv" | "materials")[];
-            }[];
-            /** @description Not touched: sent or later (D-175), nothing built by older rules, or no vacancy yet. */
-            skipped: {
-                /** Format: uuid */
-                applicationId: string;
+            locale: "en" | "ru";
+            text: string;
+            /** @default  */
+            short: string;
+            /** @default [] */
+            tags: string[];
+        }[];
+        ProfileApplicationFacts: {
+            workAuthorization: {
+                needsSponsorship?: boolean;
+                /** @default [] */
+                byCountry: {
+                    country: string;
+                    authorized: boolean;
+                    /** @default false */
+                    needsVisa: boolean;
+                }[];
+            };
+            relocation: {
+                willing?: boolean;
+                /** @default [] */
+                destinations: string[];
+            };
+            /** @default [] */
+            workFormats: ("remote" | "hybrid" | "office")[];
+            /** @default [] */
+            salary: {
+                amount: number;
+                currency: string;
                 /** @enum {string} */
-                reason: "sent" | "not_stale" | "no_vacancy";
-            }[];
-            /** @description A part its service refused or could not start, with the service's error code. */
-            failed: {
-                /** Format: uuid */
-                applicationId: string;
+                period: "hour" | "month" | "year";
                 /** @enum {string} */
-                part: "vacancy" | "match" | "cv" | "materials";
-                code: string;
+                basis?: "gross" | "net";
+                /** @default  */
+                contract: string;
             }[];
+            noticePeriodWeeks?: number;
+            /** @default  */
+            contract: string;
+            /** @default  */
+            usTaxForm: string;
+            /** Format: date */
+            availableFrom?: string;
+            /**
+             * @default prefer_not_to_say
+             * @enum {string}
+             */
+            eeo: "prefer_not_to_say";
+        };
+        ProfileBaseCv: {
+            /** @default  */
+            title: string;
+            /** @default  */
+            stackLine: string;
+            /** @default  */
+            summary: string;
+            /** @default [] */
+            employments: {
+                employmentId: string;
+                /** @default [] */
+                caseIds: string[];
+            }[];
+            /** @default [] */
+            skillRows: {
+                label: string;
+                /** @default [] */
+                items: string[];
+            }[];
+        };
+        ProfileCareer: {
+            /** @default  */
+            headline: string;
+            /** @default [] */
+            targetRoles: {
+                /** @enum {string} */
+                role: "fullstack" | "frontend" | "backend" | "ai_engineer" | "platform" | "devops" | "mobile" | "data" | "qa" | "engineering_manager";
+                headline: string;
+            }[];
+            /** @default  */
+            stackLine: string;
+            careerStartYear?: number;
+            /** @enum {string} */
+            seniority?: "junior" | "middle" | "senior" | "staff" | "principal" | "lead";
         };
         ProfileCase: {
             id: string;
@@ -2636,25 +1954,19 @@ export interface components {
             /** @default true */
             active: boolean;
         };
-        ProfileBaseCv: {
-            /** @default  */
-            title: string;
-            /** @default  */
-            stackLine: string;
-            /** @default  */
-            summary: string;
-            /** @default [] */
-            employments: {
-                employmentId: string;
-                /** @default [] */
-                caseIds: string[];
+        /** @default [] */
+        ProfileCases: components["schemas"]["ProfileCase"][];
+        ProfileConflict: {
+            /** @enum {string} */
+            code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL" | "UNAVAILABLE" | "TIMEOUT";
+            message: string;
+            details?: {
+                path: string;
+                message: string;
+                code?: string;
             }[];
-            /** @default [] */
-            skillRows: {
-                label: string;
-                /** @default [] */
-                items: string[];
-            }[];
+            requestId: string;
+            currentVersion: number;
         };
         ProfileCvRules: {
             /**
@@ -2674,47 +1986,742 @@ export interface components {
             /** @default true */
             fillPages: boolean;
         };
-        BaseCvImport: {
+        ProfileDocument: {
+            person: components["schemas"]["ProfilePerson"];
+            career: components["schemas"]["ProfileCareer"];
+            employments: components["schemas"]["ProfileEmployments"];
+            cases: components["schemas"]["ProfileCases"];
+            skills: components["schemas"]["ProfileSkills"];
+            education: components["schemas"]["ProfileEducation"];
+            languages: components["schemas"]["ProfileLanguages"];
+            summary: components["schemas"]["ProfileSummary"];
+            story: components["schemas"]["ProfileStory"];
+            applicationFacts: components["schemas"]["ProfileApplicationFacts"];
+            answers: components["schemas"]["ProfileAnswers"];
+            voice: components["schemas"]["ProfileVoice"];
+            settings: components["schemas"]["ProfileSettings"];
             baseCv: components["schemas"]["ProfileBaseCv"];
-            cases: {
-                matched: {
-                    caseId: string;
-                    bulletsMatched: string[];
-                    similarity: number;
-                    sameText: boolean;
-                }[];
-                proposed: components["schemas"]["ProfileCase"][];
-            };
-            warnings: string[];
+            cvRules: components["schemas"]["ProfileCvRules"];
         };
-        BaseCvPreview: {
-            version: number;
-            /** @enum {string} */
-            selection: "baseCv" | "profile";
-            title: string;
-            stackLine: string;
-            summary: string[];
-            employments: {
-                employmentId: string;
-                title: string;
-                company: string;
-                dates: string;
-                location: string;
+        ProfileEducation: {
+            /** @default [] */
+            degrees: {
+                institution: string;
+                /** @default  */
+                degree: string;
+                /** @default  */
+                field: string;
+                start?: string;
+                end?: string;
+            }[];
+            /** @default [] */
+            certificates: {
+                name: string;
+                /** @default  */
+                issuer: string;
+                year?: number;
+                /** Format: uri */
+                url?: string;
+            }[];
+        };
+        /** @default [] */
+        ProfileEmployments: {
+            id: string;
+            /**
+             * @default job
+             * @enum {string}
+             */
+            kind: "job" | "side_projects";
+            company: {
+                name: string;
+                /** Format: uri */
+                website?: string;
+                /** @default  */
+                domain: string;
+                /** @default  */
+                industry: string;
+                /** @default  */
+                size: string;
+                /** @default  */
                 description: string;
-                bullets: {
-                    caseId: string | null;
-                    text: string;
+            };
+            title: string;
+            start: string;
+            /** @default null */
+            end: string | null;
+            /** @default  */
+            location: string;
+            /** @enum {string} */
+            format?: "remote" | "hybrid" | "office";
+            /** @default 0 */
+            order: number;
+            quota?: {
+                general: {
+                    min: number;
+                    target: number;
+                };
+                ai: {
+                    min: number;
+                    target: number;
+                };
+            };
+            /** @default [] */
+            fixedBullets: string[];
+            /** @default [] */
+            projects: {
+                id: string;
+                name: string;
+                /** @default  */
+                description: string;
+            }[];
+        }[];
+        /** @default [] */
+        ProfileLanguages: {
+            code: string;
+            name: string;
+            /** @enum {string} */
+            level: "native" | "c2" | "c1" | "b2" | "b1" | "a2" | "a1" | "none";
+            /** @default  */
+            note: string;
+        }[];
+        ProfilePerson: {
+            /** @default [] */
+            names: {
+                /** @enum {string} */
+                locale: "en" | "ru";
+                firstName: string;
+                /** @default  */
+                lastName: string;
+            }[];
+            /** @default [] */
+            signatures: {
+                /** @enum {string} */
+                locale: "en" | "ru";
+                text: string;
+            }[];
+            /** Format: email */
+            email?: string;
+            phone?: {
+                display: string;
+                e164: string;
+            };
+            telegram?: string;
+            location: {
+                /** @default  */
+                city: string;
+                /** @default  */
+                country: string;
+                /** @default  */
+                timezone: string;
+            };
+            /** @default [] */
+            links: {
+                /** @enum {string} */
+                kind: "linkedin" | "github" | "website" | "portfolio" | "telegram" | "email" | "other";
+                /** Format: uri */
+                url: string;
+                /** @default  */
+                label: string;
+            }[];
+            /** @default [] */
+            citizenship: string[];
+            /** @default [] */
+            residence: string[];
+        };
+        ProfileSettings: {
+            /** @default 2 */
+            maxPages: number;
+            /** @default minimal-violet */
+            template: string;
+            /** @default  */
+            font: string;
+            /**
+             * @default en
+             * @enum {string}
+             */
+            cvLocale: "en";
+            /**
+             * @default strict
+             * @enum {string}
+             */
+            factsMode: "strict" | "free";
+            /** @default true */
+            cvShowLocation: boolean;
+            /** @default true */
+            cvShowPhone: boolean;
+            promptAdditions: {
+                /** @default  */
+                cv: string;
+                /** @default  */
+                letters: string;
+            };
+        };
+        /** @default [] */
+        ProfileSkills: {
+            label: string;
+            /** @default [] */
+            items: {
+                name: string;
+                /** @default [] */
+                aliases: string[];
+                /** @default false */
+                core: boolean;
+            }[];
+        }[];
+        ProfileStory: {
+            /** @default  */
+            aboutMe: string;
+            /** @default [] */
+            careerPath: string[];
+            /** @default [] */
+            personal: {
+                id: string;
+                text: string;
+                /** @default [] */
+                tags: string[];
+            }[];
+            /** @default  */
+            motivation: string;
+        };
+        /** @default [] */
+        ProfileSummary: {
+            id: string;
+            /** @default  */
+            full: string;
+            /** @default  */
+            compact: string;
+        }[];
+        ProfileVersion: {
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            document: components["schemas"]["ProfileDocument"];
+        };
+        ProfileVersionList: components["schemas"]["ProfileVersionSummary"][];
+        ProfileVersionSummary: {
+            version: number;
+            sha256: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ProfileVoice: {
+            /** @default [] */
+            rules: string[];
+            /** @default [] */
+            stopPhrases: string[];
+            /** @default [] */
+            templates: {
+                id: string;
+                /** @enum {string} */
+                channel: "telegram" | "email" | "linkedin";
+                /** @enum {string} */
+                locale: "en" | "ru";
+                /** @default  */
+                subject: string;
+                text: string;
+            }[];
+            /** @default [] */
+            samples: {
+                /** @enum {string} */
+                locale: "en" | "ru";
+                text: string;
+            }[];
+        };
+        PutFunnelRecord: {
+            label: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** @default false */
+            estimate: boolean;
+            /** @default null */
+            applied: number | null;
+            /** @default null */
+            hr: number | null;
+            /** @default null */
+            tech: number | null;
+            /** @default null */
+            passed: number | null;
+            /** @default null */
+            offers: number | null;
+            /** @default person */
+            source: string;
+        };
+        QuoteCheck: {
+            total: number;
+            kept: number;
+            dropped: {
+                id: string;
+                text: string;
+                quote: string;
+            }[];
+        };
+        RawItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            runId: string;
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: uuid */
+            addedBy: string | null;
+            position: number;
+            /** @enum {string} */
+            input: "link" | "text";
+            url: string | null;
+            urlKey: string | null;
+            /** @enum {string} */
+            state: "queued" | "fetched" | "needs_text";
+            reason: string | null;
+            /** @enum {string|null} */
+            reader: "greenhouse" | "lever" | "ashby" | "workable" | "page" | "text" | null;
+            revision: number;
+            textLength: number;
+            textSha256: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        Readiness: {
+            /** @enum {string} */
+            match: "ready" | "running" | "none" | "failed";
+            /** @enum {string} */
+            cv: "ready" | "running" | "none" | "failed";
+            /** @enum {string} */
+            answers: "ready" | "running" | "none" | "failed";
+            /** @enum {string} */
+            letters: "ready" | "running" | "none" | "failed";
+        };
+        Rebuild: {
+            applicationIds: string[];
+            /**
+             * @default [
+             *       "vacancy",
+             *       "match",
+             *       "cv",
+             *       "materials"
+             *     ]
+             */
+            parts: ("vacancy" | "match" | "cv" | "materials")[];
+            /** @default true */
+            onlyStale: boolean;
+        };
+        RebuildOne: {
+            /**
+             * @default [
+             *       "vacancy",
+             *       "match",
+             *       "cv",
+             *       "materials"
+             *     ]
+             */
+            parts: ("vacancy" | "match" | "cv" | "materials")[];
+            /** @default true */
+            onlyStale: boolean;
+        };
+        RebuildResult: {
+            started: {
+                /** Format: uuid */
+                applicationId: string;
+                parts: ("vacancy" | "match" | "cv" | "materials")[];
+            }[];
+            later: {
+                /** Format: uuid */
+                applicationId: string;
+                parts: ("vacancy" | "match" | "cv" | "materials")[];
+                after: ("vacancy" | "match" | "cv" | "materials")[];
+            }[];
+            skipped: {
+                /** Format: uuid */
+                applicationId: string;
+                /** @enum {string} */
+                reason: "sent" | "not_stale" | "no_vacancy";
+            }[];
+            failed: {
+                /** Format: uuid */
+                applicationId: string;
+                /** @enum {string} */
+                part: "vacancy" | "match" | "cv" | "materials";
+                code: string;
+            }[];
+        };
+        Run: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: uuid */
+            startedBy: string | null;
+            items: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RunCv: {
+            /**
+             * Format: uuid
+             * @default null
+             */
+            matchId: string | null;
+        };
+        RunList: {
+            items: components["schemas"]["Run"][];
+        };
+        RunMatch: {
+            /** @default false */
+            force: boolean;
+        };
+        SavedAnswer: {
+            id: string;
+            version: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SavedProfile: {
+            version: number;
+            sha256: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SaveProfile: {
+            document: components["schemas"]["ProfileDocument"];
+            baseVersion?: number;
+        };
+        Stale: {
+            vacancy: boolean;
+            match: boolean;
+            cv: boolean;
+            materials: boolean;
+        };
+        Task: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            applicationId: string | null;
+            company: string | null;
+            /** @enum {string} */
+            kind: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
+            ask: string;
+            todo: string;
+            /** @enum {string} */
+            status: "todo" | "done" | "skipped";
+            /** Format: date */
+            receivedOn: string | null;
+            /** Format: date */
+            dueOn: string | null;
+            link: string | null;
+            externalRef: string | null;
+            revision: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TaskItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            applicationId: string | null;
+            company: string | null;
+            /** @enum {string} */
+            kind: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
+            ask: string;
+            todo: string;
+            /** @enum {string} */
+            status: "todo" | "done" | "skipped";
+            /** Format: date */
+            receivedOn: string | null;
+            /** Format: date */
+            dueOn: string | null;
+            link: string | null;
+            externalRef: string | null;
+            revision: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            application: components["schemas"]["Application"] | null;
+        };
+        TaskList: {
+            items: components["schemas"]["TaskItem"][];
+        };
+        TodayView: {
+            /** Format: date */
+            day: string;
+            timeZone: string;
+            apply: {
+                items: components["schemas"]["PoolRow"][];
+                appliedToday: {
+                    A: number;
+                    B: number;
+                    C: number;
+                    D: number;
+                };
+                appliedTodayTotal: number;
+                more: number;
+                untriaged: number;
+            };
+            followUps: components["schemas"]["FollowUpItem"][];
+            interviews: {
+                today: components["schemas"]["InterviewItem"][];
+                tomorrow: components["schemas"]["InterviewItem"][];
+            };
+            tasks: components["schemas"]["TaskItem"][];
+            /** @description How many of the caller’s links wait for a text (`GET /pool/needs-text`); null when sources cannot be asked. */
+            needsText: number | null;
+            /** @description Services that could not be asked just now. */
+            unavailable: ("generator" | "sources")[];
+        };
+        TrackerSettings: {
+            timeZone: string;
+            followUpDays: number;
+            goals: {
+                appliedToHr: number;
+                hrToTech: number;
+                techPassed: number;
+            };
+            revision: number;
+        };
+        UpdateApplication: {
+            baseRevision?: number;
+            /** @enum {string} */
+            status?: "new" | "to_apply" | "applied" | "hr" | "tech" | "final" | "offer" | "rejected" | "ghosted" | "skipped";
+            /** @enum {string|null} */
+            group?: "A" | "B" | "C" | "D" | null;
+            priority?: number | null;
+            notes?: string;
+        };
+        UpdateInterview: {
+            baseRevision?: number;
+            /** Format: date */
+            day?: string;
+            time?: string | null;
+            endTime?: string | null;
+            timeZone?: string;
+            /** @enum {string} */
+            stage?: "hr" | "tech" | "live_coding" | "test_task" | "final" | "offer";
+            /** @enum {string|null} */
+            result?: "waiting" | "passed" | "rejected" | "ghosted" | "cancelled" | null;
+            issues?: string;
+            reason?: string;
+            next?: string;
+        };
+        UpdateTask: {
+            baseRevision?: number;
+            /** Format: uuid */
+            applicationId?: string | null;
+            company?: string | null;
+            /** @enum {string} */
+            kind?: "live_process" | "test" | "ai_interview" | "video_interview" | "form" | "homework" | "caution" | "other";
+            ask?: string;
+            todo?: string;
+            /** @enum {string} */
+            status?: "todo" | "done" | "skipped";
+            /** Format: date */
+            receivedOn?: string | null;
+            /** Format: date */
+            dueOn?: string | null;
+            /** Format: uri */
+            link?: string | null;
+        };
+        UpdateTrackerSettings: {
+            timeZone?: string;
+            followUpDays?: number;
+            goals?: {
+                appliedToHr?: number;
+                hrToTech?: number;
+                techPassed?: number;
+            };
+        };
+        Vacancy: {
+            /** @enum {number} */
+            formatVersion: 4;
+            promptVersion: number;
+            /** @enum {string} */
+            kind: "general" | "specific";
+            kindReason: string;
+            title: string | null;
+            company: string | null;
+            companyDescription: string | null;
+            seniority: string | null;
+            language: string | null;
+            /** @enum {string} */
+            role: "frontend" | "backend" | "fullstack" | "ai" | "mobile" | "devops" | "data" | "qa" | "management" | "other";
+            primaryTech: string | null;
+            aiRole: boolean;
+            aiRoleReason: string;
+            location: string | null;
+            /** @enum {string} */
+            remote: "remote" | "hybrid" | "onsite" | "unknown";
+            regions: string[];
+            /** @enum {string|null} */
+            employmentType: "full-time" | "part-time" | "contract" | "freelance" | "internship" | "temporary" | null;
+            salary: {
+                min: number | null;
+                max: number | null;
+                currency: string | null;
+                /** @enum {string|null} */
+                period: "hour" | "day" | "week" | "month" | "year" | null;
+            } | null;
+            requirementItems: {
+                id: string;
+                text: string;
+                /** @enum {string} */
+                importance: "must" | "responsibility" | "preferred";
+                categories: ("FE" | "BE" | "AR" | "RE" | "PF" | "QA" | "SE" | "OW" | "EE" | "CO" | "UX" | "AI")[];
+                technologies: string[];
+                quote: string;
+                families: {
+                    technology: string;
+                    family: string;
                 }[];
             }[];
-            skillRows: {
-                label: string;
-                items: string[];
+            skills: {
+                name: string;
+                canonical: string;
+                required: boolean;
+                /** @enum {string} */
+                kind: "technology" | "keyword";
+                oneOf: string | null;
+                family: string | null;
             }[];
-            issues: {
-                path: string;
-                message: string;
-                code?: string;
+            requirements: string[];
+            responsibilities: string[];
+            niceToHave: string[];
+            tags: string[];
+            applyChannels: {
+                /** @enum {string} */
+                kind: "form" | "email" | "telegram" | "link" | "other";
+                value: string;
             }[];
+            summary: string;
+            warnings: string[];
+            aiRequirements: boolean;
+        };
+        VacancyCard: {
+            vacancy: components["schemas"]["VacancySummary"];
+            document: components["schemas"]["Vacancy"];
+            source: components["schemas"]["VacancyVersionRef"];
+            quoteCheck: components["schemas"]["QuoteCheck"];
+            parse: {
+                promptVersion: number;
+                formatVersion: number;
+                stale: boolean;
+            };
+            applyForm: components["schemas"]["CatalogApplyForm"] | null;
+            versions: components["schemas"]["VacancyVersionRef"][];
+            duplicates: components["schemas"]["VacancySummary"][];
+        };
+        VacancyFacets: {
+            kind: {
+                value: string;
+                count: number;
+            }[];
+            roles: {
+                value: string;
+                count: number;
+            }[];
+            primaryTech: {
+                value: string;
+                count: number;
+            }[];
+            tags: {
+                value: string;
+                count: number;
+            }[];
+            remote: {
+                value: string;
+                count: number;
+            }[];
+            location: {
+                value: string;
+                count: number;
+            }[];
+            aiRequirements: {
+                value: string;
+                count: number;
+            }[];
+            total: number;
+        };
+        VacancyList: {
+            items: components["schemas"]["VacancySummary"][];
+            total: number;
+            nextCursor: string | null;
+        };
+        VacancySummary: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            state: "open" | "closed";
+            version: number;
+            url: string | null;
+            /** Format: uuid */
+            duplicateOf: string | null;
+            /** @enum {string} */
+            kind: "general" | "specific";
+            title: string | null;
+            company: string | null;
+            /** @enum {string} */
+            role: "frontend" | "backend" | "fullstack" | "ai" | "mobile" | "devops" | "data" | "qa" | "management" | "other";
+            primaryTech: string | null;
+            seniority: string | null;
+            /** @enum {string} */
+            remote: "remote" | "hybrid" | "onsite" | "unknown";
+            location: string | null;
+            language: string | null;
+            aiRole: boolean;
+            aiRequirements: boolean;
+            tags: string[];
+            technologies: string[];
+            sourceKind: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            closedAt: string | null;
+        };
+        VacancyVersion: {
+            version: number;
+            /** Format: uuid */
+            rawId: string;
+            rawRevision: number;
+            /** Format: uuid */
+            parseId: string;
+            formatVersion: number;
+            promptVersion: number;
+            model: string;
+            /** Format: date-time */
+            createdAt: string;
+            document: components["schemas"]["Vacancy"];
+            quoteCheck: components["schemas"]["QuoteCheck"];
+        };
+        VacancyVersionRef: {
+            version: number;
+            /** Format: uuid */
+            rawId: string;
+            rawRevision: number;
+            /** Format: uuid */
+            parseId: string;
+            formatVersion: number;
+            promptVersion: number;
+            model: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        VacancyView: components["schemas"]["VacancyCard"] & {
+            raw: {
+                /** Format: uuid */
+                id: string;
+                revision: number;
+                reader: string | null;
+                url: string | null;
+                text: string;
+                newer: boolean;
+            } | null;
+            parseReport: components["schemas"]["ParseReport"] | null;
+            unavailable: ("sources" | "parser")[];
         };
     };
     responses: never;
@@ -3099,6 +3106,180 @@ export interface operations {
             };
         };
     };
+    ProfileController_importBaseCv_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description The CV: a .tex of the Minimal violet family or a PDF with text, 2 MiB at most
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BaseCvImport"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request body over 1 MiB (PAYLOAD_TOO_LARGE) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Valid input that cannot be processed (UNPROCESSABLE) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ProfileController_preview_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BaseCvPreview"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     ProfileController_pdf_v1: {
         parameters: {
             query?: never;
@@ -3163,180 +3344,6 @@ export interface operations {
                 };
             };
             /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    BaseCvController_import_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /**
-                     * Format: binary
-                     * @description The CV: a .tex of the Minimal violet family or a PDF with text, 2 MiB at most
-                     */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BaseCvImport"];
-                };
-            };
-            /** @description Validation failed (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description No valid access token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request body over 1 MiB (PAYLOAD_TOO_LARGE) */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The profile does not make a CV: what is missing, a TeX error or too many pages (UNPROCESSABLE) */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    BaseCvController_preview_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BaseCvPreview"];
-                };
-            };
-            /** @description No valid access token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Not found (NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -4672,6 +4679,221 @@ export interface operations {
             };
         };
     };
+    AgendaController_records_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FunnelRecordList"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_putRecord_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PutFunnelRecord"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FunnelRecord"];
+                };
+            };
+            /** @description Validation failed (VALIDATION_FAILED) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    AgendaController_deleteRecord_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No valid access token, or no service token on an internal route (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A service behind the gateway or the identity keys busy, over a time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     AgendaController_settings_v1: {
         parameters: {
             query?: never;
@@ -5428,6 +5650,7 @@ export interface operations {
     PoolController_list_v1: {
         parameters: {
             query?: {
+                ids?: string;
                 status?: string;
                 group?: string;
                 fit?: string;
@@ -5603,25 +5826,24 @@ export interface operations {
             };
         };
     };
-    PoolController_rebuild_v1: {
+    PoolController_appliedBefore_v1: {
         parameters: {
-            query?: never;
+            query?: {
+                company?: string;
+                vacancyId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Rebuild"];
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RebuildResult"];
+                    "application/json": components["schemas"]["AppliedBefore"];
                 };
             };
             /** @description Validation failed (VALIDATION_FAILED) */
@@ -5660,15 +5882,6 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Not in a state that allows this, or based on a version that is no longer current (CONFLICT) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
             /** @description Internal error (INTERNAL) */
             500: {
                 headers: {
@@ -5698,24 +5911,25 @@ export interface operations {
             };
         };
     };
-    PoolController_appliedBefore_v1: {
+    PoolController_rebuild_v1: {
         parameters: {
-            query?: {
-                company?: string;
-                vacancyId?: string;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Rebuild"];
+            };
+        };
         responses: {
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppliedBefore"];
+                    "application/json": components["schemas"]["RebuildResult"];
                 };
             };
             /** @description Validation failed (VALIDATION_FAILED) */
@@ -5955,7 +6169,7 @@ export interface operations {
             };
         };
     };
-    PoolController_match_v1: {
+    PoolController_rebuildOne_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5966,16 +6180,16 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RunMatch"];
+                "application/json": components["schemas"]["RebuildOne"];
             };
         };
         responses: {
-            202: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Match"];
+                    "application/json": components["schemas"]["RebuildResult"];
                 };
             };
             /** @description Validation failed (VALIDATION_FAILED) */
@@ -6014,15 +6228,6 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Not in a state that allows this, or based on a version that is no longer current (CONFLICT) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
             /** @description Internal error (INTERNAL) */
             500: {
                 headers: {
@@ -6052,7 +6257,7 @@ export interface operations {
             };
         };
     };
-    PoolController_rebuildOne_v1: {
+    PoolController_match_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -6063,16 +6268,16 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RebuildOne"];
+                "application/json": components["schemas"]["RunMatch"];
             };
         };
         responses: {
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RebuildResult"];
+                    "application/json": components["schemas"]["Match"];
                 };
             };
             /** @description Validation failed (VALIDATION_FAILED) */

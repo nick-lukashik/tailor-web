@@ -519,7 +519,6 @@ function History({ history }: { history: ApplicationEvent[] }) {
         if (raw === null) return null
         if (event.kind === 'status' || event.kind === 'imported' || event.kind === 'created')
             return t.has(`statuses.${raw}` as never) ? t(`statuses.${raw}` as never) : raw
-        if (event.kind === 'cv') return t.has(`cvVariants.${raw}` as never) ? t(`cvVariants.${raw}` as never) : raw
         if (event.kind === 'linked' || event.kind === 'same_as') return null
         if (event.kind === 'match') {
             // "B/partial": the group and the fit of the match.

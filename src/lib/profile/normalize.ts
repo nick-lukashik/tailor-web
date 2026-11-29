@@ -1,42 +1,48 @@
-import { z } from 'zod'
 import { SECTIONS } from './document'
 import { type Issue } from './issues'
-import { documentShape, profileDocumentSchema } from './schema'
-
-// The CSP has no 'unsafe-eval', and Zod probes `new Function` for its JIT.
-z.config({
-    jitless: true,
-})
+import { type Json, resolve, validate, withDefaults } from './json-schema'
 
 /**
- * An imported document as the backend would store it: defaults filled in, section
- * by section, so the comparison with the form shows real changes only. A section
- * the schema refuses is kept as it is (the form shows it, the backend names what is
- * wrong on save); `issues` says what the whole document would be refused for.
- * Loaded on demand (the import dialog): Zod stays out of the page's first bundle.
+ * An imported document as the backend would store it, by the JSON Schema the backend serves
+ * (`GET /profile/schema`): defaults filled in, section by section, so the comparison with the form
+ * shows real changes only; `issues` says what the backend would refuse. A section it refuses is
+ * kept as it is (the form shows it, the backend names what is wrong on save). Without the schema
+ * the document stays as written and nothing is announced: the save still says it.
  */
-export function normalizeImport(imported: Record<string, unknown>): {
+export function normalizeImport(
+    imported: Record<string, unknown>,
+    schema: Json | null,
+): {
     value: Record<string, unknown>
     issues: Issue[]
 } {
+    if (!schema)
+        return {
+            value: imported,
+            issues: [],
+        }
+    const properties = resolve(schema, schema).properties as Json | undefined
     const value: Record<string, unknown> = {
         ...imported,
     }
+    const issues: Issue[] = []
     for (const section of SECTIONS) {
-        if (!(section in imported)) continue
-        const parsed = documentShape.shape[section].safeParse(imported[section])
-        if (parsed.success) value[section] = parsed.data
+        const sectionSchema = properties?.[section]
+        if (!(section in imported) || !sectionSchema) continue
+        const filled = withDefaults(schema, sectionSchema, imported[section])
+        const problems = validate(schema, sectionSchema, filled, [
+            section,
+        ])
+        if (problems.length === 0) value[section] = filled
+        issues.push(
+            ...problems.map(problem => ({
+                path: problem.path.map(String).join('.'),
+                message: problem.message,
+            })),
+        )
     }
-    const whole = profileDocumentSchema.safeParse(
-        Object.fromEntries(Object.entries(imported).filter(([key]) => (SECTIONS as readonly string[]).includes(key))),
-    )
     return {
         value,
-        issues: whole.success
-            ? []
-            : whole.error.issues.map(issue => ({
-                  path: issue.path.map(String).join('.'),
-                  message: issue.message,
-              })),
+        issues,
     }
 }

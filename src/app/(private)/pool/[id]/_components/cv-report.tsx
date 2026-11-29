@@ -78,12 +78,12 @@ export function CvReport({ report }: { report: Report }) {
                             {fit.nearMiss ? ` ${t('nearMiss')}` : ''}
                         </p>
                         <p className="text-muted-foreground">
-                            {fit.extrasAdded.length > 0
-                                ? t('extras', {
-                                      cases: fit.extrasAdded.map(caseName).join('; '),
+                            {fit.fillDropped.length > 0
+                                ? t('dropped', {
+                                      cases: fit.fillDropped.map(caseName).join('; '),
                                   })
-                                : t('noExtras', {
-                                      count: fit.extrasOffered,
+                                : t('offered', {
+                                      count: fit.fillOffered,
                                   })}
                         </p>
                     </div>

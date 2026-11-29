@@ -11,17 +11,18 @@ openapi-ts publishes no agent rules, Skills or llms.txt. The flags below were ch
   API (`ts.factory`). TypeScript 7 (the project's compiler) ships no JS API, so the CLI crashes when it
   resolves the project's TypeScript. It is therefore not a devDependency: `scripts/api-types.mjs` runs it
   with `pnpm --package=openapi-typescript@7.13.0 --package=typescript@5.9.3 dlx ...`. Bump both pins there.
-- `pnpm api:types [source]` writes `src/lib/api/schema.d.ts`. The source is the argument (URL or file), else
-  `OPENAPI_URL` (env or `.env.local`), else `e2e/mock-api/openapi.json`, the tailor-api-gateway contract the mock serves (a copy of the
-  document the service publishes at `/openapi.json`).
+- `pnpm api:types [source]` writes `src/lib/api/schema.d.ts` from `e2e/mock-api/openapi.json`, tailor-api-gateway's
+  document as the gateway commits it (its `openapi.json`) and the mock serves. With a source (the argument or
+  `OPENAPI_URL`, env or `.env.local`: a file, `file://` or `http(s)://`) it first takes that document into
+  `e2e/mock-api/openapi.json`. No hand copy of any service's schema (D-180).
   Extra flags pass through: `pnpm api:types -- --check`.
 - Never hand-edit the generated file.
 
 ## Workflow
 
 - The generated types file in `src/lib/api/` is committed and machine-owned. Never edit it by hand.
-  When the contract changes, update `e2e/mock-api/openapi.json` (and the mock server), regenerate with
-  `pnpm api:types`, and commit both with the code that uses them.
+  When the contract changes, `pnpm api:types ../tailor-api-gateway/openapi.json`, update the mock server where it
+  serves the change, and commit both files with the code that uses them.
 - Drift check: `pnpm api:types -- --check` exits non-zero if the committed file is stale.
 - Keep the generated file excluded from Biome (`!` pattern in `files.includes`). Otherwise reformatting
   causes `--check` drift.

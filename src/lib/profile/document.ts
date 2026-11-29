@@ -59,8 +59,10 @@ const asJson = (value: unknown): Json => (typeof value === 'object' && value !==
 export function cvRulesDefaults(schema: unknown): CvRules {
     const root = asJson(schema)
     const resolve = (node: Json): Json => {
-        const ref = node.$ref
-        if (typeof ref !== 'string') return node
+        // `{ allOf: [{ $ref }] }` is how a section with a default points at its schema.
+        const only = Array.isArray(node.allOf) && node.allOf.length === 1 ? asJson(node.allOf[0]) : node
+        const ref = only.$ref
+        if (typeof ref !== 'string') return only
         const name = ref.split('/').at(-1) ?? ''
         return asJson(asJson(root.$defs)[name] ?? asJson(asJson(root.definitions)[name]))
     }
