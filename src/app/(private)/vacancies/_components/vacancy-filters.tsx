@@ -61,7 +61,7 @@ function Facet({
     const shown = all ? entries : entries.filter((item, index) => index < SHORT_LIST || chosen.includes(item.value))
     if (entries.length === 0) return null
     return (
-        <fieldset className="grid gap-2">
+        <fieldset className="grid min-w-0 grid-cols-1 gap-2">
             <legend className="label mb-2 text-muted-foreground">{name}</legend>
             <div className="flex flex-wrap gap-1.5">
                 {shown.map(item => (
@@ -119,8 +119,8 @@ export function VacancyFiltersPanel({
     const [location, setLocation] = useState(filters.location ?? '')
     const update = (key: FilterKey, value: string | undefined) => onChange(set(filters, key, value))
     return (
-        <div className={cn('grid content-start gap-6', className)}>
-            <div className="grid gap-2">
+        <div className={cn('grid grid-cols-1 content-start gap-6', className)}>
+            <div className="grid grid-cols-1 gap-2">
                 <label
                     htmlFor={`${id}-state`}
                     className="label text-muted-foreground"
@@ -177,7 +177,7 @@ export function VacancyFiltersPanel({
                 filters={filters}
                 onChange={onChange}
             />
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2">
                 <label
                     htmlFor={`${id}-location`}
                     className="label text-muted-foreground"
@@ -203,7 +203,7 @@ export function VacancyFiltersPanel({
                 {(facets?.location.length ?? 0) > 0 && (
                     <fieldset
                         aria-label={t('filters.locations')}
-                        className="flex flex-wrap gap-1.5"
+                        className="flex min-w-0 flex-wrap gap-1.5"
                     >
                         {facets?.location.slice(0, LOCATIONS_SHOWN).map(item => {
                             const pressed = filters.location === item.value
@@ -226,7 +226,7 @@ export function VacancyFiltersPanel({
                     </fieldset>
                 )}
             </div>
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2">
                 <label
                     htmlFor={`${id}-kind`}
                     className="label text-muted-foreground"
@@ -248,7 +248,7 @@ export function VacancyFiltersPanel({
                     </NativeSelectOption>
                 </NativeSelect>
             </div>
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2">
                 <label
                     htmlFor={`${id}-ai`}
                     className="label text-muted-foreground"
@@ -270,7 +270,7 @@ export function VacancyFiltersPanel({
                     </NativeSelectOption>
                 </NativeSelect>
             </div>
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2">
                 <label
                     htmlFor={`${id}-duplicates`}
                     className="label text-muted-foreground"

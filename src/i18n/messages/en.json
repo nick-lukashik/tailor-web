@@ -1224,7 +1224,7 @@
             },
             "crumb": "Add",
             "heading": "Add vacancies",
-            "lead": "Links, the text of a vacancy or a file of the old format. Each one is read, parsed and put in the base; you see where each one is.",
+            "lead": "Links or the text of a vacancy. Each one is read, parsed and put in the base; you see where each one is.",
             "modeLabel": "What to add",
             "modes": {
                 "links": "Links",

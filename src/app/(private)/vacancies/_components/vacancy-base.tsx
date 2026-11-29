@@ -86,7 +86,7 @@ export function VacancyBase() {
         <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
             <aside
                 aria-label={t('filters.label')}
-                className="hidden lg:sticky lg:top-24 lg:block lg:self-start"
+                className="hidden lg:side-panel lg:sticky lg:top-24 lg:block lg:self-start"
             >
                 {panel()}
             </aside>

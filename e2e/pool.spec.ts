@@ -84,6 +84,34 @@ test.describe('the applications', () => {
         await expect(rows(page).first()).toContainText('Cobalt')
     })
 
+    test('the filters scroll on their own, apart from the list', async ({ page }) => {
+        await page.setViewportSize({
+            width: 1280,
+            height: 600,
+        })
+        await page.goto('/pool')
+        const panel = page.getByRole('complementary', {
+            name: p.filters.label,
+        })
+        await expect(panel.getByRole('button').first()).toBeVisible()
+        const scroll = await panel.evaluate(aside => {
+            const pageBefore = window.scrollY
+            aside.scrollTop = aside.scrollHeight
+            return {
+                taller: aside.scrollHeight > aside.clientHeight,
+                scrolled: aside.scrollTop > 0,
+                pageStill: window.scrollY === pageBefore,
+                fitsUnderHeader: aside.getBoundingClientRect().height <= window.innerHeight - 96,
+            }
+        })
+        expect(scroll).toEqual({
+            taller: true,
+            scrolled: true,
+            pageStill: true,
+            fitsUnderHeader: true,
+        })
+    })
+
     test('search and sorting', async ({ page }) => {
         await page.goto('/pool')
         await page

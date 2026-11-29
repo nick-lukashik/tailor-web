@@ -71,6 +71,61 @@ test.describe('the base', () => {
         await expect(page.getByText('Tessera Pay')).toHaveCount(0)
     })
 
+    test('the filters stay in their column on a laptop screen', async ({ page }) => {
+        await page.setViewportSize({
+            width: 1512,
+            height: 795,
+        })
+        await page.goto('/vacancies')
+        const panel = page.getByRole('complementary', {
+            name: en.vacancies.filters.label,
+        })
+        await expect(panel.locator('select').first()).toBeVisible()
+        // A facet value as long as real data gives ("North America Remote / San Francisco, CA") is cut, and
+        // never widens the panel past its column.
+        const overflow = await panel.evaluate(aside => {
+            const chip = aside.querySelector('button:has(> .truncate)')
+            const copy = chip?.cloneNode(true)
+            if (!(copy instanceof HTMLElement) || !chip?.parentElement) throw new Error('no facet value')
+            const label = copy.querySelector('span') ?? copy
+            label.textContent = 'North America Remote / San Francisco, CA, and a few more words'
+            chip.parentElement.append(copy)
+            const right = aside.getBoundingClientRect().right
+            return [
+                ...aside.querySelectorAll('*'),
+            ].filter(node => node.getBoundingClientRect().right > right + 1).length
+        })
+        expect(overflow).toBe(0)
+    })
+
+    test('the filters scroll on their own, apart from the list', async ({ page }) => {
+        await page.setViewportSize({
+            width: 1280,
+            height: 600,
+        })
+        await page.goto('/vacancies')
+        const panel = page.getByRole('complementary', {
+            name: en.vacancies.filters.label,
+        })
+        await expect(panel.getByRole('button').first()).toBeVisible()
+        const scroll = await panel.evaluate(aside => {
+            const pageBefore = window.scrollY
+            aside.scrollTop = aside.scrollHeight
+            return {
+                taller: aside.scrollHeight > aside.clientHeight,
+                scrolled: aside.scrollTop > 0,
+                pageStill: window.scrollY === pageBefore,
+                fitsUnderHeader: aside.getBoundingClientRect().height <= window.innerHeight - 96,
+            }
+        })
+        expect(scroll).toEqual({
+            taller: true,
+            scrolled: true,
+            pageStill: true,
+            fitsUnderHeader: true,
+        })
+    })
+
     test('a facet filters at once and stays in the address; Back undoes it', async ({ page }) => {
         await page.goto('/vacancies')
         await facet(page, 'Backend').click()
