@@ -123,9 +123,17 @@ test.describe('the applications', () => {
         await expect(rows(page)).toHaveCount(1)
         await expect(rows(page).first()).toContainText('Harbor & Pine')
         await page.goto('/pool')
-        await page.getByLabel(p.sort.label).selectOption('newest')
+        // Picked until the page has come alive: the rows are rendered on the server, so a sort chosen
+        // before the client router is up changes only the address and leaves the rows in queue order.
+        const sort = page.getByLabel(p.sort.label)
+        await expect(async () => {
+            await sort.selectOption('queue')
+            await sort.selectOption('newest')
+            await expect(rows(page).first()).toContainText('(reposted)', {
+                timeout: 1000,
+            })
+        }).toPass()
         await expect(page).toHaveURL(/sort=newest/)
-        await expect(rows(page).first()).toContainText('(reposted)')
     })
 
     test('changes the status of the rows chosen', async ({ page }) => {
