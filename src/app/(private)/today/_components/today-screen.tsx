@@ -107,9 +107,9 @@ export function TodayScreen() {
                     <FollowUps view={view} />
                 </div>
                 <aside className="grid min-w-0 content-start gap-10">
+                    <NeedsText count={view.needsText} />
                     <Interviews view={view} />
                     <Tasks view={view} />
-                    <NeedsText count={view.needsText} />
                 </aside>
             </div>
         </div>

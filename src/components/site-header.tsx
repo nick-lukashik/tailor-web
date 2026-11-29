@@ -10,8 +10,12 @@ import { type Account } from '@/lib/session/session'
 import { cn } from '@/lib/utils'
 import { LocaleSwitch } from './locale-switch'
 
-/** The screens of Tailor, in the order of a day: today, the applications, the base, the profile. */
+/** The screens of Tailor: the base first, then the day, the applications and the profile. */
 const links = [
+    {
+        href: '/vacancies',
+        label: 'vacancies',
+    },
     {
         href: '/today',
         label: 'today',
@@ -19,10 +23,6 @@ const links = [
     {
         href: '/pool',
         label: 'pool',
-    },
-    {
-        href: '/vacancies',
-        label: 'vacancies',
     },
     {
         href: '/profile',
