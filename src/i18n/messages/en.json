@@ -1492,7 +1492,7 @@
         "checks": "{count, plural, one {# to check} other {# to check}}",
         "vacancyStates": {
             "ready": "In the base",
-            "waiting": "Waits for its vacancy",
+            "waiting": "Needs action",
             "same": "Repeats another"
         },
         "filters": {
@@ -1551,7 +1551,7 @@
             "failed": "Could not load the application.",
             "back": "All applications",
             "card": "The vacancy card",
-            "waiting": "The vacancy of this row is still being read or parsed; the match comes when it is in the base.",
+            "waiting": "This row has no vacancy yet: its link could not be read or parsed. Paste the vacancy's text in Applications → Needs text; the match comes once it is in the base.",
             "sameAs": "This row repeats <link>another application</link> for the same vacancy.",
             "unavailable": "The matches are not answering just now: the match may be missing.",
             "before": "Applied to this company before",

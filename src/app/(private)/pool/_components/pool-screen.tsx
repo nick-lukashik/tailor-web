@@ -836,7 +836,7 @@ function PoolRow({ row, ticked, onTick }: { row: PoolItem; ticked: boolean; onTi
                     {row.sameAs && <Badge variant="secondary">{t('vacancyStates.same')}</Badge>}
                     {/* A CV being made says its stage; the readiness below says what is ready to send. */}
                     {row.cv && (!row.readiness || cvMoving(row.cv)) && <CvState cv={row.cv} />}
-                    {!row.vacancyId && !row.sameAs && <Badge variant="info">{t('vacancyStates.waiting')}</Badge>}
+                    {!row.vacancyId && !row.sameAs && <Badge variant="warn">{t('vacancyStates.waiting')}</Badge>}
                 </div>
                 {row.readiness && (
                     <ReadinessBadges
