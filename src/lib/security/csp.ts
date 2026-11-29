@@ -105,8 +105,9 @@ export function buildCsp({
             "'self'",
             'blob:',
         ],
+        // Only this origin may be framed: the PDF of a CV in its preview (`/api/pool/…/file?inline=1`).
         'frame-src': [
-            "'none'",
+            "'self'",
         ],
         'object-src': [
             "'none'",

@@ -37,6 +37,10 @@ const noop = () => () => {}
 
 /** The section lives in the address (`?section=cases`): a reload, Back and a shared link keep it. */
 const SECTION_PARAM = 'section'
+/** One case by its id (`?section=cases&case=c1`): a match links to the cases that cover a requirement. */
+export const CASE_PARAM = 'case'
+/** A field asked for by the address (a missing fact of a pack): `?field=applicationFacts.salary`. */
+export const FIELD_PARAM = 'field'
 function sectionInAddress(): Section {
     const value = new URLSearchParams(window.location.search).get(SECTION_PARAM)
     return isSection(value) ? value : 'person'
@@ -151,6 +155,30 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
         return () => window.removeEventListener('popstate', follow)
     }, [])
 
+    // A case or a field asked for by the address (a link from a match or a pack): opened and
+    // brought into view once.
+    const openCaseInAddress = useEffectEvent(() => {
+        const params = new URLSearchParams(window.location.search)
+        const caseId = params.get(CASE_PARAM)
+        const field = params.get(FIELD_PARAM)
+        if (caseId) {
+            const index = draft.cases.findIndex(item => item.id === caseId)
+            if (index < 0) return
+            writeSection('cases', 'replace')
+            dispatch({
+                type: 'reveal',
+                path: `cases.${index}.title`,
+            })
+        } else if (field && /^[A-Za-z][\w.]*$/.test(field) && isSection(field.split('.')[0] ?? '')) {
+            writeSection(field.split('.')[0] as Section, 'replace')
+            dispatch({
+                type: 'reveal',
+                path: field,
+            })
+        }
+    })
+    useEffect(() => openCaseInAddress(), [])
+
     // A field asked for (the first refused one, or one picked from the list of problems):
     // its section and the items around it are open by now.
     const focus = state.focus
@@ -167,9 +195,11 @@ function ProfileEditor({ initial }: { initial: Profile | null }) {
         element?.scrollIntoView({
             block: 'center',
         })
+        // `focusVisible`: a button reached from a link shows its ring too, not only a text field.
         element?.focus({
             preventScroll: true,
-        })
+            focusVisible: true,
+        } as FocusOptions)
     }, [
         focus,
     ])

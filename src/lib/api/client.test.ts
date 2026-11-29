@@ -217,6 +217,36 @@ describe('createApiClient', () => {
             code: 'INTERNAL',
         })
     })
+    it('returns a plain-text answer as it is when asked, and still maps its errors', async () => {
+        const { api, fetch } = clientWith(
+            new Response('Alex Example\nSenior Engineer\n', {
+                status: 200,
+                headers: {
+                    'content-type': 'text/plain; charset=utf-8',
+                },
+            }),
+        )
+        await expect(
+            api.request<string>('/cv/text', {
+                as: 'text',
+            }),
+        ).resolves.toBe('Alex Example\nSenior Engineer\n')
+        expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).get('accept')).toBe('text/plain, application/json')
+        const failing = clientWith(
+            json(404, {
+                code: 'NOT_FOUND',
+                message: 'No such CV',
+            }),
+        )
+        await expect(
+            failing.api.request<string>('/cv/text', {
+                as: 'text',
+            }),
+        ).rejects.toMatchObject({
+            status: 404,
+            code: 'NOT_FOUND',
+        })
+    })
 })
 
 describe('fieldOf', () => {

@@ -55,6 +55,9 @@ Partial Prefetching skills do not fit this project (nonce CSP, see below).
     of the kit's dialogs adds a `<style>` too; it takes the page's nonce through `get-nonce` (`src/app/providers.tsx`).
   - `connect-src` is same-origin: browser code may only call `/api/*`. With `GTM_ID` set it also allows Google's
     hosts, for Tag Manager and Google Analytics only (`ANALYTICS_HOSTS` in `src/lib/security/csp.ts`).
+  - `frame-src 'self'` and `object-src 'none'`: the CV preview is a frame of this site's own `/api` route (the PDF
+    made `inline`), the one response that may be framed (`X-Frame-Options: SAMEORIGIN`, `CV_PREVIEW_SOURCE` in
+    `src/lib/security/headers.ts`); every other response says `DENY`.
   - The CSP header belongs only in the proxy. The static security headers stay in `next.config.ts` `headers()`.
 - Data path: browser → `/api/*` Route Handler → `tailor-api-gateway` at `API_URL` (its routes are under
   `/api/v1`, `UPSTREAM_PREFIX`). Never expose `API_URL` or call the

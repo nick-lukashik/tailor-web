@@ -10,8 +10,16 @@ import { type Account } from '@/lib/session/session'
 import { cn } from '@/lib/utils'
 import { LocaleSwitch } from './locale-switch'
 
-/** The screens of Tailor; the next ones (applications) join this list as they are built. */
+/** The screens of Tailor, in the order of a day: today, the applications, the base, the profile. */
 const links = [
+    {
+        href: '/today',
+        label: 'today',
+    },
+    {
+        href: '/pool',
+        label: 'pool',
+    },
     {
         href: '/vacancies',
         label: 'vacancies',
@@ -47,7 +55,7 @@ export function SiteHeader({
         <header className="sticky top-0 z-30 border-b border-foreground bg-background">
             <div className="wrap flex min-h-16 flex-wrap items-center gap-x-6 gap-y-1 py-2 sm:gap-x-9">
                 <Link
-                    href="/profile"
+                    href="/today"
                     className="flex items-baseline gap-3"
                 >
                     <Monogram className="text-3xl" />
@@ -55,7 +63,7 @@ export function SiteHeader({
                 </Link>
                 <nav
                     aria-label={t('label')}
-                    className="flex items-center gap-3"
+                    className="flex flex-wrap items-center gap-x-0.5 sm:gap-x-3"
                 >
                     {links.map(link => (
                         <Link
@@ -64,7 +72,7 @@ export function SiteHeader({
                             aria-current={isCurrent(link.href) ? 'page' : undefined}
                             className={cn(
                                 quiet,
-                                'text-[0.8125rem] aria-[current=page]:font-bold aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8',
+                                'px-1.5 text-xs sm:px-2 sm:text-[0.8125rem] aria-[current=page]:font-bold aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8',
                             )}
                         >
                             {t(link.label)}
@@ -86,7 +94,10 @@ export function SiteHeader({
                                 }
                             >
                                 <LiveDot />
-                                {account.name ?? account.email ?? t('account')}
+                                {/* One row on a wide screen: a long address is cut, its full text is the title. */}
+                                <span className="max-w-[14rem] truncate">
+                                    {account.name ?? account.email ?? t('account')}
+                                </span>
                             </a>
                             <form
                                 action="/auth/sign-out"

@@ -22,7 +22,7 @@ type Requirement = {
 }
 
 type Document = {
-    formatVersion: 1
+    formatVersion: 3
     promptVersion: number
     kind: 'general' | 'specific'
     kindReason: string
@@ -48,8 +48,11 @@ type Document = {
     requirementItems: Requirement[]
     skills: {
         name: string
+        canonical: string
         required: boolean
         kind: 'technology' | 'keyword'
+        /** The label shared by skills of which any one will do ("database" for PostgreSQL or MySQL). */
+        oneOf: string | null
     }[]
     requirements: string[]
     responsibilities: string[]
@@ -99,6 +102,13 @@ type Vacancy = {
     versions: Version[]
     rawText: string
     reader: string | null
+    /** A parse started by "Parse again": queued, running after one read of its item, done after two. */
+    reparse: {
+        id: string
+        attempt: number
+        reads: number
+        createdAt: string
+    } | null
     applyForm: {
         source: 'greenhouse' | 'lever' | 'ashby' | 'workable' | 'page'
         url: string | null
@@ -136,12 +146,23 @@ type Run = {
     sourceId: string
     startedBy: string | null
     createdAt: string
+    skipped: number
     items: Item[]
+    /** The pool's seed made it (as the queue import does), not the person's add form: not among their runs. */
+    unlisted?: boolean
 }
 
 export type Reply = {
     status: number
     body?: unknown
+    /** Plain text instead of JSON (a CV as text). */
+    text?: string
+    /** A file instead of JSON (a CV's PDF). */
+    file?: {
+        type: string
+        disposition: string
+        bytes: Buffer
+    }
 }
 
 const SOURCE_ID = '00000000-0000-7000-8000-00000000a001'
@@ -176,7 +197,54 @@ function requirement(
     }
 }
 
-function documentOf(input: Partial<Document> & Pick<Document, 'title' | 'company' | 'role'>): Document {
+/** A skill as a seed writes it: the catalog's spelling and the any-one label are filled in. */
+type SkillInput = Omit<Document['skills'][number], 'canonical' | 'oneOf'> & {
+    canonical?: string
+    oneOf?: string | null
+}
+
+/** The catalog's spelling of a few names a posting may write its own way (D-140: the card shows the posting's). */
+const CANONICAL: Record<string, string> = {
+    Postgres: 'PostgreSQL',
+    Node: 'Node.js',
+    K8s: 'Kubernetes',
+}
+
+const defaultSkills = (primaryTech: string): SkillInput[] => [
+    {
+        name: primaryTech,
+        canonical: '',
+        required: true,
+        kind: 'technology',
+    },
+    {
+        name: 'Postgres',
+        canonical: '',
+        required: false,
+        kind: 'technology',
+        oneOf: 'database',
+    },
+    {
+        name: 'MySQL',
+        canonical: '',
+        required: false,
+        kind: 'technology',
+        oneOf: 'database',
+    },
+    {
+        name: 'System design',
+        canonical: '',
+        required: true,
+        kind: 'keyword',
+    },
+]
+
+function documentOf(
+    input: Partial<Omit<Document, 'skills'>> &
+        Pick<Document, 'title' | 'company' | 'role'> & {
+            skills?: SkillInput[]
+        },
+): Document {
     const requirementItems = input.requirementItems ?? [
         requirement(
             1,
@@ -206,7 +274,7 @@ function documentOf(input: Partial<Document> & Pick<Document, 'title' | 'company
         ),
     ]
     return {
-        formatVersion: 1,
+        formatVersion: 3,
         promptVersion: 2,
         kind: 'specific',
         kindReason: 'The posting names one role with concrete requirements.',
@@ -223,23 +291,6 @@ function documentOf(input: Partial<Document> & Pick<Document, 'title' | 'company
         ],
         employmentType: 'full-time',
         salary: null,
-        skills: [
-            {
-                name: input.primaryTech ?? 'TypeScript',
-                required: true,
-                kind: 'technology',
-            },
-            {
-                name: 'PostgreSQL',
-                required: false,
-                kind: 'technology',
-            },
-            {
-                name: 'System design',
-                required: true,
-                kind: 'keyword',
-            },
-        ],
         requirements: requirementItems.filter(item => item.importance === 'must').map(item => item.text),
         responsibilities: requirementItems.filter(item => item.importance === 'responsibility').map(item => item.text),
         niceToHave: requirementItems.filter(item => item.importance === 'preferred').map(item => item.text),
@@ -253,6 +304,11 @@ function documentOf(input: Partial<Document> & Pick<Document, 'title' | 'company
         aiRequirements: false,
         ...input,
         requirementItems,
+        skills: (input.skills ?? defaultSkills(input.primaryTech ?? 'TypeScript')).map(skill => ({
+            ...skill,
+            canonical: skill.canonical || (CANONICAL[skill.name] ?? skill.name),
+            oneOf: skill.oneOf ?? null,
+        })),
     }
 }
 
@@ -353,6 +409,7 @@ function addVacancy(input: {
             ].join('\n'),
         reader: input.reader ?? (input.url ? 'page' : 'text'),
         applyForm: input.applyForm ?? null,
+        reparse: null,
     }
     vacancies = [
         vacancy,
@@ -501,9 +558,33 @@ export function resetVacancies() {
                     required: true,
                 },
                 {
+                    key: 'last_name',
+                    label: 'Last name',
+                    type: 'text',
+                    required: true,
+                },
+                {
+                    key: 'email',
+                    label: 'Email',
+                    type: 'text',
+                    required: true,
+                },
+                {
                     key: 'resume',
                     label: 'Resume',
                     type: 'file',
+                    required: true,
+                },
+                {
+                    key: 'cover_letter',
+                    label: 'Cover letter',
+                    type: 'file',
+                    required: false,
+                },
+                {
+                    key: 'question_salary',
+                    label: 'What are your salary expectations?',
+                    type: 'text',
                     required: true,
                 },
                 {
@@ -517,10 +598,46 @@ export function resetVacancies() {
                     ],
                 },
                 {
+                    key: 'question_sponsorship',
+                    label: 'Will you now or in the future require sponsorship?',
+                    type: 'boolean',
+                    required: true,
+                    options: [
+                        'Yes',
+                        'No',
+                    ],
+                },
+                {
                     key: 'question_why',
                     label: 'Why Northwind?',
                     type: 'textarea',
                     required: false,
+                },
+                {
+                    key: 'question_source',
+                    label: 'How did you hear about this job?',
+                    type: 'text',
+                    required: false,
+                },
+                {
+                    key: 'question_privacy',
+                    label: 'I have read the candidate privacy notice.',
+                    type: 'select',
+                    required: true,
+                    options: [
+                        'Yes',
+                    ],
+                },
+                {
+                    key: 'question_gender',
+                    label: 'Gender',
+                    type: 'select',
+                    required: false,
+                    options: [
+                        'Male',
+                        'Female',
+                        'Decline to self-identify',
+                    ],
                 },
             ],
         },
@@ -755,6 +872,7 @@ function listReply(query: Query): Reply {
         status: 200,
         body: {
             items: page.map(summaryOf),
+            total: found.length,
             nextCursor: next,
         },
     }
@@ -773,14 +891,22 @@ function count(values: string[]) {
         .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
 }
 
-function facets(): Reply {
-    const open = vacancies.filter(vacancy => vacancy.state === 'open').map(summaryOf)
+/** The query without one filter: a facet counts among what the other filters select. */
+function without(query: Query, key: string): Query {
+    const next = new URLSearchParams(query)
+    next.delete(key)
+    return next
+}
+
+function facets(query: Query): Reply {
+    const among = (key: string) => vacancies.filter(vacancy => matches(vacancy, without(query, key))).map(summaryOf)
     return {
         status: 200,
         body: {
-            roles: count(open.map(row => row.role)),
+            kind: count(among('kind').map(row => row.kind)),
+            roles: count(among('role').map(row => row.role)),
             primaryTech: count(
-                open.flatMap(row =>
+                among('primaryTech').flatMap(row =>
                     row.primaryTech
                         ? [
                               row.primaryTech,
@@ -788,9 +914,19 @@ function facets(): Reply {
                         : [],
                 ),
             ),
-            tags: count(open.flatMap(row => row.tags)),
-            remote: count(open.map(row => row.remote)),
-            total: open.length,
+            tags: count(among('tags').flatMap(row => row.tags)),
+            remote: count(among('remote').map(row => row.remote)),
+            location: count(
+                among('location').flatMap(row =>
+                    row.location
+                        ? [
+                              row.location,
+                          ]
+                        : [],
+                ),
+            ),
+            aiRequirements: count(among('aiRequirements').map(row => String(row.aiRequirements))),
+            total: vacancies.filter(vacancy => matches(vacancy, query)).length,
         },
     }
 }
@@ -880,20 +1016,17 @@ function itemView(item: Item) {
     }
 }
 
-const progress = (run: Run, skipped?: number) => ({
+const progress = (run: Run) => ({
     run: {
         id: run.id,
         sourceId: run.sourceId,
         startedBy: run.startedBy,
         items: run.items.length,
+        skipped: run.skipped,
         createdAt: run.createdAt,
     },
     items: run.items.map(itemView),
-    ...(skipped === undefined
-        ? {}
-        : {
-              skipped,
-          }),
+    skipped: run.skipped,
     unavailable: [],
 })
 
@@ -981,12 +1114,14 @@ function startRun(
         url?: string
         text?: string
     }[],
+    skipped = 0,
 ): Run {
     const run: Run = {
         id: randomUUID(),
         sourceId: SOURCE_ID,
         startedBy: null,
         createdAt: now(),
+        skipped,
         items: entries.map((entry, position) => {
             const text = (entry.text ?? '').trim()
             return {
@@ -1088,6 +1223,82 @@ function entriesOf(body: unknown):
     return entries
 }
 
+const parseView = (vacancy: Vacancy, reparse: NonNullable<Vacancy['reparse']>) => {
+    const current = vacancy.versions.at(-1) as Version
+    const status = reparse.reads === 0 ? 'queued' : reparse.reads === 1 ? 'running' : 'succeeded'
+    return {
+        id: reparse.id,
+        rawId: current.rawId,
+        rawRevision: current.rawRevision,
+        attempt: reparse.attempt,
+        status,
+        failureCode: null,
+        formatVersion: current.formatVersion,
+        promptVersion: current.promptVersion,
+        model: MODEL,
+        effort: 'low',
+        reusedFrom: null,
+        requirements: status === 'succeeded' ? current.document.requirementItems.length : null,
+        quotesNotFound: status === 'succeeded' ? current.quoteCheck.dropped.length : null,
+        createdAt: reparse.createdAt,
+        finishedAt: status === 'succeeded' ? now() : null,
+    }
+}
+
+/**
+ * The raw item a seeded vacancy was parsed from: read after "Parse again", it moves the parse on
+ * (queued, running, done); when done the vacancy gets a new version from it.
+ */
+function vacancyItem(rawId: string) {
+    const vacancy = vacancies.find(entry => entry.versions.some(version => version.rawId === rawId))
+    if (!vacancy) return null
+    const current = vacancy.versions.at(-1) as Version
+    const reparse = vacancy.reparse
+    if (reparse && reparse.reads < 2) {
+        reparse.reads += 1
+        if (reparse.reads === 2) {
+            vacancy.versions.push({
+                ...current,
+                version: current.version + 1,
+                parseId: reparse.id,
+                promptVersion: current.promptVersion + 1,
+                createdAt: now(),
+                document: {
+                    ...current.document,
+                    promptVersion: current.promptVersion + 1,
+                },
+            })
+            vacancy.updatedAt = now()
+        }
+    }
+    const parse = reparse ? parseView(vacancy, reparse) : null
+    const latest = vacancy.versions.at(-1) as Version
+    return {
+        rawId,
+        position: 0,
+        input: vacancy.reader === 'text' ? 'text' : 'link',
+        url: vacancy.url,
+        stage: parse && parse.status !== 'succeeded' ? 'fetched' : 'in_catalog',
+        reason: null,
+        reader: vacancy.reader,
+        textLength: vacancy.rawText.length,
+        parse: {
+            id: parse?.id ?? latest.parseId,
+            status: parse?.status ?? 'succeeded',
+            attempt: parse?.attempt ?? 1,
+            requirements: latest.document.requirementItems.length,
+            quotesNotFound: latest.quoteCheck.dropped.length,
+        },
+        vacancy: {
+            id: vacancy.id,
+            title: latest.document.title,
+            company: latest.document.company,
+            similarTo: vacancy.duplicateOf,
+        },
+        updatedAt: vacancy.updatedAt,
+    }
+}
+
 function findItem(rawId: string) {
     for (const run of runs) {
         const item = run.items.find(entry => entry.rawId === rawId)
@@ -1143,20 +1354,29 @@ export function handleVacancies(method: string, path: string, query: Query, body
         if (entries.length === 0) return fail(400, 'VALIDATION_FAILED', 'The file has no vacancy with a link or a text')
         return {
             status: 201,
-            body: progress(startRun(entries), list.length - entries.length),
+            body: progress(startRun(entries, list.length - entries.length)),
         }
     }
     if (method === 'GET' && path === '/vacancies/intake') {
         return {
             status: 200,
             body: {
-                items: runs.map(run => progress(run).run),
+                items: runs.filter(run => !run.unlisted).map(run => progress(run).run),
             },
         }
     }
     const itemPath = /^\/vacancies\/intake\/items\/([^/]+)(\/text|\/retry)?$/.exec(path)
     if (itemPath) {
-        const item = findItem(decodeURIComponent(itemPath[1] ?? ''))
+        const rawId = decodeURIComponent(itemPath[1] ?? '')
+        const item = findItem(rawId)
+        if (!item && method === 'GET' && !itemPath[2]) {
+            const seeded = vacancyItem(rawId)
+            if (seeded)
+                return {
+                    status: 200,
+                    body: seeded,
+                }
+        }
         if (!item) return fail(404, 'NOT_FOUND', 'Intake item not found')
         if (method === 'GET' && !itemPath[2])
             return {
@@ -1228,11 +1448,24 @@ export function handleVacancies(method: string, path: string, query: Query, body
         }
     }
     if (method === 'GET' && path === '/vacancies') return listReply(query)
-    if (method === 'GET' && path === '/vacancies/facets') return facets()
-    const vacancyPath = /^\/vacancies\/([^/]+)(?:\/(close|reopen)|\/versions\/(\d+))?$/.exec(path)
+    if (method === 'GET' && path === '/vacancies/facets') return facets(query)
+    const vacancyPath = /^\/vacancies\/([^/]+)(?:\/(close|reopen|reparse)|\/versions\/(\d+))?$/.exec(path)
     if (vacancyPath) {
         const vacancy = vacancies.find(entry => entry.id === decodeURIComponent(vacancyPath[1] ?? ''))
         if (!vacancy) return fail(404, 'NOT_FOUND', 'Vacancy not found')
+        if (method === 'POST' && vacancyPath[2] === 'reparse') {
+            if (vacancy.reparse && vacancy.reparse.reads < 2) return fail(409, 'CONFLICT', 'A parse is under way')
+            vacancy.reparse = {
+                id: randomUUID(),
+                attempt: (vacancy.reparse?.attempt ?? 1) + 1,
+                reads: 0,
+                createdAt: now(),
+            }
+            return {
+                status: 202,
+                body: parseView(vacancy, vacancy.reparse),
+            }
+        }
         if (method === 'GET' && vacancyPath[3]) {
             const version = vacancy.versions.find(entry => entry.version === Number(vacancyPath[3]))
             if (!version) return fail(404, 'NOT_FOUND', 'Vacancy version not found')
@@ -1286,3 +1519,75 @@ export function addMany(count: number) {
 
 export const seededVacancy = (company: string) =>
     vacancies.find(vacancy => (vacancy.versions.at(-1) as Version).document.company === company)?.id ?? null
+
+/** What the pool keeps of a vacancy (tailor-api-tracker's copy), with its requirements for a match. */
+export function vacancyForPool(id: string) {
+    const vacancy = vacancies.find(entry => entry.id === id)
+    if (!vacancy) return null
+    const row = summaryOf(vacancy)
+    return {
+        summary: {
+            id: row.id,
+            version: row.version,
+            state: row.state,
+            url: row.url,
+            title: row.title,
+            company: row.company,
+            role: row.role,
+            primaryTech: row.primaryTech,
+            remote: row.remote,
+            location: row.location,
+            aiRequirements: row.aiRequirements,
+            technologies: row.technologies,
+            duplicateOf: row.duplicateOf,
+        },
+        requirements: (vacancy.versions.at(-1) as Version).document.requirementItems,
+    }
+}
+
+/** The vacancy of the base read from a link, if any. */
+export const vacancyByUrl = (url: string) => vacancies.find(vacancy => vacancy.url === url)?.id ?? null
+
+/** The pool's seed: links that could not be read, waiting for the person's text (one run of them). */
+export function seedNeedsText(urls: string[]): string[] {
+    const run = startRun(
+        urls.map(url => ({
+            url,
+        })),
+    )
+    run.createdAt = new Date(Date.now() - 3 * 86_400_000).toISOString()
+    run.unlisted = true
+    for (const item of run.items) {
+        item.stage = 'needs_text'
+        item.reason = url403(item.url)
+    }
+    return run.items.map(item => item.rawId)
+}
+
+const url403 = (url: string | null) => (url?.includes('t.me') ? 'blocked' : 'http_403')
+
+/** `GET /pool/needs-text`: the sources' items that wait for a text, as the gateway's RawItem. */
+export function needsTextItems() {
+    return runs.flatMap(run =>
+        run.items
+            .filter(item => item.stage === 'needs_text')
+            .map(item => ({
+                id: item.rawId,
+                runId: run.id,
+                sourceId: run.sourceId,
+                addedBy: null,
+                position: item.position,
+                input: item.input,
+                url: item.url,
+                urlKey: item.url,
+                state: 'needs_text' as const,
+                reason: item.reason,
+                reader: item.reader,
+                revision: item.revision,
+                textLength: item.text.length,
+                textSha256: null,
+                createdAt: run.createdAt,
+                updatedAt: item.updatedAt,
+            })),
+    )
+}

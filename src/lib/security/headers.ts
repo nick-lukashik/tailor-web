@@ -24,6 +24,19 @@ const permissions = [
     'xr-spatial-tracking=()',
 ].join(', ')
 
+/**
+ * The one response this site lets itself frame: the PDF of a CV, inline, for its preview on the
+ * application page. Every other response says DENY.
+ */
+export const CV_PREVIEW_SOURCE = '/api/pool/:id/cvs/:cvId/file'
+export const previewHeaders = [
+    // No CSP on the PDF itself: the browser's PDF viewer is a plugin, which `object-src` would stop.
+    {
+        key: 'X-Frame-Options',
+        value: 'SAMEORIGIN',
+    },
+]
+
 export const securityHeaders = [
     // Browsers ignore HSTS over plain http, so it is safe on localhost too.
     {

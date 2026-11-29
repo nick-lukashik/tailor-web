@@ -4,10 +4,10 @@ import { en, expect, test } from './fixtures'
 const PURPOSE = /\bCV\b|résumé|resume|vacanc|cover letter|job|ваканс|резюме|работ/i
 
 test.describe('SEO and security', () => {
-    test('/ has nothing of its own: it leads to the profile', async ({ page, baseURL }) => {
+    test('/ has nothing of its own: it leads to the day', async ({ page, baseURL }) => {
         await page.goto('/')
-        await expect(page).toHaveURL(`${baseURL}/profile`)
-        const self = new RegExp(`^${baseURL}/profile$`)
+        await expect(page).toHaveURL(`${baseURL}/today`)
+        const self = new RegExp(`^${baseURL}/today$`)
         await expect(page.locator('link[rel="canonical"]').first()).toHaveAttribute('href', self)
         await expect(page.locator('meta[property="og:url"]').first()).toHaveAttribute('content', self)
         await expect(page.locator('link[rel="alternate"][hreflang="x-default"]').first()).toHaveAttribute('href', self)

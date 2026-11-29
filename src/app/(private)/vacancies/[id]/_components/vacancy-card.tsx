@@ -14,7 +14,9 @@ import { type VacancyDocument, type VacancySkill, type VacancyView } from '@/lib
 import { vacanciesApi, vacancyKeys, vacancyQueries } from '@/lib/api/vacancies'
 import { cn } from '@/lib/utils'
 import { shortLink } from '@/lib/vacancies/intake'
+import { AddToPool } from '../../_components/add-to-pool'
 import { usePlace, VacancyBadges } from '../../_components/vacancy-facts'
+import { Reparse } from './reparse'
 import { RequirementsTable } from './requirements-table'
 
 const VERSION_PARAM = 'version'
@@ -69,6 +71,19 @@ function Skills({ skills }: { skills: VacancySkill[] }) {
         'technology',
         'keyword',
     ] as const
+    // Skills of which any one will do share a label ("database": PostgreSQL or MySQL).
+    const anyOf = [
+        ...Map.groupBy(
+            skills.filter(skill => skill.oneOf),
+            skill => skill.oneOf as string,
+        ),
+    ].map(
+        ([label, list]) =>
+            [
+                label,
+                list.map(skill => skill.name),
+            ] as const,
+    )
     return (
         <div className="grid gap-4 sm:grid-cols-2">
             {groups.map(kind => {
@@ -114,6 +129,18 @@ function Skills({ skills }: { skills: VacancySkill[] }) {
                     </div>
                 )
             })}
+            {anyOf.length > 0 && (
+                <ul className="grid gap-1 text-xs text-soft sm:col-span-2">
+                    {anyOf.map(([label, names]) => (
+                        <li key={label}>
+                            {t('anyOf', {
+                                label,
+                                names: names.join(' / '),
+                            })}
+                        </li>
+                    ))}
+                </ul>
+            )}
             <p className="text-xs text-muted-foreground sm:col-span-2">{t('legend')}</p>
         </div>
     )
@@ -194,7 +221,7 @@ export function VacancyCard({ id }: { id: string }) {
                 queryKey: vacancyKeys.lists(),
             })
             void queryClient.invalidateQueries({
-                queryKey: vacancyKeys.facets(),
+                queryKey: vacancyKeys.facetsAll(),
             })
             toast.success(close ? t('card.closed') : t('card.reopened'))
         },
@@ -285,7 +312,15 @@ export function VacancyCard({ id }: { id: string }) {
                         }}
                         inverted
                     />
-                    {place(document) && <Badge variant="outline">{place(document)}</Badge>}
+                    {place(document) && (
+                        <Badge
+                            // A long place wraps on a phone.
+                            variant="outline"
+                            className="h-auto min-h-6 shrink whitespace-normal"
+                        >
+                            {place(document)}
+                        </Badge>
+                    )}
                     {document.salary && <Salary salary={document.salary} />}
                     {document.seniority && <Badge variant="outline">{document.seniority}</Badge>}
                     {document.employmentType && (
@@ -319,6 +354,11 @@ export function VacancyCard({ id }: { id: string }) {
                             </a>
                         </Button>
                     )}
+                    <AddToPool
+                        vacancyId={vacancy.id}
+                        name={title}
+                    />
+                    <Reparse id={vacancy.id} />
                     <Button
                         type="button"
                         variant={closed ? 'default' : 'ghost'}

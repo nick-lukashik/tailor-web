@@ -48,3 +48,14 @@ select optgroup {
     background: var(--background);
     color: var(--foreground);
 }
+
+/*
+ * The kit's controls (and ours, written the same way) pair `outline-none` with
+ * `focus-visible:outline-2`. In Tailwind 4 `outline-none` is `outline-style: none`
+ * and `outline-2` keeps whatever style is set, so a focused button showed no ring.
+ * A focused element takes a solid outline style; only the `outline-*` utilities read it.
+ * Unlayered, so it wins over the utilities layer.
+ */
+:focus-visible {
+    --tw-outline-style: solid;
+}

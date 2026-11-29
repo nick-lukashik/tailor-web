@@ -120,8 +120,14 @@ export const mockApi = {
             }
         ).id
     },
-    /** The base and the intake runs are empty. */
+    /** The base, the intake runs and the pool are empty. */
     clearVacancies: () => hook('/__mock/vacancies/clear'),
+    /** The pool is empty. */
+    clearPool: () => hook('/__mock/pool/clear'),
+    /** The next CV version fails (`fit_failed`). */
+    failNextCv: () => hook('/__mock/cv/fail'),
+    /** Northwind's interviews are over and it has been quiet for three weeks: a "no answer?" item. */
+    quietNorthwind: () => hook('/__mock/agenda/quiet'),
     /** `count` more open vacancies, for paging. */
     manyVacancies: (count: number) =>
         hook('/__mock/vacancies/many', {

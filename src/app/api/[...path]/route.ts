@@ -3,6 +3,7 @@ import { UPSTREAM_PREFIX } from '@/lib/api/client'
 import { type ApiErrorBody } from '@/lib/api/errors'
 import { serverEnv } from '@/lib/env/server'
 import { BodyTooLargeError, declaredLength, discardBody, MAX_BODY_BYTES, readBody } from '@/lib/http/body-limit'
+import { inline } from '@/lib/http/disposition'
 import { proxiedRequestHeaders } from '@/lib/http/forwarded-headers'
 import { logger } from '@/lib/logger'
 import { REQUEST_ID_HEADER, requestIdFrom } from '@/lib/request-id'
@@ -25,7 +26,7 @@ import {
  * rather than a rewrite because API_URL is read at runtime (rewrites are
  * fixed at build time), and so every call carries the request id, the
  * service contract's limits (1 MiB body, 10 s to read it, 10 s for the
- * API; longer for the PDF the backend builds, `RENDER_ROUTES`), an access
+ * API; longer for the PDF the backend builds and the queue import, `SLOW_ROUTES`), an access
  * log line and a contract error when the API is down.
  *
  * Identity (docs/auth.md): the person's access token from the session cookie
@@ -99,11 +100,18 @@ const UPSTREAM_ROUTES = new Set([
     'me',
     'profile',
     'vacancies',
+    'pool',
 ])
 
-/** GETs that wait for tailor-tex (a PDF build, up to 68 s at the gateway): API_RENDER_TIMEOUT_MS. */
-const RENDER_ROUTES = new Set([
-    '/api/profile/cv.pdf',
+/**
+ * Calls the gateway gives more than 10 s, by method and path: API_RENDER_TIMEOUT_MS. The master
+ * CV waits for tailor-tex (up to 68 s at the gateway); the queue import sends a sheet's links to
+ * intake and every row into the pool (30 s at the gateway); so does the import of the other sheets.
+ */
+const SLOW_ROUTES = new Set([
+    'GET /api/profile/cv.pdf',
+    'POST /api/pool/import',
+    'POST /api/pool/import/sheets',
 ])
 
 const RESPONSE_HEADERS = [
@@ -132,9 +140,9 @@ function errorResponse(status: number, body: ApiErrorBody) {
 async function forward(request: NextRequest, { params }: RouteContext<'/api/[...path]'>) {
     // Both budgets start with the request: a slow body cannot borrow from the API's time.
     const bodyDeadline = AbortSignal.timeout(serverEnv.API_BODY_TIMEOUT_MS)
-    const render = request.method === 'GET' && RENDER_ROUTES.has(request.nextUrl.pathname)
+    const slow = SLOW_ROUTES.has(`${request.method} ${request.nextUrl.pathname}`)
     const upstreamDeadline = AbortSignal.timeout(
-        render ? serverEnv.API_RENDER_TIMEOUT_MS : serverEnv.API_REQUEST_TIMEOUT_MS,
+        slow ? serverEnv.API_RENDER_TIMEOUT_MS : serverEnv.API_REQUEST_TIMEOUT_MS,
     )
     const started = performance.now()
     const requestId = requestIdFrom(request.headers.get(REQUEST_ID_HEADER))
@@ -196,7 +204,12 @@ async function forward(request: NextRequest, { params }: RouteContext<'/api/[...
         }
     }
 
-    const target = `${serverEnv.API_URL}${UPSTREAM_PREFIX}/${path.map(encodeURIComponent).join('/')}${request.nextUrl.search}`
+    // `?inline=1` on a CV's PDF is this site's own word (its preview frame), not the API's.
+    const preview = isCvFile(path) && request.nextUrl.searchParams.get('inline') === '1'
+    const search = new URLSearchParams(request.nextUrl.searchParams)
+    if (preview) search.delete('inline')
+    const query = search.toString()
+    const target = `${serverEnv.API_URL}${UPSTREAM_PREFIX}/${path.map(encodeURIComponent).join('/')}${query ? `?${query}` : ''}`
     const upstreamHeaders = proxiedRequestHeaders(request.headers, requestId)
     if (identity.session) upstreamHeaders.set('authorization', `Bearer ${identity.session.accessToken}`)
     let upstream: Response
@@ -261,6 +274,8 @@ async function forward(request: NextRequest, { params }: RouteContext<'/api/[...
         if (value) responseHeaders.set(name, value)
     }
     if (!responseHeaders.has('cache-control')) responseHeaders.set('cache-control', 'no-store')
+    if (preview && upstream.ok)
+        responseHeaders.set('content-disposition', inline(responseHeaders.get('content-disposition')))
     return withCookie(
         new Response(upstream.body, {
             status: upstream.status,
@@ -269,6 +284,9 @@ async function forward(request: NextRequest, { params }: RouteContext<'/api/[...
         identity,
     )
 }
+
+/** `pool/<id>/cvs/<cvId>/file`: the PDF of a CV version. */
+const isCvFile = (path: string[]) => path.length === 5 && path[0] === 'pool' && path[2] === 'cvs' && path[4] === 'file'
 
 /** The refreshed (or dropped) session cookie on the answer; the API's own cookies never pass. */
 function withCookie(response: Response, identity: Identity) {

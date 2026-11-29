@@ -10,11 +10,13 @@
         "label": "Main",
         "language": "Language",
         "vacancies": "Vacancies",
+        "pool": "Applications",
         "profile": "Profile",
         "account": "Account",
         "signOut": "Sign out",
         "signedInAs": "Signed in as {name}",
-        "menu": "Menu"
+        "menu": "Menu",
+        "today": "Today"
     },
     "footer": {
         "version": "Version {version}",
@@ -1003,7 +1005,6 @@
         },
         "heading": "Vacancies",
         "lead": "Every vacancy you add is read, parsed and kept here.",
-        "total": "{count, plural, one {# open vacancy in the base} other {# open vacancies in the base}}",
         "quickAdd": {
             "label": "A link or the text of a vacancy",
             "placeholder": "A link or the text of a vacancy…",
@@ -1096,6 +1097,7 @@
             "primaryTech": "Main technology",
             "tags": "Tags · all of them",
             "location": "Location",
+            "locations": "Frequent locations",
             "locationPlaceholder": "A city or a country…",
             "kind": "Kind",
             "any": "Any",
@@ -1110,7 +1112,7 @@
             "fewer": "Show fewer"
         },
         "list": {
-            "shown": "{more, select, yes {{count} shown, more below} other {{count, plural, one {# vacancy} other {# vacancies}}}}",
+            "shown": "{shown, number} of {total, plural, one {# vacancy} other {# vacancies}}",
             "loading": "Loading vacancies…",
             "failed": "Could not load the vacancies.",
             "retry": "Try again",
@@ -1245,7 +1247,8 @@
                 "canonical": "Usually written {name}",
                 "required": "required",
                 "optional": "a plus",
-                "legend": "Filled: required. Outlined: a plus."
+                "legend": "Filled: required. Outlined: a plus.",
+                "anyOf": "Any one of ({label}): {names}"
             },
             "salaryFrom": "from {amount}",
             "salaryUpTo": "up to {amount}",
@@ -1328,7 +1331,993 @@
                     "link": "Link",
                     "other": "Other"
                 }
+            },
+            "reparse": {
+                "button": "Parse again",
+                "status": {
+                    "queued": "A new parse is queued…",
+                    "running": "Parsing again…",
+                    "succeeded": "Parsed.",
+                    "failed": "The parse failed."
+                },
+                "done": "Parsed again: the card shows the new result.",
+                "parseFailed": "The new parse failed; the card keeps the previous one.",
+                "busy": "A parse is under way already.",
+                "failed": "Could not start a new parse. Try again."
             }
+        },
+        "pool": {
+            "add": "To applications",
+            "addFor": "To applications: {name}",
+            "inPool": "In applications",
+            "inPoolFor": "In applications: {name}",
+            "added": "Added to applications: {name}",
+            "open": "Open",
+            "already": "It is in your applications already.",
+            "failed": "Could not add it. Try again."
+        }
+    },
+    "pool": {
+        "meta": {
+            "title": "Applications",
+            "description": "The vacancies you took: where each stands and how well it fits."
+        },
+        "heading": "Applications",
+        "lead": "The vacancies you took from the base: where each one stands, its group and how well your profile covers it.",
+        "importLink": "Import the queue",
+        "statusAll": "All",
+        "groupNamed": "Group {group}",
+        "flags": "{count, plural, one {# red flag} other {# red flags}}",
+        "missing": "Missing: {skills}",
+        "statuses": {
+            "new": "New",
+            "to_apply": "To apply",
+            "applied": "Applied",
+            "hr": "HR interview",
+            "tech": "Tech interview",
+            "final": "Final",
+            "offer": "Offer",
+            "rejected": "Rejected",
+            "ghosted": "No answer",
+            "skipped": "Skipped"
+        },
+        "groups": {
+            "none": "No group"
+        },
+        "priorities": {
+            "value": "P{priority}",
+            "none": "No priority"
+        },
+        "fits": {
+            "strong": "Strong",
+            "partial": "Partial",
+            "weak": "Weak",
+            "none": "Not matched"
+        },
+        "baseCvs": {
+            "yes": "Base CV fits",
+            "no": "Base CV falls short",
+            "unknown": "Not matched"
+        },
+        "flagsFilter": {
+            "yes": "With red flags",
+            "check": "Something to check",
+            "no": "No flags"
+        },
+        "checks": "{count, plural, one {# to check} other {# to check}}",
+        "cvVariants": {
+            "with_ai_only": "With the AI part",
+            "without_ai_only": "Without the AI part",
+            "none": "Not chosen"
+        },
+        "vacancyStates": {
+            "ready": "In the base",
+            "waiting": "Waits for its vacancy",
+            "same": "Repeats another"
+        },
+        "filters": {
+            "label": "Filters",
+            "status": "Statuses",
+            "group": "Group",
+            "priority": "Priority",
+            "fit": "Fit",
+            "baseCv": "Base CV",
+            "flags": "Flags",
+            "cv": "CV variant",
+            "vacancy": "Vacancy",
+            "search": "Search applications",
+            "searchPlaceholder": "A company, a title, a skill or a word of the notes…",
+            "reset": "Reset filters",
+            "hasCv": "CV"
+        },
+        "sort": {
+            "label": "Sort",
+            "queue": "Queue",
+            "priority": "Priority",
+            "newest": "Newest",
+            "fit": "Best fit"
+        },
+        "list": {
+            "shown": "{shown, number} of {total, plural, one {# application} other {# applications}}",
+            "loading": "Loading applications…",
+            "failed": "Could not load the applications.",
+            "retry": "Try again",
+            "empty": "No applications yet: take vacancies from the base or import the old queue.",
+            "toBase": "Go to the base",
+            "nothingFound": "No application matches these filters.",
+            "more": "{count, plural, one {Show # more} other {Show # more}}",
+            "untitled": "No title"
+        },
+        "bulk": {
+            "label": "Change of status",
+            "selected": "{count, plural, one {# chosen} other {# chosen}}",
+            "status": "New status",
+            "apply": "Change status",
+            "clear": "Clear the choice",
+            "all": "{count, plural, one {Choose the # shown} other {Choose all # shown}}",
+            "tick": "Choose {name}",
+            "done": "{count, plural, =0 {Nothing to change: they are all “{status}” already.} one {# application is now “{status}”.} other {# applications are now “{status}”.}}",
+            "partly": "Changed {done}; {failed} could not be changed (changed elsewhere?) and stay chosen.",
+            "makeCvs": "{count, plural, =0 {Make CVs (none can be made)} one {Make # CV} other {Make # CVs}}",
+            "cvStarted": "{count, plural, one {# CV is on its way} other {# CVs are on their way}}{skipped, plural, =0 {} other {; # without a match skipped}}{failed, plural, =0 {} other {; # could not start}}."
+        },
+        "application": {
+            "meta": {
+                "title": "Application",
+                "description": "An application: the vacancy, where it stands, the match with the profile."
+            },
+            "loading": "Loading the application…",
+            "notFound": "There is no such application.",
+            "failed": "Could not load the application.",
+            "back": "All applications",
+            "card": "The vacancy card",
+            "waiting": "The vacancy of this row is still being read or parsed; the match comes when it is in the base.",
+            "sameAs": "This row repeats <link>another application</link> for the same vacancy.",
+            "unavailable": "The matches are not answering just now: the match may be missing.",
+            "before": "Applied to this company before",
+            "beforeNone": "No earlier application to this company.",
+            "repeats": "{count, plural, one {# row repeats this one} other {# rows repeat this one}}"
+        },
+        "edit": {
+            "title": "Yours",
+            "status": "Status",
+            "group": "Group",
+            "priority": "Priority",
+            "priorityHelp": "1 is the first; empty for none.",
+            "priorityRange": "Priority is a whole number from 1 to 100.",
+            "cv": "CV variant",
+            "notes": "Notes",
+            "notesPlaceholder": "What to keep in mind for this one…",
+            "save": "Save",
+            "saved": "Saved.",
+            "unsaved": "Unsaved changes",
+            "clean": "Everything is saved",
+            "conflict": "It was changed elsewhere meanwhile: reload the page to see it, then change it again.",
+            "refused": "Not saved: {details}",
+            "failed": "Could not save. Try again."
+        },
+        "history": {
+            "title": "History",
+            "bySystem": "by Tailor",
+            "kinds": {
+                "created": "Added",
+                "imported": "Imported",
+                "linked": "Linked to its vacancy",
+                "same_as": "Marked as a repeat",
+                "match": "Matched",
+                "status": "Status",
+                "group": "Group",
+                "priority": "Priority",
+                "notes": "Notes changed",
+                "cv": "CV variant"
+            },
+            "byInterview": "moved by an interview"
+        },
+        "match": {
+            "title": "Match with the profile",
+            "run": "Match",
+            "again": "Match again",
+            "started": "Matching: it takes a minute.",
+            "startFailed": "Could not start a match. Try again.",
+            "noVacancy": "There is no vacancy to match yet.",
+            "moving": {
+                "queued": "A match is queued…",
+                "running": "Matching…"
+            },
+            "failed": "The last match failed ({code}).",
+            "none": "Not matched yet.",
+            "noneWaiting": "The match comes when the vacancy is in the base.",
+            "counts": "Must requirements: {closed} closed, {partial} partly, {missing} not, of {must}",
+            "group": {
+                "title": "Group",
+                "suggested": "Tailor suggests",
+                "set": "set",
+                "model": "The model alone: {group}. {reason}",
+                "take": "Set group {group}"
+            },
+            "baseCv": {
+                "title": "Base CV",
+                "yes": "Covers every must requirement",
+                "no": "Does not cover every must requirement",
+                "withAi": "Checked against the CV with the AI part (the vacancy asks for AI).",
+                "withoutAi": "Checked against the CV without the AI part.",
+                "uncovered": "Not covered: {list}",
+                "skills": "Skills it does not name: {list}"
+            },
+            "flags": {
+                "title": "{count, plural, =0 {Flags} one {# flag} other {# flags}}",
+                "none": "No flags.",
+                "by": {
+                    "code": "found by a rule",
+                    "model": "found by the model"
+                },
+                "kinds": {
+                    "check": "To check",
+                    "office": "Office",
+                    "location": "Location",
+                    "salary": "Salary",
+                    "profession": "Profession",
+                    "language": "Language",
+                    "other": "Other"
+                }
+            },
+            "quote": "The posting: “{quote}”",
+            "skills": {
+                "missing": "Missing required skills",
+                "nice": "Missing nice-to-have skills",
+                "noneMissing": "None."
+            },
+            "caseUnknown": "a case the profile no longer has",
+            "requirements": {
+                "title": "{count, plural, one {# requirement} other {# requirements}}",
+                "caption": "Requirements and the cases that cover them",
+                "id": "ID",
+                "text": "Requirement and why",
+                "coverage": "Covered",
+                "cases": "By cases",
+                "baseCv": "Base CV",
+                "inBaseCv": "In the base CV",
+                "notInBaseCv": "Not in the base CV"
+            },
+            "coverage": {
+                "closed": "Covered",
+                "partial": "Partly",
+                "missing": "Not covered"
+            },
+            "versions": {
+                "title": "How it was matched",
+                "model": "Model",
+                "prompt": "Prompt",
+                "promptValue": "version {prompt} · format {format}",
+                "inputs": "Inputs",
+                "inputsValue": "profile v{profile} · vacancy v{vacancy}",
+                "at": "Finished",
+                "reused": "the answer of an earlier match for the same versions"
+            }
+        },
+        "import": {
+            "meta": {
+                "title": "Import the sheets",
+                "description": "The old spreadsheet, sheet by sheet: the queue, the funnel, interviews and mail tasks."
+            },
+            "heading": "Import the sheets",
+            "lead": "A JSON export of the old queue sheet: every row becomes an application with its group, priority, status and notes; its links go to the base. A second import refreshes the sheet columns and keeps what you changed here.",
+            "intake": {
+                "label": "Links to the base",
+                "new": "Only new links",
+                "newHelp": "Rows the pool already has a raw item for are not read again.",
+                "all": "Every link",
+                "allHelp": "Every link is read again: slower, for a sheet whose links changed."
+            },
+            "help": "{ rows: [{ number, group, priority, vacancy, url, status, notes, … }] }, up to 1000 rows and 1 MB.",
+            "fileLabel": "JSON file of the queue",
+            "choose": "Choose a file",
+            "chosen": "File: {name}",
+            "working": "Importing: up to half a minute…",
+            "errors": {
+                "tooLarge": "The file is over 1 MB.",
+                "notJson": "This file is not valid JSON.",
+                "notQueue": "This is not a queue: it needs rows, each with its number.",
+                "refused": "Not imported: {details}",
+                "slow": "The import did not answer in time. Open the applications in a minute: what was done stays.",
+                "failed": "Could not import. Try again."
+            },
+            "result": {
+                "title": "{count, plural, one {# row imported} other {# rows imported}}",
+                "pool": "Applications",
+                "created": "{created} new, {updated} refreshed",
+                "outcomes": {
+                    "linked": "Linked to a vacancy of the base",
+                    "waiting": "Wait for their vacancy",
+                    "same_as": "Repeat another application",
+                    "no_vacancy": "Without a link"
+                },
+                "open": "Open the applications",
+                "intake": "Links to the base",
+                "sent": "{sent} sent to be read, {kept} already known",
+                "run": "Intake {number}",
+                "refused": "{count, plural, one {# row was not sent} other {# rows were not sent}}"
+            },
+            "sheets": {
+                "title": "The other sheets",
+                "lead": "A JSON export of “Воронка”, “Собеседования” and “Почта: тесты и интервью” ({ funnel, interviews, tasks }). Rows imported before are kept; a period of the funnel takes the new figures.",
+                "choose": "Choose the sheets file",
+                "file": "File: {name}",
+                "rows": "Funnel rows: {funnel}, interviews: {interviews}, tasks: {tasks}",
+                "notSheets": "This is not an export of the sheets: it needs funnel, interviews or tasks.",
+                "notJson": "This file is not JSON.",
+                "start": "Import the sheets",
+                "running": "Importing: up to half a minute…",
+                "failed": "The import failed: {reason}",
+                "timeout": "The import ran out of time; what was done stays. Import the file again to finish.",
+                "result": {
+                    "title": "Imported",
+                    "funnel": "Funnel: {created} new, {updated} updated, {refused} not read",
+                    "interviews": "Interviews: {created} new, {kept} kept, {refused} not read",
+                    "tasks": "Tasks: {created} new, {kept} kept, {refused} not read",
+                    "applications": "{count, plural, =0 {No application made.} one {# application made for a company with none.} other {# applications made for companies with none.}}",
+                    "linked": "{count, plural, =0 {No task joined an application.} one {# task joined its application.} other {# tasks joined their applications.}}",
+                    "moved": "{count, plural, =0 {No status moved.} one {# status moved on by an interview.} other {# statuses moved on by interviews.}}",
+                    "problems": "Rows it could not read",
+                    "problemSheet": "{sheet}: {problem}",
+                    "problemRow": "{sheet}, row {row}: {problem}",
+                    "sheets": {
+                        "funnel": "Funnel",
+                        "interviews": "Interviews",
+                        "tasks": "Tasks"
+                    },
+                    "toToday": "To today",
+                    "toFunnel": "To the funnel"
+                },
+                "queueTitle": "The queue",
+                "fileLabel": "The sheets’ JSON file",
+                "tooLarge": "The file is over 1 MB: export fewer rows.",
+                "another": "Choose another file"
+            },
+            "pageLead": "Your old spreadsheet, sheet by sheet: the queue into the applications and the base, the funnel, interviews and mail tasks into the agenda."
+        },
+        "cv": {
+            "title": "CV",
+            "make": "Make the CV",
+            "again": "Make it again",
+            "started": "The CV is on its way: about a minute or two.",
+            "startFailed": "Could not start the CV. Try again.",
+            "needsMatch": "The CV is made from the match: match the vacancy first.",
+            "noVacancy": "The CV comes once the vacancy is in the base.",
+            "none": "No CV yet: make one from the match and the profile.",
+            "moving": "Version {version}: {step}…",
+            "steps": {
+                "queued": "Queued",
+                "queuedNote": "waits for its turn",
+                "composing": "Writing",
+                "composingNote": "the bullets and the summary for this vacancy",
+                "rendering": "Fitting the pages",
+                "renderingNote": "the PDF shortened until it fits",
+                "checking": "Checking",
+                "checkingNote": "each bullet against its case"
+            },
+            "failed": "Version {version} failed: {reason}. Make it again.",
+            "failures": {
+                "match_missing": "there is no finished match",
+                "fit_failed": "it did not fit the pages",
+                "tex_timeout": "the PDF tool did not answer in time",
+                "tex_unavailable": "the PDF tool is not available",
+                "llm_incomplete": "the model left part of it out",
+                "llm_failed": "the model did not answer",
+                "profile_changed": "the profile changed while it was made"
+            },
+            "preview": "CV version {version}, a preview",
+            "previewNote": "The first pages as the employer sees them. If your browser shows no PDF here, download it.",
+            "version": "Version",
+            "versionValue": "Version {version}",
+            "newest": "newest",
+            "older": "an older one",
+            "cvTitle": "Title on the CV",
+            "made": "Made",
+            "pages": "{count, plural, one {# page} other {# pages}}",
+            "toggle": {
+                "label": "Toggle and the AI parts",
+                "yes": "In: the vacancy asks for AI.",
+                "no": "Out: the vacancy does not ask for AI.",
+                "unknown": "Not decided yet."
+            },
+            "publicLink": "Public link",
+            "publicNote": "For employers: it always opens the newest ready version.",
+            "copy": "Copy the link",
+            "copied": "The link is copied.",
+            "copyFailed": "Could not copy: select the link and copy it.",
+            "openPublic": "Open",
+            "newTab": "(opens in a new tab)",
+            "download": "Download the PDF",
+            "statuses": {
+                "queued": "Queued",
+                "composing": "Writing",
+                "rendering": "Fitting",
+                "ready": "Ready",
+                "failed": "Failed",
+                "checking": "Checking"
+            },
+            "rowState": "CV v{version}: {status}",
+            "versions": {
+                "title": "{count, plural, one {# version} other {# versions}}",
+                "profile": "profile v{version}",
+                "vacancy": "vacancy v{version}",
+                "prompt": "prompt {version}",
+                "currentMatch": "the current match",
+                "olderMatch": "an older match",
+                "show": "Show",
+                "showFor": "Show: version {version}",
+                "download": "PDF",
+                "downloadFor": "PDF: version {version}"
+            },
+            "compare": {
+                "summary": "Compare two versions",
+                "note": "line by line, or by what each was made from",
+                "left": "Version",
+                "right": "with version",
+                "option": "Version {version}",
+                "caption": "Two CV versions by what they were made from",
+                "what": "What",
+                "title": "Title",
+                "profile": "Profile version",
+                "vacancy": "Vacancy version",
+                "match": "Match",
+                "toggle": "Toggle and AI parts",
+                "pages": "Pages",
+                "skills": "Skills of the vacancy",
+                "cases": "Cases · {employment}",
+                "differs": "(differs)",
+                "byText": "By text",
+                "byPlan": "By plan",
+                "mode": "Compare",
+                "textCaption": "Version {a} against version {b}, line by line",
+                "legend": "− only in version {a} · + only in version {b}",
+                "onlyIn": "only in version {version}:",
+                "counts": "{added, plural, one {# line added} other {# lines added}}, {removed, plural, one {# removed} other {# removed}}",
+                "unchanged": "{count, plural, one {# unchanged line} other {# unchanged lines}}",
+                "showUnchanged": "Show",
+                "same": "The two versions read the same.",
+                "pickTwo": "Choose two different versions.",
+                "loading": "Loading the texts…",
+                "failed": "Could not load the texts.",
+                "retry": "Try again"
+            },
+            "unavailable": "The CV service did not answer: the CV of each row may be missing. Reload in a minute.",
+            "previewNoteImage": "Page 1 as the employer sees it: tap it for the whole PDF.",
+            "previewImage": "Page 1 of CV version {version}: opens the PDF",
+            "report": {
+                "summary": "How it was checked and fitted",
+                "clear": "nothing flagged",
+                "flaggedCount": "{count, plural, one {# flagged} other {# flagged}}",
+                "check": "{checked, plural, one {# bullet} other {# bullets}} checked against their cases in {rounds, plural, one {# round} other {# rounds}}.",
+                "none": "The check flagged nothing.",
+                "flaggedTitle": "Flagged by the check",
+                "outcomes": {
+                    "rewritten": "rewritten by the check",
+                    "case_text": "printed as the case’s own text"
+                },
+                "fit": "{builds, plural, one {Fitted in # build} other {Fitted in # builds}}; the last page is {fill} full.",
+                "nearMiss": "It only just fitted.",
+                "extras": "Spare cases added to fill the page: {cases}.",
+                "noExtras": "{count, plural, =0 {No spare cases were needed.} one {# spare case was offered; none was needed.} other {# spare cases were offered; none was needed.}}",
+                "noFit": "No fit report for this version."
+            }
+        },
+        "hasCvs": {
+            "yes": "Has a CV",
+            "no": "No CV yet"
+        },
+        "pack": {
+            "title": "Pack",
+            "lead": "Everything to apply with, in one place: copy what you need and send it yourself.",
+            "make": "Make the pack",
+            "again": "Make it again",
+            "started": "The pack is on its way: about a minute.",
+            "startFailed": "Could not start the pack. Try again.",
+            "noVacancy": "The pack comes once the vacancy is in the base.",
+            "noCv": "No CV yet: the texts will have no CV link. Make the CV first.",
+            "none": "No pack yet: make one to get the form answers and the texts.",
+            "moving": "Pack version {version}: {step}…",
+            "steps": {
+                "queued": "Queued",
+                "queuedNote": "waits for its turn",
+                "writing": "Writing",
+                "writingNote": "the texts and the open answers",
+                "checking": "Checking",
+                "checkingNote": "every claim against the CV and the profile"
+            },
+            "failed": "Pack version {version} failed: {reason}. Make it again.",
+            "meta": "Version {version} · made {made}",
+            "editedAt": "your edits {at}",
+            "language": "In {language}",
+            "languages": {
+                "en": "English",
+                "ru": "Russian"
+            },
+            "where": "Where to apply",
+            "whereNone": "The posting names no form or channel: look at it yourself.",
+            "openForm": "The application form ({source})",
+            "channels": {
+                "form": "Form",
+                "email": "E-mail",
+                "telegram": "Telegram",
+                "link": "Link",
+                "other": "Other"
+            },
+            "newTab": "(opens in a new tab)",
+            "cvLink": "CV link",
+            "cvLinkNote": "The texts carry it; the form takes the PDF.",
+            "cvLinkNone": "No CV link: the pack was made before a CV was ready.",
+            "copyCvLink": "Copy the CV link",
+            "check": "{checked, plural, one {# claim checked} other {# claims checked}} against the CV and the profile; {flagged, plural, =0 {nothing flagged} one {# flagged} other {# flagged}}.",
+            "outcomes": {
+                "rewritten": "rewritten",
+                "kept_with_warning": "kept, with a warning",
+                "emptied": "emptied for you to answer"
+            },
+            "warnings": "Check before sending",
+            "tabs": {
+                "label": "Parts of the pack",
+                "form": "Form answers · {count}",
+                "texts": "Texts"
+            },
+            "copied": "Copied.",
+            "copyFailed": "Could not copy: select the text and copy it.",
+            "form": {
+                "copyAll": "Copy all for this form",
+                "copyAllLabel": "Copy every answer with its question",
+                "counts": "{answered} of {total} answered · {yours, plural, =0 {nothing left for you} one {# left for you} other {# left for you}}",
+                "none": "The vacancy has no form Tailor could read: use the texts.",
+                "required": "required",
+                "listLabel": "The form’s questions with Tailor’s answers",
+                "options": "Options: {options}",
+                "missingTitle": "Your profile lacks {count, plural, one {a fact} other {# facts}} this form asks for",
+                "missingNote": "{count, plural, one {Add it to the profile and make the pack again; until then, answer it on the form yourself.} other {Add them to the profile and make the pack again; until then, answer them on the form yourself.}}",
+                "addFact": "Add {fact} to the profile"
+            },
+            "facts": {
+                "salary": "salary expectations",
+                "notice": "notice period",
+                "start_date": "start date",
+                "work_authorization": "work authorization",
+                "work_authorization_sponsorship": "visa sponsorship",
+                "relocation": "relocation",
+                "work_format": "work format",
+                "languages": "languages"
+            },
+            "sources": {
+                "profile": "From the profile",
+                "facts": "From your facts",
+                "bank": "From your answers bank",
+                "generated": "Written for this vacancy",
+                "missing": "Needs you",
+                "file": "A file",
+                "yourself": "Fill yourself"
+            },
+            "yourself": {
+                "consent": "Tick it on the form yourself: Tailor never agrees for you.",
+                "eeo": "Tailor declines these questions. Pick an answer on the form yourself; it suggests “{answer}”.",
+                "address": "Tailor keeps no address: type it on the form.",
+                "other": "Nothing in your profile answers this: answer it on the form."
+            },
+            "fact": "Your profile has no {fact}.",
+            "files": {
+                "cv": "Upload the CV as a PDF.",
+                "letter": "Upload the cover letter as a PDF; its text is in Texts.",
+                "other": "Upload the file the form asks for.",
+                "downloadCv": "Download the CV PDF",
+                "toTexts": "Go to the texts",
+                "downloadLetter": "Download the letter PDF"
+            },
+            "edited": "Edited",
+            "edit": "Edit",
+            "editFor": "Edit: {what}",
+            "copyFor": "Copy: {what}",
+            "save": "Save",
+            "saveFor": "Save: {what}",
+            "cancel": "Cancel",
+            "restore": "Restore Tailor’s text",
+            "restoreFor": "Restore Tailor’s text: {what}",
+            "saved": "Saved.",
+            "restored": "Tailor’s text is back.",
+            "saveFailed": "Could not save. Try again.",
+            "notReady": "The pack is being made again: wait for it, then edit.",
+            "editLabel": "Your text for “{what}”",
+            "emptyRestores": "Leave it empty to restore Tailor’s text.",
+            "keep": "Keep in the answers bank",
+            "keepFor": "Keep in the answers bank: {what}",
+            "keepNote": "The next pack takes this answer for a question of this kind, without the model.",
+            "keepKind": "Kind of question",
+            "keepKindPick": "Choose…",
+            "kept": "Kept in your answers bank (profile v{version}).",
+            "keptBadge": "In the answers bank",
+            "keepFailed": "Could not keep it. Try again.",
+            "keepNeedsKind": "Choose the kind of question first.",
+            "classes": {
+                "motivation_company": "Why this company",
+                "motivation_role": "Why this role",
+                "about_self": "About yourself",
+                "source": "How you heard of the job",
+                "experience_proud": "What you are proud of"
+            },
+            "empty": "No answer",
+            "texts": {
+                "coverLetter": "Cover letter",
+                "coverLetterNote": "Paste the text, or upload the PDF where the form asks for a file. The PDF follows your edits.",
+                "letterPdf": "Download the PDF",
+                "letterPdfFor": "Download the PDF: cover letter",
+                "email": "E-mail",
+                "emailSubject": "Subject",
+                "emailBody": "Text",
+                "openMail": "Open in your mail app",
+                "openMailTo": "Open in your mail app, to {to}",
+                "telegram": "Telegram",
+                "linkedin": "LinkedIn",
+                "linkedinNote": "A note to the application or a connection request.",
+                "telegramNote": "The first message to a recruiter.",
+                "characters": "{count, plural, one {# character} other {# characters}}",
+                "limit": "{count} of {limit} characters",
+                "limitTelegram": "{count} of {limit} characters, the link aside",
+                "over": "{count} over the limit: shorten it."
+            },
+            "jump": {
+                "label": "On this page",
+                "pack": "Pack",
+                "cv": "CV",
+                "match": "Match",
+                "interviews": "Interviews",
+                "tasks": "Mail tasks"
+            }
+        },
+        "nav": {
+            "label": "Parts of the applications",
+            "list": "All applications",
+            "funnel": "Funnel",
+            "interviews": "Interviews",
+            "tasks": "Mail tasks",
+            "needsText": "Needs text",
+            "settings": "Settings",
+            "import": "Import"
+        },
+        "listLabel": "Applications"
+    },
+    "today": {
+        "meta": {
+            "title": "Today",
+            "description": "The day: where to apply, who to remind, interviews and mail tasks."
+        },
+        "heading": "Today",
+        "date": "{date} · times in {zone}",
+        "error": "Could not load the day.",
+        "retry": "Try again",
+        "unavailable": {
+            "generator": "The CV service did not answer: the CVs of the list may be missing.",
+            "sources": "The sources did not answer: the count of links waiting for a text is unknown."
+        },
+        "apply": {
+            "title": "Apply today",
+            "lead": "In triage order: group A first, then priority, then fit, each group within its limit.",
+            "empty": "Nothing to apply to now: the limits of the day are reached, or the queue is empty.",
+            "listLabel": "Applications to apply to today",
+            "openPack": "Open the pack",
+            "openPackFor": "Open the pack: {name}",
+            "markApplied": "Mark applied",
+            "markAppliedFor": "Mark applied: {name}",
+            "marked": "{name}: applied at {time}.",
+            "undo": "Undo",
+            "undone": "{name} is back to “{status}”.",
+            "failed": "Could not change it. Try again.",
+            "conflict": "It was changed elsewhere: the list is read again.",
+            "noCv": "No CV yet",
+            "cv": "CV v{version}",
+            "overLimit": "{count, plural, one {# more waits for another day: over the limits.} other {# more wait for another day: over the limits.}}",
+            "more": "{count, plural, one {# more in the queue.} other {# more in the queue.}}",
+            "toPool": "All applications",
+            "untriaged": "{count, plural, one {# application has no group yet:} other {# applications have no group yet:}}",
+            "setGroups": "set their groups"
+        },
+        "limits": {
+            "title": "Today’s limits",
+            "label": "Group {group}",
+            "free": "{count} today, no limit",
+            "of": "{count} of {limit}",
+            "closed": "not today",
+            "full": "limit reached",
+            "day": "{count} applied today in all",
+            "dayLeft": "{left, plural, =0 {the day’s total is reached} one {# more today in all} other {# more today in all}}",
+            "settings": "Change the limits"
+        },
+        "followUps": {
+            "title": "No answer?",
+            "lead": "Applications with nothing new for a while and no interview ahead: remind them, or set where they stand. Tailor never changes the status itself.",
+            "empty": "Nobody to remind: every live application moved recently.",
+            "listLabel": "Applications with no answer",
+            "silent": "{count, plural, one {quiet for # day} other {quiet for # days}}",
+            "wrote": "I followed up",
+            "wroteFor": "I followed up: {name}",
+            "noted": "{name}: the count starts again.",
+            "status": "Status",
+            "statusFor": "Status of {name}",
+            "statusSaved": "{name} is now “{status}”."
+        },
+        "interviews": {
+            "title": "Interviews",
+            "today": "Today",
+            "tomorrow": "Tomorrow",
+            "none": "None.",
+            "all": "All interviews"
+        },
+        "tasks": {
+            "title": "Open mail tasks",
+            "none": "No open tasks.",
+            "all": "All tasks"
+        },
+        "needsText": {
+            "title": "Links waiting for a text",
+            "count": "{count, plural, =0 {No link waits for a text.} one {# link waits for a text.} other {# links wait for a text.}}",
+            "open": "Paste their texts"
+        }
+    },
+    "agenda": {
+        "stages": {
+            "hr": "HR screen",
+            "tech": "Tech interview",
+            "live_coding": "Live coding",
+            "test_task": "Test task",
+            "final": "Final",
+            "offer": "Offer"
+        },
+        "results": {
+            "waiting": "Waiting",
+            "passed": "Passed",
+            "rejected": "Rejected",
+            "ghosted": "No answer",
+            "cancelled": "Cancelled",
+            "none": "Not yet"
+        },
+        "kinds": {
+            "live_process": "Live process",
+            "test": "Test",
+            "ai_interview": "AI interview",
+            "video_interview": "Video interview",
+            "form": "Form",
+            "homework": "Homework",
+            "caution": "Caution",
+            "other": "Other"
+        },
+        "taskStatuses": {
+            "todo": "Open",
+            "done": "Done",
+            "skipped": "Skipped"
+        },
+        "noTime": "time not set",
+        "timeRange": "{start}–{end}",
+        "noApplication": "no application",
+        "newTab": "(opens in a new tab)",
+        "funnel": {
+            "meta": {
+                "title": "Funnel",
+                "description": "The weekly funnel of the applications against the goals."
+            },
+            "heading": "Funnel",
+            "lead": "Week by week, Monday to Sunday in {zone}: applications, HR screens, tech interviews, tech passed, offers, and the conversions against your goals.",
+            "error": "Could not load the funnel.",
+            "retry": "Try again",
+            "figures": {
+                "applied": "Applications",
+                "hr": "HR",
+                "tech": "Tech",
+                "passed": "Tech passed",
+                "offers": "Offers"
+            },
+            "conversions": {
+                "appliedToHr": "Application → HR",
+                "hrToTech": "HR → tech",
+                "techPassed": "Tech passed"
+            },
+            "total": {
+                "title": "Since {from}",
+                "figuresLabel": "The figures since {from}"
+            },
+            "goal": "goal {goal}",
+            "below": "below the goal",
+            "met": "on goal",
+            "noData": "no data yet",
+            "meterLabel": "{name}: {value}, goal {goal}, {state}",
+            "chart": {
+                "title": "Applications per week",
+                "note": "White: counted by Tailor. Grey: from the sheet, where its cell was filled.",
+                "bar": "Week of {week}: {count, plural, one {# application} other {# applications}}{source}",
+                "fromSheet": ", from the sheet",
+                "empty": "No applications in these weeks yet."
+            },
+            "table": {
+                "caption": "The funnel by week",
+                "week": "Week",
+                "weekValue": "{from} – {to}",
+                "both": "{figure} (sheet {recorded}, Tailor {counted})",
+                "sheetRow": "sheet: {labels}",
+                "current": "this week",
+                "belowMark": "below the goal",
+                "sources": "sheet {recorded} · Tailor {counted}"
+            },
+            "periods": {
+                "title": "Before Tailor",
+                "note": "The sheet’s estimate of months, kept apart from the counted weeks and their total.",
+                "estimate": "Estimate",
+                "caption": "Periods recorded in the sheet",
+                "period": "Period"
+            }
+        },
+        "interviews": {
+            "meta": {
+                "title": "Interviews",
+                "description": "Every interview with its application, upcoming and past."
+            },
+            "heading": "Interviews",
+            "lead": "Every interview with its application. Add one on its application; a stage or a result moves the application on.",
+            "error": "Could not load the interviews.",
+            "retry": "Try again",
+            "upcoming": "Upcoming",
+            "past": "Past",
+            "noneUpcoming": "Nothing ahead.",
+            "nonePast": "No past interviews.",
+            "issues": "Where it went wrong",
+            "reason": "Why they said no",
+            "next": "Next step",
+            "edit": "Edit",
+            "editFor": "Edit the interview: {name}",
+            "block": {
+                "title": "Interviews",
+                "none": "No interviews yet.",
+                "add": "Add an interview"
+            },
+            "form": {
+                "addTitle": "Add an interview",
+                "editTitle": "Edit the interview",
+                "description": "{name}. A stage or a result moves the application on when it is behind.",
+                "day": "Day",
+                "time": "Starts",
+                "endTime": "Ends",
+                "timeHelp": "Empty when only the day is known.",
+                "timeZone": "Time zone",
+                "timeZoneHelp": "The zone the time was agreed in, such as Europe/Berlin.",
+                "stage": "Stage",
+                "result": "Result",
+                "issues": "Where it went wrong",
+                "issuesHelp": "A topic or a task that did not go well.",
+                "reason": "Why they said no",
+                "reasonHelp": "As they said it.",
+                "next": "Next step",
+                "nextHelp": "What happens next and when.",
+                "save": "Save",
+                "add": "Add",
+                "cancel": "Cancel",
+                "close": "Close",
+                "saved": "The interview is saved.",
+                "moved": "The application is now “{status}”.",
+                "conflict": "The interview was changed elsewhere: it is read again.",
+                "failed": "Could not save. Try again.",
+                "dayRequired": "Choose a day.",
+                "timeInvalid": "A time as 13:30.",
+                "endBeforeStart": "The end is before the start.",
+                "endWithoutStart": "Set the start too."
+            },
+            "zone": "Times in {zone}."
+        },
+        "tasks": {
+            "meta": {
+                "title": "Mail tasks",
+                "description": "Tests, video interviews and forms from mail."
+            },
+            "heading": "Mail tasks",
+            "lead": "Tests, video interviews and forms from mail, the oldest mail first. A task belongs to an application, or stands on its own with the company.",
+            "error": "Could not load the tasks.",
+            "retry": "Try again",
+            "filter": {
+                "label": "Which tasks",
+                "open": "Open",
+                "all": "All"
+            },
+            "none": "No tasks here.",
+            "listLabel": "Tasks",
+            "add": "Add a task",
+            "received": "received {date}",
+            "due": "due {date}",
+            "overdue": "overdue",
+            "openMail": "The mail",
+            "done": "Done",
+            "doneFor": "Done: {ask}",
+            "reopen": "Reopen",
+            "reopenFor": "Reopen: {ask}",
+            "edit": "Edit",
+            "editFor": "Edit the task: {ask}",
+            "statusSaved": "“{ask}” is now “{status}”.",
+            "block": {
+                "title": "Mail tasks",
+                "none": "No tasks for this application."
+            },
+            "form": {
+                "addTitle": "Add a task",
+                "editTitle": "Edit the task",
+                "description": "A test, a video interview or a form from mail.",
+                "ask": "What they ask",
+                "askHelp": "In a line: “A take-home test”.",
+                "todo": "What to do",
+                "kind": "Kind",
+                "status": "Status",
+                "application": "Application",
+                "applicationNone": "None: a company on its own",
+                "company": "Company",
+                "companyHelp": "When the task belongs to no application.",
+                "receivedOn": "Received",
+                "dueOn": "Due",
+                "link": "Link to the mail",
+                "linkHelp": "An address that starts with https://",
+                "save": "Save",
+                "add": "Add",
+                "cancel": "Cancel",
+                "close": "Close",
+                "saved": "The task is saved.",
+                "conflict": "The task was changed elsewhere: it is read again.",
+                "failed": "Could not save. Try again.",
+                "askRequired": "Say what they ask.",
+                "linkInvalid": "A link starts with http:// or https://."
+            }
+        },
+        "needsText": {
+            "meta": {
+                "title": "Needs text",
+                "description": "Links that could not be read, waiting for the vacancy’s text."
+            },
+            "heading": "Needs text",
+            "lead": "Links the reader could not open. Paste the vacancy’s text and Tailor goes on from it; the applications waiting on them come first, in triage order.",
+            "error": "Could not load the links.",
+            "retry": "Try again",
+            "none": "No link waits for a text.",
+            "listLabel": "Links waiting for a text",
+            "count": "{count, plural, one {# link} other {# links}}",
+            "waitingFor": "Waits for it:",
+            "noApplication": "No application waits on it.",
+            "why": "Why: {reason}",
+            "added": "added {date}",
+            "paste": "Paste the text",
+            "pasteFor": "Paste the text: {link}",
+            "attached": "The text is in: the vacancy is being parsed.",
+            "failed": "Could not attach the text. Try again.",
+            "openLink": "Open the link"
+        },
+        "settings": {
+            "meta": {
+                "title": "Settings",
+                "description": "The rules of the day and the goals of the funnel."
+            },
+            "heading": "Settings",
+            "lead": "The rules of the day: when to remind, the goals of the funnel and how many applications a day.",
+            "error": "Could not load the settings.",
+            "retry": "Try again",
+            "timeZone": "Time zone",
+            "timeZoneHelp": "Days and weeks are counted in it: a name such as Europe/Lisbon.",
+            "followUpDays": "Days before “No answer?”",
+            "followUpDaysHelp": "An application at applied or further with nothing new for this many days shows up in Today. 1 to 90.",
+            "goals": {
+                "title": "Goals of the funnel",
+                "help": "In percent, 0 to 100."
+            },
+            "limits": {
+                "title": "Applications a day",
+                "help": "Empty: no limit. 0: none that day.",
+                "group": "Group {group}",
+                "weekday": "All groups, Monday to Friday",
+                "weekend": "All groups, Saturday and Sunday"
+            },
+            "save": "Save",
+            "saved": "The settings are saved.",
+            "failed": "Could not save. Try again.",
+            "unchanged": "Nothing changed yet.",
+            "range": "{min} to {max}.",
+            "whole": "A whole number.",
+            "zoneInvalid": "A zone such as Europe/Berlin."
         }
     }
 }

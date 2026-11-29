@@ -25,14 +25,10 @@ export type ProfileVersion = JsonOf<paths['/api/v1/profile/versions/{version}'][
 // Vacancies (tailor-api-gateway joins sources, parser and catalog).
 
 /**
- * One entry of an intake: a link, a pasted text, or both. Written here, not taken from the
- * OpenAPI document: there the request's `IntakeItem` is overwritten by the progress item of
- * the same name (two schemas share the id), so `Intake.items` reads as progress items.
+ * One entry of an intake: a link, a pasted text, or both. Partial: `text` has a default,
+ * which openapi-typescript turns into a required field even in a request body.
  */
-export type IntakeEntry = {
-    url?: string
-    text?: string
-}
+export type IntakeEntry = Partial<JsonOf<paths['/api/v1/vacancies/intake']['post']['requestBody']>['items'][number]>
 export type IntakeInput = {
     items: IntakeEntry[]
 }
@@ -54,3 +50,82 @@ export type VacancySkill = VacancyDocument['skills'][number]
 export type VacancyVersion = JsonOf<paths['/api/v1/vacancies/{id}/versions/{version}']['get']['responses'][200]>
 export type VacancyRole = VacancySummary['role']
 export type VacancyRemote = VacancySummary['remote']
+export type VacancyParse = JsonOf<paths['/api/v1/vacancies/{id}/reparse']['post']['responses'][202]>
+
+// The pool: the person's applications (tailor-api-tracker) and their matches (tailor-api-generator).
+
+export type ApplicationList = JsonOf<paths['/api/v1/pool']['get']['responses'][200]>
+/** A row of the pool: the application with its newest CV version (`cv`). */
+export type PoolItem = ApplicationList['items'][number]
+export type CvSummary = NonNullable<PoolItem['cv']>
+export type ApplicationStatus = Application['status']
+export type ApplicationGroup = NonNullable<Application['group']>
+export type PoolQuery = NonNullable<paths['/api/v1/pool']['get']['parameters']['query']>
+export type CreateApplicationInput = JsonOf<paths['/api/v1/pool']['post']['requestBody']>
+export type UpdateApplicationInput = JsonOf<paths['/api/v1/pool/{id}']['patch']['requestBody']>
+export type ApplicationView = JsonOf<paths['/api/v1/pool/{id}']['get']['responses'][200]>
+export type Application = ApplicationView['application']
+export type ApplicationEvent = ApplicationView['history'][number]
+export type Match = NonNullable<ApplicationView['match']>
+export type MatchResult = NonNullable<Match['result']>
+export type MatchRequirement = MatchResult['requirements'][number]
+export type MatchFit = NonNullable<Match['fit']>
+export type AppliedBefore = JsonOf<paths['/api/v1/pool/applied-before']['get']['responses'][200]>
+export type QueueFile = JsonOf<paths['/api/v1/pool/import']['post']['requestBody']>
+export type QueueImport = JsonOf<paths['/api/v1/pool/import']['post']['responses'][200]>
+
+// The CV of an application (tailor-api-generator through the gateway).
+
+export type Cv = JsonOf<paths['/api/v1/pool/{id}/cv']['get']['responses'][200]>
+export type CvStatus = Cv['status']
+export type CvInputs = NonNullable<Cv['inputs']>
+export type CvList = JsonOf<paths['/api/v1/pool/{id}/cvs']['get']['responses'][200]>
+export type CvReport = NonNullable<Cv['report']>
+
+// The pack of an application: the apply-form answers and the texts (tailor-api-generator through the gateway).
+
+export type Pack = JsonOf<paths['/api/v1/pool/{id}/pack']['get']['responses'][200]>
+export type PackStatus = Pack['status']
+export type PackContent = NonNullable<Pack['content']>
+export type PackAnswer = PackContent['answers'][number]
+export type PackAnswerSource = PackAnswer['source']
+export type PackTextKind = keyof PackContent['texts']
+export type PackCheck = NonNullable<Pack['check']>
+export type PackList = JsonOf<paths['/api/v1/pool/{id}/packs']['get']['responses'][200]>
+export type EditPackInput = JsonOf<paths['/api/v1/pool/{id}/packs/{packId}']['patch']['requestBody']>
+export type KeepAnswerInput = JsonOf<
+    paths['/api/v1/pool/{id}/packs/{packId}/answers/{key}/keep']['post']['requestBody']
+>
+export type SavedAnswer = JsonOf<paths['/api/v1/pool/{id}/packs/{packId}/answers/{key}/keep']['post']['responses'][200]>
+
+// The agenda (tailor-api-tracker through the gateway): the day, the funnel, interviews, mail tasks,
+// links waiting for a text, the settings, the import of the other sheets.
+
+export type TodayView = JsonOf<paths['/api/v1/pool/today']['get']['responses'][200]>
+export type TodayItem = TodayView['apply']['items'][number]
+export type FollowUpItem = TodayView['followUps'][number]
+export type Funnel = JsonOf<paths['/api/v1/pool/funnel']['get']['responses'][200]>
+export type FunnelWeek = Funnel['weeks'][number]
+export type FunnelPeriod = Funnel['periods'][number]
+export type FunnelFigures = FunnelWeek['figures']
+export type FunnelConversion = FunnelWeek['belowGoal'][number]
+export type InterviewList = JsonOf<paths['/api/v1/pool/interviews']['get']['responses'][200]>
+export type InterviewItem = InterviewList['items'][number]
+export type Interview = JsonOf<paths['/api/v1/pool/{id}/interviews']['post']['responses'][201]>
+export type InterviewStage = Interview['stage']
+export type InterviewResult = NonNullable<Interview['result']>
+export type CreateInterviewInput = JsonOf<paths['/api/v1/pool/{id}/interviews']['post']['requestBody']>
+export type UpdateInterviewInput = JsonOf<paths['/api/v1/pool/interviews/{interviewId}']['patch']['requestBody']>
+export type TaskList = JsonOf<paths['/api/v1/pool/tasks']['get']['responses'][200]>
+export type TaskItem = TaskList['items'][number]
+export type Task = JsonOf<paths['/api/v1/pool/tasks']['post']['responses'][201]>
+export type TaskKind = Task['kind']
+export type TaskStatus = Task['status']
+export type CreateTaskInput = JsonOf<paths['/api/v1/pool/tasks']['post']['requestBody']>
+export type UpdateTaskInput = JsonOf<paths['/api/v1/pool/tasks/{taskId}']['patch']['requestBody']>
+export type NeedsText = JsonOf<paths['/api/v1/pool/needs-text']['get']['responses'][200]>
+export type NeedsTextItem = NeedsText['items'][number]
+export type TrackerSettings = JsonOf<paths['/api/v1/pool/settings']['get']['responses'][200]>
+export type UpdateTrackerSettingsInput = JsonOf<paths['/api/v1/pool/settings']['patch']['requestBody']>
+export type SheetsFile = JsonOf<paths['/api/v1/pool/import/sheets']['post']['requestBody']>
+export type SheetsImportResult = JsonOf<paths['/api/v1/pool/import/sheets']['post']['responses'][200]>

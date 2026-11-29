@@ -14,7 +14,13 @@ TanStack's official skills loader is TanStack Intent (`npx @tanstack/intent@late
   Never write the same key inline twice.
 - Here: `src/lib/api/profile.ts` has `profileKeys` and `profileQueries.*(api, ...)`; `src/lib/api/vacancies.ts` has
   `vacancyKeys` and `vacancyQueries.*` (the list is an infinite query by cursor, keyed by its filters; a run polls
-  itself every 1.5 s while an item moves). The options take the API client
+  itself every 1.5 s while an item moves); `src/lib/api/pool.ts` has `poolKeys` and `poolQueries.*` (the whole pool
+  in one entry, read page by page; an application polls itself while its match or a CV version runs; `poolKeys.cvs(id)` is its CV versions, polled
+  every 3 s while one moves; `poolKeys.cvText(id, cvId)` a ready version's text, never stale; `poolKeys.packs(id)` its packs,
+  polled every 2.5 s while the newest moves, an edit writes the returned pack into that entry; the pool polls every 5 s
+  while a row's CV moves); `src/lib/api/agenda.ts` has `agendaKeys` (under `poolKeys.all`, so a change of an
+  application refreshes the day, and the reverse) and `agendaQueries.*` (the day, the funnel, interviews, tasks, links
+  waiting for a text, the settings). The options take the API client
   as their first argument: Server Components pass `await serverApi()` (API_URL, request id forwarded), client
   components pass `browserApi` (same-origin `/api`). Same key, same cache entry, different transport. A route is
   written as `${api.prefix}/profile`: the prefix is `/api` in the browser and `/api/v1` on the server.
