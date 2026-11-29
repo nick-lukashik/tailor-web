@@ -16,6 +16,5 @@ Dockerfile
 README.md
 AGENTS.md
 CLAUDE.md
-components.json
 renovate.json
 docs

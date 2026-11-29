@@ -60,3 +60,5 @@ tree to agents through Chrome DevTools MCP. It is not set up here.
 - Set `<title>` and `<meta>` through Next's `metadata` / `generateMetadata`, not inline in components. Only
   `error.tsx` / `global-error.tsx` render a React `<title>`: Client Components cannot export metadata.
 - Inline `style={...}` may be blocked by the CSP (see `nextjs.md`). Use Tailwind classes.
+- A form whose state is a document (the profile editor) keeps it in one `useReducer` and passes `dispatch` down
+  through context; controls are told apart by their path in the document, never by their own state.

@@ -11,51 +11,13 @@ type JsonOf<T> = T extends {
     ? Body
     : never
 
-export type ApplicationPage = JsonOf<paths['/api/v1/applications']['get']['responses'][200]>
-/** A row of the list. */
-export type Application = ApplicationPage['items'][number]
-export type ApplicationStatus = Application['status']
-/** One application with its vacancy and CV (GET /applications/{id}). */
-export type ApplicationDetail = JsonOf<paths['/api/v1/applications/{id}']['get']['responses'][200]>
-export type ApplicationVacancy = NonNullable<ApplicationDetail['vacancy']>
-export type ParsedVacancy = NonNullable<ApplicationVacancy['parsed']>
-export type VacancySalary = NonNullable<ParsedVacancy['salary']>
-export type ApplyChannel = ParsedVacancy['applyChannels'][number]
-/** The questions of the vacancy's apply form, read from its link. */
-export type ApplyForm = NonNullable<ApplicationVacancy['applyForm']>
-export type ApplyField = ApplyForm['fields'][number]
-export type ApplyFieldType = ApplyField['type']
-export type FetchStatus = ApplicationVacancy['fetchStatus']
-export type ApplicationCv = ApplicationDetail['cv']
-export type CvStatus = ApplicationCv['status']
-/** POST /applications/{id}/cv: the new version, `queued`. */
-export type CvQueued = JsonOf<paths['/api/v1/applications/{id}/cv']['post']['responses'][202]>
-/** The texts for applying by hand: their newest version's status, the newest ready content. */
-export type ApplicationMaterials = ApplicationDetail['materials']
-export type MaterialsStatus = ApplicationMaterials['status']
-export type MaterialsContent = NonNullable<ApplicationMaterials['content']>
-/** An answer to a question of the apply form, by its key. */
-export type MaterialsAnswer = MaterialsContent['answers'][number]
-/** POST /applications/{id}/materials: the new version, `queued`. */
-export type MaterialsQueued = JsonOf<paths['/api/v1/applications/{id}/materials']['post']['responses'][202]>
-/** PATCH /applications/{id}: the status set by hand. */
-export type UpdateApplicationInput = JsonOf<paths['/api/v1/applications/{id}']['patch']['requestBody']>
-export type ListApplicationsQuery = NonNullable<paths['/api/v1/applications']['get']['parameters']['query']>
-export type CreateApplicationInput = JsonOf<paths['/api/v1/applications']['post']['requestBody']>
-
 export type Me = JsonOf<paths['/api/v1/me']['get']['responses'][200]>
+/** The saved profile: its version, when it was saved and the document. */
 export type Profile = JsonOf<paths['/api/v1/profile']['get']['responses'][200]>
+/** The document as the backend stores it: every default filled in. */
 export type ProfileDocument = Profile['document']
+export type ProfileSectionKey = keyof ProfileDocument
+export type SaveProfileInput = JsonOf<paths['/api/v1/profile']['put']['requestBody']>
 export type SavedProfile = JsonOf<paths['/api/v1/profile']['put']['responses'][200]>
-
-export type ParseStatus = Application['parseStatus']
-type IntakeBody = JsonOf<paths['/api/v1/vacancies/intake']['post']['requestBody']>
-type IntakeItem = IntakeBody['items'][number]
-/** `text` has a default on the API (blank = none), so a request may leave it out. */
-export type VacancyIntakeItem = Omit<IntakeItem, 'text'> & Partial<Pick<IntakeItem, 'text'>>
-export type VacancyIntakeInput = {
-    items: VacancyIntakeItem[]
-}
-export type VacancyIntakeResult = JsonOf<paths['/api/v1/vacancies/intake']['post']['responses'][200]>
-export type VacancyParseQueued = JsonOf<paths['/api/v1/vacancies/{id}/parse']['post']['responses'][202]>
-export type VacancyFetchQueued = JsonOf<paths['/api/v1/vacancies/{id}/fetch']['post']['responses'][202]>
+export type ProfileVersionSummary = JsonOf<paths['/api/v1/profile/versions']['get']['responses'][200]>[number]
+export type ProfileVersion = JsonOf<paths['/api/v1/profile/versions/{version}']['get']['responses'][200]>

@@ -11,85 +11,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The caller: user id and whether the token carries the tailor role */
+        /** The caller: user id and whether they may use Tailor (the tailor role) */
         get: operations["MeController_me_v1"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/applications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The caller's applications, newest first, cursor pagination */
-        get: operations["ApplicationsController_list_v1"];
-        put?: never;
-        post: operations["ApplicationsController_create_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/applications/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One of the caller's applications with its vacancy (text and parse) and CV status */
-        get: operations["ApplicationsController_get_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Set the status of one of the caller's applications, e.g. sent once they applied */
-        patch: operations["ApplicationsController_update_v1"];
-        trace?: never;
-    };
-    "/api/v1/applications/{id}/cv": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Queue a new version of the CV of one of the caller's applications, tailored to its vacancy
-         * @description 409 when the vacancy is not parsed yet or a version is still queued or generating.
-         */
-        post: operations["CvGenerationController_create_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/applications/{id}/materials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Queue new materials (cover letter, e-mail, messages) of one of the caller's applications
-         * @description Written from its newest ready CV. 409 when no CV is ready or a version is still queued or generating.
-         */
-        post: operations["MaterialsController_create_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -105,8 +30,45 @@ export interface paths {
         };
         /** The profile document and its version; 404 before the first save */
         get: operations["ProfileController_get_v1"];
-        /** Replace the whole document: version + 1 and a snapshot. `{}` is an empty profile */
+        /**
+         * Replace the whole document: version + 1 and a snapshot. With `baseVersion`, only on top of that version
+         * @description Every field of `document` has a default, so `{}` is a valid, empty profile; the exact schema of what is accepted is `GET /profile/schema`. `ProfileDocument` here is the stored shape, with every default filled. Unknown fields are refused.
+         */
         put: operations["ProfileController_save_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The saved versions, newest first, without the documents (at most 100) */
+        get: operations["ProfileController_versions_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One saved version with its document, as it was saved */
+        get: operations["ProfileController_version_v1"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -138,61 +100,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The master CV: a PDF of the profile without a vacancy, built by tailor-tex (up to 65 s) */
+        /** The master CV: a PDF of the current profile, built on request (about a second, up to 65 s). A 503 carries `retry-after` */
         get: operations["MasterCvController_pdf_v1"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vacancies/intake": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Links and texts of vacancies (1–200) into the caller's pool; each new link is read and each vacancy parsed in the background */
-        post: operations["VacanciesController_intake_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vacancies/{id}/parse": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Parses a vacancy of the caller's pool again, in the background; `pending` until then */
-        post: operations["VacanciesController_reparse_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vacancies/{id}/fetch": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reads the link of a vacancy of the caller's pool again (its text when none was pasted, and the apply form), in the background */
-        post: operations["VacanciesController_refetch_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -218,166 +129,6 @@ export interface components {
             }[];
             requestId: string;
         };
-        ApplicationList: {
-            items: components["schemas"]["Application"][];
-            nextCursor: string | null;
-        };
-        Application: {
-            /** Format: uuid */
-            id: string;
-            company: string;
-            role: string;
-            vacancyUrl: string | null;
-            vacancyText: string;
-            /** @enum {string} */
-            status: "new" | "sent" | "interview" | "offer" | "rejected";
-            /** Format: uuid */
-            vacancyId: string | null;
-            /** @enum {string|null} */
-            parseStatus: "pending" | "parsed" | "failed" | null;
-            /** @enum {string} */
-            cvStatus: "none" | "queued" | "generating" | "ready" | "failed";
-            /** @enum {string} */
-            materialsStatus: "none" | "queued" | "generating" | "ready" | "failed";
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ApplicationDetail: {
-            /** Format: uuid */
-            id: string;
-            company: string;
-            role: string;
-            vacancyUrl: string | null;
-            vacancyText: string;
-            /** @enum {string} */
-            status: "new" | "sent" | "interview" | "offer" | "rejected";
-            /** Format: uuid */
-            vacancyId: string | null;
-            /** @enum {string|null} */
-            parseStatus: "pending" | "parsed" | "failed" | null;
-            /** @enum {string} */
-            cvStatus: "none" | "queued" | "generating" | "ready" | "failed";
-            /** @enum {string} */
-            materialsStatus: "none" | "queued" | "generating" | "ready" | "failed";
-            /** Format: date-time */
-            createdAt: string;
-            vacancy: components["schemas"]["ApplicationVacancy"] | null;
-            cv: components["schemas"]["ApplicationCv"];
-            materials: components["schemas"]["ApplicationMaterials"];
-        };
-        ApplicationVacancy: {
-            /** Format: uuid */
-            id: string;
-            url: string | null;
-            rawText: string;
-            /** @enum {string} */
-            parseStatus: "pending" | "parsed" | "failed";
-            parseError: string | null;
-            /** Format: date-time */
-            updatedAt: string;
-            model: string | null;
-            parsed: components["schemas"]["ParsedVacancy"] | null;
-            applyForm: components["schemas"]["ApplyForm"] | null;
-            /** @enum {string} */
-            fetchStatus: "pending" | "fetched" | "failed" | "skipped";
-            fetchError: string | null;
-        };
-        ParsedVacancy: {
-            title: string | null;
-            company: string | null;
-            companyDescription: string | null;
-            seniority: string | null;
-            location: string | null;
-            /** @enum {string} */
-            remote: "remote" | "hybrid" | "onsite" | "unknown";
-            regions: string[];
-            /** @enum {string|null} */
-            employmentType: "full-time" | "part-time" | "contract" | "freelance" | "internship" | "temporary" | null;
-            salary: {
-                min: number | null;
-                max: number | null;
-                currency: string | null;
-                /** @enum {string|null} */
-                period: "hour" | "day" | "week" | "month" | "year" | null;
-            } | null;
-            language: string | null;
-            skills: {
-                name: string;
-                required: boolean;
-            }[];
-            requirements: string[];
-            responsibilities: string[];
-            niceToHave: string[];
-            applyChannels: {
-                /** @enum {string} */
-                kind: "form" | "email" | "telegram" | "link" | "other";
-                value: string;
-            }[];
-            summary: string;
-            warnings: string[];
-        };
-        ApplyForm: {
-            /** @enum {string} */
-            source: "greenhouse" | "lever" | "ashby" | "workable" | "page";
-            fields: components["schemas"]["ApplyField"][];
-        };
-        ApplyField: {
-            key: string;
-            label: string;
-            /** @enum {string} */
-            type: "text" | "textarea" | "select" | "multiselect" | "boolean" | "file" | "other";
-            required: boolean;
-            options?: string[];
-        };
-        ApplicationCv: {
-            /** @enum {string} */
-            status: "none" | "queued" | "generating" | "ready" | "failed";
-            version?: number;
-            url?: string;
-            pages?: number;
-            model?: string;
-            error?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        ApplicationMaterials: {
-            /** @enum {string} */
-            status: "none" | "queued" | "generating" | "ready" | "failed";
-            version?: number;
-            content?: components["schemas"]["MaterialsContent"];
-            error?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        MaterialsContent: {
-            /** @enum {string} */
-            language: "en" | "ru";
-            coverLetter: string;
-            emailSubject: string;
-            emailBody: string;
-            telegramMessage: string;
-            linkedinNote: string;
-            whyMe: string[];
-            /** @default [] */
-            answers: {
-                key: string;
-                label: string;
-                answer: string;
-            }[];
-        };
-        UpdateApplication: {
-            /** @enum {string} */
-            status: "new" | "sent" | "interview" | "offer" | "rejected";
-        };
-        CreateApplication: {
-            company: string;
-            /** @default  */
-            role: string;
-            /** Format: uri */
-            vacancyUrl?: string;
-            /** @default  */
-            vacancyText: string;
-        };
         Profile: {
             version: number;
             /** Format: date-time */
@@ -385,25 +136,18 @@ export interface components {
             document: components["schemas"]["ProfileDocument"];
         };
         ProfileDocument: {
-            /** @default {} */
             person: components["schemas"]["ProfilePerson"];
-            /** @default {} */
             career: components["schemas"]["ProfileCareer"];
-            employments?: components["schemas"]["ProfileEmployments"];
-            cases?: components["schemas"]["ProfileCases"];
-            skills?: components["schemas"]["ProfileSkills"];
-            /** @default {} */
+            employments: components["schemas"]["ProfileEmployments"];
+            cases: components["schemas"]["ProfileCases"];
+            skills: components["schemas"]["ProfileSkills"];
             education: components["schemas"]["ProfileEducation"];
-            languages?: components["schemas"]["ProfileLanguages"];
-            summary?: components["schemas"]["ProfileSummary"];
-            /** @default {} */
+            languages: components["schemas"]["ProfileLanguages"];
+            summary: components["schemas"]["ProfileSummary"];
             story: components["schemas"]["ProfileStory"];
-            /** @default {} */
             applicationFacts: components["schemas"]["ProfileApplicationFacts"];
-            answers?: components["schemas"]["ProfileAnswers"];
-            /** @default {} */
+            answers: components["schemas"]["ProfileAnswers"];
             voice: components["schemas"]["ProfileVoice"];
-            /** @default {} */
             settings: components["schemas"]["ProfileSettings"];
         };
         ProfilePerson: {
@@ -428,7 +172,6 @@ export interface components {
                 e164: string;
             };
             telegram?: string;
-            /** @default {} */
             location: {
                 /** @default  */
                 city: string;
@@ -554,7 +297,6 @@ export interface components {
                 compact: string;
                 minimal: string;
             };
-            /** @default {} */
             categoryRatings: {
                 /** @default 0 */
                 FE: number;
@@ -656,7 +398,6 @@ export interface components {
             motivation: string;
         };
         ProfileApplicationFacts: {
-            /** @default {} */
             workAuthorization: {
                 needsSponsorship?: boolean;
                 /** @default [] */
@@ -667,7 +408,6 @@ export interface components {
                     needsVisa: boolean;
                 }[];
             };
-            /** @default {} */
             relocation: {
                 willing?: boolean;
                 /** @default [] */
@@ -755,7 +495,6 @@ export interface components {
             cvShowLocation: boolean;
             /** @default true */
             cvShowPhone: boolean;
-            /** @default {} */
             promptAdditions: {
                 /** @default  */
                 cv: string;
@@ -763,44 +502,39 @@ export interface components {
                 letters: string;
             };
         };
+        SaveProfile: {
+            document: components["schemas"]["ProfileDocument"];
+            baseVersion?: number;
+        };
         SavedProfile: {
             version: number;
             sha256: string;
             /** Format: date-time */
             updatedAt: string;
         };
-        VacancyIntake: {
-            items: components["schemas"]["VacancyIntakeItem"][];
-        };
-        VacancyIntakeItem: {
-            /** Format: uri */
-            url?: string;
-            /** @default  */
-            text: string;
-        };
-        VacancyIntakeResult: {
-            created: number;
-            existing: number;
-            items: {
-                /** Format: uuid */
-                applicationId: string;
-                /** Format: uuid */
-                vacancyId: string;
-                /** @enum {string} */
-                result: "created" | "existing";
+        ProfileConflict: {
+            /** @enum {string} */
+            code: "VALIDATION_FAILED" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "UNPROCESSABLE" | "RATE_LIMITED" | "INTERNAL" | "UNAVAILABLE" | "TIMEOUT";
+            message: string;
+            details?: {
+                path: string;
+                message: string;
             }[];
+            requestId: string;
+            currentVersion: number;
         };
-        VacancyParseQueued: {
-            /** Format: uuid */
-            vacancyId: string;
-            /** @enum {string} */
-            parseStatus: "pending";
+        ProfileVersionList: components["schemas"]["ProfileVersionSummary"][];
+        ProfileVersionSummary: {
+            version: number;
+            sha256: string;
+            /** Format: date-time */
+            createdAt: string;
         };
-        VacancyFetchQueued: {
-            /** Format: uuid */
-            vacancyId: string;
-            /** @enum {string} */
-            fetchStatus: "pending";
+        ProfileVersion: {
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            document: components["schemas"]["ProfileDocument"];
         };
     };
     responses: never;
@@ -846,512 +580,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    ApplicationsController_list_v1: {
-        parameters: {
-            query?: {
-                limit?: number;
-                cursor?: string;
-            };
-            header?: {
-                /** @description Echoed back; generated when absent */
-                "x-request-id"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApplicationList"];
-                };
-            };
-            /** @description Validation failed (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description No valid access token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    ApplicationsController_create_v1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Echoed back; generated when absent */
-                "x-request-id"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateApplication"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Application"];
-                };
-            };
-            /** @description Validation failed (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description No valid access token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request body over 1 MiB (PAYLOAD_TOO_LARGE) */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    ApplicationsController_get_v1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Echoed back; generated when absent */
-                "x-request-id"?: string;
-            };
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApplicationDetail"];
-                };
-            };
-            /** @description No valid access token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Not found (NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    ApplicationsController_update_v1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Echoed back; generated when absent */
-                "x-request-id"?: string;
-            };
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateApplication"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Application"];
-                };
-            };
-            /** @description Validation failed (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description No valid access token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Not found (NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    CvGenerationController_create_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApplicationCv"];
-                };
-            };
-            /** @description No valid access token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Not found (NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Conflicts with the current state (CONFLICT) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    MaterialsController_create_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApplicationMaterials"];
-                };
-            };
-            /** @description No valid access token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Not found (NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Conflicts with the current state (CONFLICT) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
+            /** @description A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -1424,7 +653,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
+            /** @description A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -1453,7 +682,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ProfileDocument"];
+                "application/json": components["schemas"]["SaveProfile"];
             };
         };
         responses: {
@@ -1492,6 +721,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description `baseVersion` is not the current version (CONFLICT); nothing was saved */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileConflict"];
+                };
+            };
             /** @description Request body over 1 MiB (PAYLOAD_TOO_LARGE) */
             413: {
                 headers: {
@@ -1510,7 +748,146 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
+            /** @description A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ProfileController_versions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileVersionList"];
+                };
+            };
+            /** @description No valid access token (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ProfileController_version_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileVersion"];
+                };
+            };
+            /** @description No valid access token (UNAUTHORIZED) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The token lacks the tailor role (FORBIDDEN) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found (NOT_FOUND) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Internal error (INTERNAL) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -1539,6 +916,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description A JSON Schema document */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
             /** @description No valid access token (UNAUTHORIZED) */
             401: {
                 headers: {
@@ -1566,7 +954,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
+            /** @description A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -1649,261 +1037,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    VacanciesController_intake_v1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Echoed back; generated when absent */
-                "x-request-id"?: string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VacancyIntake"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VacancyIntakeResult"];
-                };
-            };
-            /** @description Validation failed (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description No valid access token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request body over 1 MiB (PAYLOAD_TOO_LARGE) */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    VacanciesController_reparse_v1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Echoed back; generated when absent */
-                "x-request-id"?: string;
-            };
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VacancyParseQueued"];
-                };
-            };
-            /** @description No valid access token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Not found (NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Request over its budget, 10 s unless the route says otherwise (TIMEOUT) */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    VacanciesController_refetch_v1: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Echoed back; generated when absent */
-                "x-request-id"?: string;
-            };
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VacancyFetchQueued"];
-                };
-            };
-            /** @description No valid access token (UNAUTHORIZED) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description The token lacks the tailor role (FORBIDDEN) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Not found (NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Conflicts with the current state (CONFLICT) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Internal error (INTERNAL) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description A dependency (Postgres, tailor-tex) over its time budget or unavailable, retry later (UNAVAILABLE) */
+            /** @description A dependency (Postgres, the identity keys, the PDF tool) busy, over its time budget or down, retry later (UNAVAILABLE) */
             503: {
                 headers: {
                     [name: string]: unknown;

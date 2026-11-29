@@ -44,7 +44,7 @@ const redirectAway = () =>
  * version. Pages also get a per-request CSP nonce, the resolved locale
  * (?lang= > cookie > English) and their path for metadata. With accounts on, a
  * visitor with the session cookie has its token kept fresh before the page renders
- * (the pages send it to tailor-api), and a page visit learns who they are. A visitor
+ * (the pages send it to tailor-api-profile), and a page visit learns who they are. A visitor
  * without it costs no call at all.
  *
  * With accounts on, every path but the public ones needs a session whose access token
@@ -139,7 +139,7 @@ const UNNAMED: Account = {
 /**
  * The session before the page renders (landing-web's, with one difference). Any
  * request with the cookie gets a fresh access token when it is about to expire, a
- * prefetch or a router fetch too: Tailor's pages call tailor-api with it, so a stale
+ * prefetch or a router fetch too: Tailor's pages call tailor-api-profile with it, so a stale
  * one would fail them (at most one refresh per token, every 5 minutes). Only a page
  * visit asks id-api who the person is, which also tells a session ended elsewhere: the
  * cookie goes then. Without the cookie nothing is asked at all, and without the `tailor`

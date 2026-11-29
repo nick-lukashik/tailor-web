@@ -1,5 +1,7 @@
 'use client'
 
+import { Monogram } from '@nick-lukashik/ui/brand/wordmark'
+import { LiveDot } from '@nick-lukashik/ui/section'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -8,19 +10,15 @@ import { type Account } from '@/lib/session/session'
 import { cn } from '@/lib/utils'
 import { LocaleSwitch } from './locale-switch'
 
+/** The screens of Tailor; the next ones (vacancies, applications) join this list as they are built. */
 const links = [
-    {
-        href: '/applications',
-        label: 'applications',
-    },
     {
         href: '/profile',
         label: 'profile',
     },
 ] as const
 
-const quiet =
-    'inline-flex h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground hover:text-foreground'
+const quiet = 'label inline-flex h-11 items-center px-2 text-muted-foreground hover:text-foreground'
 
 /**
  * `account`: the person signed in, null when nobody is, undefined while the site
@@ -37,15 +35,23 @@ export function SiteHeader({
     accountSite?: string
 }) {
     const t = useTranslations('nav')
+    const meta = useTranslations('meta')
     const pathname = usePathname()
     const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
     return (
-        <header className="border-b bg-background">
-            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
+        <header className="sticky top-0 z-30 border-b border-foreground bg-background">
+            <div className="wrap flex min-h-16 flex-wrap items-center gap-x-6 gap-y-1 py-2 sm:gap-x-9">
+                <Link
+                    href="/profile"
+                    className="flex items-baseline gap-3"
+                >
+                    <Monogram className="text-3xl" />
+                    <span className="label text-soft">{meta('siteName')}</span>
+                </Link>
                 <nav
                     aria-label={t('label')}
-                    className="flex items-center gap-1"
+                    className="flex items-center gap-3"
                 >
                     {links.map(link => (
                         <Link
@@ -53,20 +59,20 @@ export function SiteHeader({
                             href={link.href}
                             aria-current={isCurrent(link.href) ? 'page' : undefined}
                             className={cn(
-                                'inline-flex h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground hover:text-foreground',
-                                'aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-4',
+                                quiet,
+                                'text-[0.8125rem] aria-[current=page]:font-bold aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8',
                             )}
                         >
                             {t(link.label)}
                         </Link>
                     ))}
                 </nav>
-                <div className="flex flex-wrap items-center gap-1">
+                <div className="ml-auto flex flex-wrap items-center gap-1">
                     {account ? (
                         <>
                             <a
                                 href={`${accountSite}/account`}
-                                className={quiet}
+                                className={cn(quiet, 'gap-2.5')}
                                 title={
                                     account.email
                                         ? t('signedInAs', {
@@ -75,6 +81,7 @@ export function SiteHeader({
                                         : undefined
                                 }
                             >
+                                <LiveDot />
                                 {account.name ?? account.email ?? t('account')}
                             </a>
                             <form

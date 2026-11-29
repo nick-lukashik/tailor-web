@@ -8,13 +8,21 @@ export const contractErrorCodes = [
     'NOT_FOUND',
     /** Conflicts with the current state, e.g. a CV is already being made. */
     'CONFLICT',
+    /** The body is over 1 MiB. */
+    'PAYLOAD_TOO_LARGE',
+    /** Valid, but cannot be done: a profile that does not make a CV. */
+    'UNPROCESSABLE',
     'RATE_LIMITED',
     'INTERNAL',
+    /** A dependency is busy or down: retry later. */
+    'UNAVAILABLE',
+    /** The backend ran out of its own time. */
+    'TIMEOUT',
 ] as const
 export type ContractErrorCode = (typeof contractErrorCodes)[number]
 
-/** Contract codes plus UNAVAILABLE: no answer (network, timeout, gateway). */
-export type ApiErrorCode = ContractErrorCode | 'UNAVAILABLE'
+/** Contract codes; UNAVAILABLE also stands for no answer at all (network, timeout, gateway). */
+export type ApiErrorCode = ContractErrorCode
 
 export type ApiIssue = {
     path: string
@@ -42,6 +50,8 @@ export class ApiError extends Error {
         message: string,
         readonly details: ApiIssue[] = [],
         readonly requestId?: string,
+        /** The answer's body as it came, for what the contract adds to an error (a 409's `currentVersion`). */
+        readonly body?: unknown,
     ) {
         super(message)
     }
@@ -104,7 +114,7 @@ export function toApiError(status: number, body: unknown, requestId?: string): A
             path: pathOf(issue.path),
             message: issue.message,
         }))
-        return new ApiError(status, body.code, body.message, details, body.requestId || requestId)
+        return new ApiError(status, body.code, body.message, details, body.requestId || requestId, body)
     }
     return new ApiError(status, codeForStatus(status), `HTTP ${status}`, [], requestId)
 }

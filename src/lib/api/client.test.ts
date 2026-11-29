@@ -1,7 +1,21 @@
 import { describe, expect, it, vi } from 'vitest'
-import { applicationsApi } from './applications'
-import { createApiClient } from './client'
+import { type ApiClient, createApiClient } from './client'
 import { type ApiError, fieldOf, isApiError, pathOf, toApiError } from './errors'
+
+/** A plain resource, to exercise the client apart from any real endpoint. */
+const notesApi = {
+    list: (api: ApiClient, query: Record<string, number | undefined> = {}, signal?: AbortSignal) =>
+        api.request<unknown>('/notes', {
+            query,
+            signal,
+        }),
+    get: (api: ApiClient, id: string) => api.request<unknown>(`/notes/${id}`),
+    create: (api: ApiClient, body: unknown) =>
+        api.request<unknown>('/notes', {
+            method: 'POST',
+            body,
+        }),
+}
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
     new Response(JSON.stringify(body), {
@@ -50,20 +64,20 @@ describe('createApiClient', () => {
         const { api, fetch, onResponse } = clientWith(json(200, page))
 
         await expect(
-            applicationsApi.list(api, {
+            notesApi.list(api, {
                 limit: 20,
                 cursor: undefined,
             }),
         ).resolves.toEqual(page)
 
         const [url, init] = fetch.mock.calls[0] ?? []
-        expect(url).toBe('http://api.test/api/v1/applications?limit=20')
+        expect(url).toBe('http://api.test/notes?limit=20')
         expect(init?.method).toBe('GET')
         expect(new Headers(init?.headers).get('x-request-id')).toBe('req-12345678')
         expect(onResponse).toHaveBeenCalledWith(
             expect.objectContaining({
                 method: 'GET',
-                path: '/api/v1/applications',
+                path: '/notes',
                 status: 200,
             }),
         )
@@ -82,7 +96,7 @@ describe('createApiClient', () => {
         const { api, fetch } = clientWith(json(201, application))
 
         await expect(
-            applicationsApi.create(api, {
+            notesApi.create(api, {
                 company: 'Hi',
                 role: '',
                 vacancyText: '',
@@ -123,7 +137,7 @@ describe('createApiClient', () => {
         )
 
         const error = await caught(
-            applicationsApi.create(api, {
+            notesApi.create(api, {
                 company: '',
                 role: '',
                 vacancyText: '',
@@ -152,7 +166,7 @@ describe('createApiClient', () => {
                 requestId: 'r1',
             }),
         )
-        await expect(applicationsApi.get(api, 'missing')).rejects.toMatchObject({
+        await expect(notesApi.get(api, 'missing')).rejects.toMatchObject({
             status: 404,
             code: 'NOT_FOUND',
         })
@@ -167,7 +181,7 @@ describe('createApiClient', () => {
                 },
             }),
         )
-        const error = (await caught(applicationsApi.list(api))) as ApiError
+        const error = (await caught(notesApi.list(api))) as ApiError
         expect(error).toMatchObject({
             status: 502,
             code: 'UNAVAILABLE',
@@ -178,7 +192,7 @@ describe('createApiClient', () => {
 
     it('turns a network failure into UNAVAILABLE', async () => {
         const { api, onResponse } = clientWith(new TypeError('fetch failed'))
-        await expect(applicationsApi.list(api)).rejects.toMatchObject({
+        await expect(notesApi.list(api)).rejects.toMatchObject({
             status: 0,
             code: 'UNAVAILABLE',
         })
@@ -190,7 +204,7 @@ describe('createApiClient', () => {
         controller.abort()
         const abort = new DOMException('Aborted', 'AbortError')
         const { api } = clientWith(abort)
-        await expect(applicationsApi.list(api, {}, controller.signal)).rejects.toBe(abort)
+        await expect(notesApi.list(api, {}, controller.signal)).rejects.toBe(abort)
     })
 
     it('rejects a 2xx answer that is not JSON', async () => {
@@ -199,7 +213,7 @@ describe('createApiClient', () => {
                 status: 200,
             }),
         )
-        await expect(applicationsApi.list(api)).rejects.toMatchObject({
+        await expect(notesApi.list(api)).rejects.toMatchObject({
             code: 'INTERNAL',
         })
     })

@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-/** The app mark ("N" on the primary colour, --primary in globals.css), drawn at any square size. */
+/** The app mark ("NL", white on black with a white line, as the kit draws things), at any square size. */
 export function mark(size: number) {
     return new ImageResponse(
         <div
@@ -10,14 +10,14 @@ export function mark(size: number) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                background: '#171717',
+                background: '#000000',
                 color: '#ffffff',
-                fontSize: size * 0.62,
+                fontSize: size * 0.5,
                 fontWeight: 700,
-                borderRadius: size * 0.2,
+                border: `${Math.max(1, Math.round(size / 32))}px solid #ffffff`,
             }}
         >
-            N
+            NL
         </div>,
         {
             width: size,

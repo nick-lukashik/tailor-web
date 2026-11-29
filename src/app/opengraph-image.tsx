@@ -22,9 +22,9 @@ export default function OpengraphImage() {
                 flexDirection: 'column',
                 justifyContent: 'center',
                 padding: 80,
-                // The site's palette (globals.css): background, foreground, primary, muted text.
-                background: '#ffffff',
-                color: '#0a0a0a',
+                // Mono Brutal: black ground, white text.
+                background: '#000000',
+                color: '#ffffff',
             }}
         >
             <div
@@ -41,14 +41,14 @@ export default function OpengraphImage() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        borderRadius: 16,
-                        background: '#171717',
+                        border: '2px solid #ffffff',
+                        background: '#000000',
                         color: '#ffffff',
-                        fontSize: 44,
+                        fontSize: 36,
                         fontWeight: 700,
                     }}
                 >
-                    N
+                    NL
                 </div>
                 <div
                     style={{

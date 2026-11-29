@@ -23,7 +23,8 @@
             "@/*": ["./src/*"]
         },
         "allowJs": true,
-        "esModuleInterop": true
+        "esModuleInterop": true,
+        "allowImportingTsExtensions": true
     },
     "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "**/*.mts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
     "exclude": ["node_modules", ".next/standalone"]

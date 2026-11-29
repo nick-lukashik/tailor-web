@@ -29,7 +29,7 @@ already does.
 
 ## Env validation (`src/lib/env/`)
 
-- One schema, server only: `server.ts` (starts with `import 'server-only'`, e.g. `API_URL: z.url()`), read at
+- One schema, server only: `server.ts` (starts with `import 'server-only'`, e.g. `PROFILE_API_URL: z.url()`), read at
   runtime. Export the parsed, typed object. Other code imports it and never touches `process.env`.
 - No `NEXT_PUBLIC_*` value that differs between environments: Next inlines them at build time, and one image
   runs on stage and prod. A build-time constant, if ever needed, gets its own schema built from literal
@@ -48,6 +48,9 @@ already does.
 - Use `safeParse` for user input. Use `parse` where a failure would be a bug.
 - The CSP has no `'unsafe-eval'`. Zod probes `new Function` for its JIT, and in the browser that probe raises
   a CSP violation report. Client code that parses should call `z.config({ jitless: true })` once at startup.
-  Never use `z.compile()`, which needs `new Function`.
+  Never use `z.compile()`, which needs `new Function`. The one client module that parses is
+  `src/lib/profile/normalize.ts` (the import dialog), loaded on demand so Zod stays out of the first bundle.
+- `src/lib/profile/schema.ts` is a copy of the backend's document schema. It never decides whether a save may
+  go: the backend does. A unit test (`profile.test.ts`) keeps the form in step with it.
 - For Russian built-in messages: `z.config(z.locales.ru())`. User-facing form errors should still come from
   next-intl keys.

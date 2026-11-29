@@ -49,7 +49,6 @@ Biome is the only linter and formatter here. Never add ESLint or Prettier (packa
   `interface`), `useFilenamingConvention` (kebab-case file names).
 - The one accepted exception: module augmentation (`declare module 'next-intl'`, `'@tanstack/react-query'`)
   keeps `interface`, because only interfaces merge. Those lines carry a `biome-ignore` with that reason.
-- shadcn/ui components arrive in another style; `pnpm format` converts them. Fix the rest by hand.
 
 ## Suppressions (last resort, reason required)
 

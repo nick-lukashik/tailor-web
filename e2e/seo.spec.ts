@@ -4,10 +4,10 @@ import { en, expect, test } from './fixtures'
 const PURPOSE = /\bCV\b|résumé|resume|vacanc|cover letter|job|ваканс|резюме|работ/i
 
 test.describe('SEO and security', () => {
-    test('/ has nothing of its own: it leads to the applications', async ({ page, baseURL }) => {
+    test('/ has nothing of its own: it leads to the profile', async ({ page, baseURL }) => {
         await page.goto('/')
-        await expect(page).toHaveURL(`${baseURL}/applications`)
-        const self = new RegExp(`^${baseURL}/applications$`)
+        await expect(page).toHaveURL(`${baseURL}/profile`)
+        const self = new RegExp(`^${baseURL}/profile$`)
         await expect(page.locator('link[rel="canonical"]').first()).toHaveAttribute('href', self)
         await expect(page.locator('meta[property="og:url"]').first()).toHaveAttribute('content', self)
         await expect(page.locator('link[rel="alternate"][hreflang="x-default"]').first()).toHaveAttribute('href', self)
@@ -25,8 +25,6 @@ test.describe('SEO and security', () => {
 
     test('every page says noindex, nofollow', async ({ page }) => {
         for (const path of [
-            '/applications',
-            '/applications/application-045',
             '/profile',
             '/nowhere',
         ]) {
@@ -44,7 +42,7 @@ test.describe('SEO and security', () => {
             'en',
             'ru',
         ]) {
-            await page.goto(`/applications?lang=${lang}`)
+            await page.goto(`/profile?lang=${lang}`)
             const meta = (selector: string) => page.locator(selector).first()
             for (const selector of [
                 'meta[property="og:site_name"]',
@@ -62,12 +60,12 @@ test.describe('SEO and security', () => {
     })
 
     test('a page has title, description, canonical, hreflang, Open Graph and JSON-LD', async ({ page, baseURL }) => {
-        const path = '/applications'
-        const title = `${en.applications.meta.title} · ${en.meta.siteName}`
+        const path = '/profile'
+        const title = `${en.profile.meta.title} · ${en.meta.siteName}`
         const response = await page.goto(`${path}?lang=en`)
         await expect(page).toHaveTitle(title)
         const meta = (selector: string) => page.locator(selector).first()
-        await expect(meta('meta[name="description"]')).toHaveAttribute('content', en.applications.meta.description)
+        await expect(meta('meta[name="description"]')).toHaveAttribute('content', en.profile.meta.description)
         await expect(meta('link[rel="canonical"]')).toHaveAttribute('href', `${baseURL}${path}?lang=en`)
         await expect(meta('link[rel="alternate"][hreflang="ru"]')).toHaveAttribute(
             'href',
@@ -94,7 +92,7 @@ test.describe('SEO and security', () => {
     })
 
     test('pages carry a nonce CSP without unsafe-inline scripts and security headers', async ({ page }) => {
-        const response = await page.goto('/applications')
+        const response = await page.goto('/profile')
         const headers = response?.headers() ?? {}
         const csp = headers['content-security-policy'] ?? ''
         const scriptSrc = csp.split('; ').find(part => part.startsWith('script-src ')) ?? ''
@@ -141,11 +139,11 @@ test.describe('SEO and security', () => {
     })
 
     test('the /api proxy forwards to the backend and keeps contract errors', async ({ request }) => {
-        const page = await request.get('/api/v1/applications?limit=2')
-        expect(page.status()).toBe(200)
-        expect((await page.json()).items).toHaveLength(2)
+        const versions = await request.get('/api/profile/versions')
+        expect(versions.status()).toBe(200)
+        expect(await versions.json()).toHaveLength(3)
 
-        const missing = await request.get('/api/v1/applications/nope')
+        const missing = await request.get('/api/profile/versions/999')
         expect(missing.status()).toBe(404)
         expect(await missing.json()).toMatchObject({
             code: 'NOT_FOUND',

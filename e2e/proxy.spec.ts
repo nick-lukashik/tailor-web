@@ -1,5 +1,5 @@
 import http from 'node:http'
-import { expect, mockApi, test, uniqueTitle } from './fixtures'
+import { expect, mockApi, test } from './fixtures'
 import { BODY_TIMEOUT_MS, UPSTREAM_TIMEOUT_MS } from './servers'
 
 // The /api proxy against the mock API: the 1 MiB body limit, the body and
@@ -11,6 +11,14 @@ const JSON_HEADERS = {
     'content-type': 'application/json',
 }
 const deadlines = !process.env.PW_BASE_URL
+/** A save the mock never answers (e2e/mock-api/server.ts). */
+const SLOW = {
+    document: {
+        career: {
+            headline: '!slow',
+        },
+    },
+}
 
 type Answer = {
     status: number
@@ -19,7 +27,7 @@ type Answer = {
 }
 
 /**
- * POSTs `total` bytes with node:http, which can send a chunked body (no
+ * PUTs `total` bytes with node:http, which can send a chunked body (no
  * Content-Length) and send it slowly; APIRequestContext can do neither.
  * Stops sending once the answer arrives.
  */
@@ -40,7 +48,7 @@ function post(
     const started = performance.now()
     return new Promise((resolve, reject) => {
         const request = http.request(url, {
-            method: 'POST',
+            method: 'PUT',
             headers: {
                 ...JSON_HEADERS,
                 ...(chunked
@@ -92,7 +100,7 @@ test.describe('/api proxy', () => {
     })
 
     test('a body over 1 MiB with Content-Length gets 413 and never reaches the API', async ({ request }) => {
-        const response = await request.post('/api/v1/applications', {
+        const response = await request.put('/api/profile', {
             headers: JSON_HEADERS,
             data: Buffer.alloc(2 * MiB, 'a'),
         })
@@ -105,7 +113,7 @@ test.describe('/api proxy', () => {
     })
 
     test('a chunked body over 1 MiB gets 413 and never reaches the API', async ({ baseURL }) => {
-        const answer = await post(`${baseURL}/api/v1/applications`, {
+        const answer = await post(`${baseURL}/api/profile`, {
             total: 2 * MiB,
             chunked: true,
         })
@@ -117,10 +125,10 @@ test.describe('/api proxy', () => {
     })
 
     test('a body of exactly 1 MiB is forwarded whole', async ({ request }) => {
-        const prefix = '{"company":"Limit","vacancyText":"'
-        const suffix = '"}'
+        const prefix = '{"document":{"story":{"aboutMe":"'
+        const suffix = '"}}}'
         const data = prefix + 'a'.repeat(MiB - prefix.length - suffix.length) + suffix
-        const response = await request.post('/api/v1/applications', {
+        const response = await request.put('/api/profile', {
             headers: JSON_HEADERS,
             data,
         })
@@ -128,23 +136,26 @@ test.describe('/api proxy', () => {
         expect(response.status()).toBe(400)
         const [received] = await mockApi.requests()
         expect(received).toMatchObject({
-            method: 'POST',
+            method: 'PUT',
             bodyBytes: MiB,
         })
         expect(received?.headers['content-length']).toBe(String(MiB))
     })
 
-    test('a normal POST still works', async ({ request }) => {
-        const company = uniqueTitle('Proxied')
-        const response = await request.post('/api/v1/applications', {
+    test('a normal PUT still works', async ({ request }) => {
+        const response = await request.put('/api/profile', {
             data: {
-                company,
-                vacancyText: 'Through the proxy.',
+                document: {
+                    career: {
+                        headline: 'Through the proxy',
+                    },
+                },
+                baseVersion: 3,
             },
         })
-        expect(response.status()).toBe(201)
+        expect(response.status()).toBe(200)
         expect(await response.json()).toMatchObject({
-            company,
+            version: 4,
         })
         expect(response.headers()['x-app-version']).toBe('e2e')
     })
@@ -152,7 +163,7 @@ test.describe('/api proxy', () => {
     test('a body that arrives too slowly gets 408 at the body deadline', async ({ baseURL }) => {
         test.skip(!deadlines, 'the shortened deadlines are set on the bundled servers')
         // 1 byte every 200 ms: 100 bytes would take 20 s.
-        const answer = await post(`${baseURL}/api/v1/applications`, {
+        const answer = await post(`${baseURL}/api/profile`, {
             total: 100,
             chunked: true,
             chunkSize: 1,
@@ -167,10 +178,8 @@ test.describe('/api proxy', () => {
     test('an API that does not answer gets 504 at the upstream deadline', async ({ request }) => {
         test.skip(!deadlines, 'the shortened deadlines are set on the bundled servers')
         const started = performance.now()
-        const response = await request.post('/api/v1/applications', {
-            data: {
-                company: '!slow',
-            },
+        const response = await request.put('/api/profile', {
+            data: SLOW,
         })
         const ms = performance.now() - started
         expect(response.status()).toBe(504)
@@ -184,11 +193,9 @@ test.describe('/api proxy', () => {
     })
 
     test('a client that goes away aborts the API call', async ({ baseURL }) => {
-        const body = JSON.stringify({
-            company: '!slow',
-        })
-        const request = http.request(`${baseURL}/api/v1/applications`, {
-            method: 'POST',
+        const body = JSON.stringify(SLOW)
+        const request = http.request(`${baseURL}/api/profile`, {
+            method: 'PUT',
             headers: {
                 ...JSON_HEADERS,
                 'content-length': String(Buffer.byteLength(body)),
@@ -201,8 +208,20 @@ test.describe('/api proxy', () => {
         await expect.poll(async () => (await mockApi.requests())[0]?.aborted).toBe(true)
     })
 
+    test("only the profile service's routes are exposed", async ({ request }) => {
+        for (const path of [
+            '/api/health/ready',
+            '/api/openapi.json',
+            '/api/__mock/requests',
+            '/api/v1/profile',
+        ]) {
+            expect((await request.get(path)).status(), path).toBe(404)
+        }
+        expect(await mockApi.requests()).toEqual([])
+    })
+
     test("a client's identity headers never reach the API", async ({ request }) => {
-        const response = await request.get('/api/v1/applications?limit=1', {
+        const response = await request.get('/api/profile/versions', {
             headers: {
                 authorization: 'Bearer forged',
                 cookie: 'session=forged',

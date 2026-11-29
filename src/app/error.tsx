@@ -1,8 +1,8 @@
 'use client'
 
+import { Button } from '@nick-lukashik/ui/button'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Button } from '@/components/ui/button'
 
 type ErrorProps = {
     error: unknown
@@ -17,19 +17,19 @@ export default function ErrorPage({ error, retry }: ErrorProps) {
     return (
         <section
             role="alert"
-            className="mx-auto grid max-w-xl gap-4 py-10 text-center"
+            className="wrap grid justify-items-start gap-5 py-16"
         >
             <title>{t('title')}</title>
-            <h1 className="text-3xl font-bold tracking-tight">{t('title')}</h1>
-            <p className="text-muted-foreground">{t('body')}</p>
+            <h1 className="display text-5xl">{t('title')}</h1>
+            <p className="max-w-xl text-soft">{t('body')}</p>
             {digest && (
-                <p className="font-mono text-sm text-muted-foreground">
+                <p className="label text-muted-foreground">
                     {t('digest', {
                         digest,
                     })}
                 </p>
             )}
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="flex flex-wrap gap-3">
                 <Button onClick={() => retry()}>{t('retry')}</Button>
                 <Button
                     asChild

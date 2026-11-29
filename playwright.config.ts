@@ -1,5 +1,4 @@
 import { defineConfig, devices } from '@playwright/test'
-import { type BackendOptions } from './e2e/fixtures'
 import {
     API_DOWN_PORT,
     BODY_TIMEOUT_MS,
@@ -7,7 +6,6 @@ import {
     GTM_PORT,
     ID_PORT,
     MOCK_API_PORT,
-    REAL_API_SITE_PORT,
     SITE_PORT,
     SSO_HOME_URL,
     SSO_PORT,
@@ -18,10 +16,7 @@ import {
 // mock API, both started below: without accounts (as local work), and once
 // with accounts on against e2e/mock-id.mjs (as prod). PW_BASE_URL points it at a running site
 // instead (then the mock API is yours to start, see e2e/fixtures.ts).
-// E2E_API_URL adds a server of the same build against that real API, for the
-// real-api project (`pnpm test:e2e:real`, README).
 const external = process.env.PW_BASE_URL
-const realApi = process.env.E2E_API_URL
 const baseURL = external ?? `http://127.0.0.1:${SITE_PORT}`
 // Test only: the sealed cookie of this run, shared by the mock account site and the SSO site.
 const SESSION_SECRET = 'e2e-site-session-secret-0123456789abcdef'
@@ -32,7 +27,7 @@ const site = (port: number, env: Record<string, string>) => ({
     env: {
         PORT: String(port),
         HOSTNAME: '127.0.0.1',
-        API_URL: `http://127.0.0.1:${MOCK_API_PORT}`,
+        PROFILE_API_URL: `http://127.0.0.1:${MOCK_API_PORT}`,
         SITE_URL: `http://127.0.0.1:${port}`,
         APP_VERSION: 'e2e',
         LOG_LEVEL: 'warn',
@@ -42,7 +37,7 @@ const site = (port: number, env: Record<string, string>) => ({
     timeout: 60_000,
 })
 
-export default defineConfig<BackendOptions>({
+export default defineConfig({
     testDir: './e2e',
     // The mock API keeps state in memory: one worker, reset before each test.
     workers: 1,
@@ -82,16 +77,6 @@ export default defineConfig<BackendOptions>({
                 ...devices['Desktop Chrome'],
             },
         },
-        {
-            // The same applications specs against a real API; skipped without E2E_API_URL.
-            name: 'real-api',
-            testMatch: 'applications.spec.ts',
-            use: {
-                ...devices['Desktop Chrome'],
-                baseURL: external ?? `http://127.0.0.1:${REAL_API_SITE_PORT}`,
-                backendKind: 'real',
-            },
-        },
     ],
     webServer: external
         ? undefined
@@ -101,7 +86,7 @@ export default defineConfig<BackendOptions>({
                   url: `http://127.0.0.1:${MOCK_API_PORT}/health/ready`,
                   env: {
                       PORT: String(MOCK_API_PORT),
-                      MOCK_DELAY_MS: '700',
+                      MOCK_DELAY_MS: '300',
                   },
                   reuseExistingServer: false,
               },
@@ -130,14 +115,7 @@ export default defineConfig<BackendOptions>({
                   HOME_URL: SSO_HOME_URL,
               }),
               site(API_DOWN_PORT, {
-                  API_URL: `http://127.0.0.1:${DEAD_API_PORT}`,
+                  PROFILE_API_URL: `http://127.0.0.1:${DEAD_API_PORT}`,
               }),
-              ...(realApi
-                  ? [
-                        site(REAL_API_SITE_PORT, {
-                            API_URL: realApi,
-                        }),
-                    ]
-                  : []),
           ],
 })

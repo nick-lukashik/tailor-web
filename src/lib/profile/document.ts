@@ -1,0 +1,131 @@
+import { type ProfileDocument, type ProfileSectionKey } from '@/lib/api/types'
+
+/** The sections in the order of the document (and of the navigation). */
+export const SECTIONS = [
+    'person',
+    'career',
+    'employments',
+    'cases',
+    'skills',
+    'education',
+    'languages',
+    'summary',
+    'story',
+    'applicationFacts',
+    'answers',
+    'voice',
+    'settings',
+] as const satisfies readonly ProfileSectionKey[]
+
+export type Section = (typeof SECTIONS)[number]
+
+export const isSection = (value: unknown): value is Section => SECTIONS.includes(value as Section)
+
+/** The 12 categories a case is rated on, 0 to 5. */
+export const CASE_CATEGORIES = [
+    'FE',
+    'BE',
+    'AR',
+    'RE',
+    'PF',
+    'QA',
+    'SE',
+    'OW',
+    'EE',
+    'CO',
+    'UX',
+    'AI',
+] as const
+
+/**
+ * The document before the first save: what the backend makes of `{}` (a unit test
+ * compares the two), so the form has every section to fill.
+ */
+export function blankDocument(): ProfileDocument {
+    return {
+        person: {
+            names: [],
+            signatures: [],
+            location: {
+                city: '',
+                country: '',
+                timezone: '',
+            },
+            links: [],
+            citizenship: [],
+            residence: [],
+        },
+        career: {
+            headline: '',
+            targetRoles: [],
+            stackLine: '',
+        },
+        employments: [],
+        cases: [],
+        skills: [],
+        education: {
+            degrees: [],
+            certificates: [],
+        },
+        languages: [],
+        summary: [],
+        story: {
+            aboutMe: '',
+            careerPath: [],
+            personal: [],
+            motivation: '',
+        },
+        applicationFacts: {
+            workAuthorization: {
+                byCountry: [],
+            },
+            relocation: {
+                destinations: [],
+            },
+            workFormats: [],
+            salary: [],
+            contract: '',
+            usTaxForm: '',
+            eeo: 'prefer_not_to_say',
+        },
+        answers: [],
+        voice: {
+            rules: [],
+            stopPhrases: [],
+            templates: [],
+            samples: [],
+        },
+        settings: {
+            maxPages: 2,
+            template: 'minimal-violet',
+            font: '',
+            cvLocale: 'en',
+            factsMode: 'strict',
+            cvShowLocation: true,
+            cvShowPhone: true,
+            promptAdditions: {
+                cv: '',
+                letters: '',
+            },
+        },
+    }
+}
+
+const size = (value: unknown) => (Array.isArray(value) ? value.length : 0)
+
+/** How many entries a section holds, for the navigation; null where a count says nothing. */
+export function sectionCount(document: ProfileDocument, section: Section): number | null {
+    const value: unknown = document[section]
+    if (Array.isArray(value)) return value.length
+    const record = (value ?? {}) as Record<string, unknown>
+    switch (section) {
+        case 'education':
+            return size(record.degrees) + size(record.certificates)
+        case 'story':
+            return size(record.personal) + size(record.careerPath)
+        case 'voice':
+            return size(record.rules) + size(record.templates)
+        default:
+            return null
+    }
+}
