@@ -59,3 +59,23 @@ select optgroup {
 :focus-visible {
     --tw-outline-style: solid;
 }
+
+/* Scroll bars in the kit's lines: thin, grey on black, for the page and every scroller. */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+}
+
+/*
+ * A side panel of filters: it stays under the sticky header and, when it is taller than the window,
+ * scrolls on its own, apart from the list beside it (Vacancies and Applications).
+ */
+@utility side-panel {
+    max-height: calc(100dvh - 7.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    /* Room for the focus rings (outline-offset 2px) the scroller would cut, without moving the panel. */
+    margin: -0.25rem 0 0 -0.25rem;
+    padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+}
