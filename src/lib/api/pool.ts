@@ -15,6 +15,7 @@ import {
     type PackList,
     type PoolItem,
     type PoolQuery,
+    type Readiness,
     type SavedAnswer,
     type UpdateApplicationInput,
 } from './types'
@@ -156,6 +157,16 @@ export const coverLetterUrl = (applicationId: string, packId: string) =>
 export const cvMoving = (cv: Pick<Cv, 'status'> | null | undefined) =>
     cv?.status === 'queued' || cv?.status === 'composing' || cv?.status === 'checking' || cv?.status === 'rendering'
 
+/** Whether a part of an application is being made (its match, CV or materials): its row is read again. */
+export const readinessMoving = (readiness: Readiness | null | undefined) =>
+    readiness != null
+    && [
+        readiness.match,
+        readiness.cv,
+        readiness.answers,
+        readiness.letters,
+    ].includes('running')
+
 /**
  * Rows per request when the whole pool is read. The API takes 200, but then gives the CV of the
  * first 100 rows of a page only (seen on the stand, 1.5): 100 keeps every row's CV.
@@ -211,8 +222,9 @@ export const poolQueries = {
         queryOptions({
             queryKey: poolKeys.entire(),
             queryFn: ({ signal }) => readPool(api, signal),
-            // Each row carries its newest CV: the pool is read again while one of them moves.
-            refetchInterval: query => (query.state.data?.items.some(row => cvMoving(row.cv)) ? 5000 : false),
+            // Each row carries its newest CV and its readiness: the pool is read again while one of them moves.
+            refetchInterval: query =>
+                query.state.data?.items.some(row => cvMoving(row.cv) || readinessMoving(row.readiness)) ? 5000 : false,
         }),
     application: (api: ApiClient, id: string) =>
         queryOptions({

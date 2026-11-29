@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto'
 import { type AgendaRow, handleAgenda, type PoolAccess, quietInterviews, recordsOf, resetAgenda } from './agenda.ts'
 import { pdfOf, pngOf } from './files.ts'
-import { type PackContext, packRoute, resetPacks, seedPack } from './packs.ts'
+import { type PackContext, packRoute, packState, resetPacks, seedPack } from './packs.ts'
 import { needsTextItems, type Reply, seededVacancy, seedNeedsText, vacancyForPool } from './vacancies.ts'
 
 const STATUSES = [
@@ -286,6 +286,7 @@ function matchView(run: MatchRun) {
         result,
         reusedFrom: null,
         origin: 'person',
+        stale: false,
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
     }
@@ -538,6 +539,7 @@ function cvView(row: Row, run: CvRun) {
             : null,
         report: ready ? cvReportOf(run) : null,
         origin: 'person',
+        stale: false,
         createdAt: run.createdAt,
         finishedAt: run.finishedAt,
     }
@@ -589,6 +591,35 @@ function readyCv(row: Row, at: string, profileVersion: number) {
 
 // --- views ---
 
+/** What of the application is made (the generator's readiness, D-159). */
+function readinessOf(row: Row) {
+    const matchRun = row.matches.at(-1)
+    const cvRun = row.cvs.at(-1)
+    const materials = packState(row.id)
+    return {
+        match: !matchRun
+            ? 'none'
+            : matchRun.status === 'succeeded'
+              ? 'ready'
+              : matchRun.status === 'failed'
+                ? 'failed'
+                : 'running',
+        cv: !cvRun ? 'none' : cvRun.status === 'ready' || cvRun.status === 'failed' ? cvRun.status : 'running',
+        answers: materials,
+        letters: materials,
+    }
+}
+
+/** What of the application was built by older rules than today's (D-175). */
+function staleOf(_row: Row) {
+    return {
+        vacancy: false,
+        match: false,
+        cv: false,
+        materials: false,
+    }
+}
+
 function view(row: Row) {
     const vacancy = row.vacancyId ? vacancyForPool(row.vacancyId) : null
     return {
@@ -611,6 +642,8 @@ function view(row: Row) {
         updatedAt: row.updatedAt,
         statusChangedAt: row.statusChangedAt,
         activityAt: row.activityAt,
+        readiness: readinessOf(row),
+        stale: staleOf(row),
     }
 }
 
@@ -633,6 +666,8 @@ function applicationView(row: Row) {
         cv: newestReadyCv(row) ? cvView(row, newestReadyCv(row) as CvRun) : null,
         cvUnderWay: cvUnderWay(row) ? cvView(row, cvUnderWay(row) as CvRun) : null,
         ...recordsOf(row.id),
+        readiness: readinessOf(row),
+        stale: staleOf(row),
         unavailable: [],
     }
 }

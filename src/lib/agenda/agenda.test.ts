@@ -195,32 +195,17 @@ describe('the settings form', () => {
             hrToTech: 0.5,
             techPassed: 0.5,
         },
-        dailyLimits: {
-            C: 2,
-            D: 0,
-        },
-        weekdayTotal: null,
-        weekendTotal: 10,
         revision: 1,
     }
 
     it('round-trips the settings through the form', () => {
         const draft = settingsDraft(settings)
         expect(draft.goals.appliedToHr).toBe('8')
-        expect(draft.limits).toEqual({
-            A: '',
-            B: '',
-            C: '2',
-            D: '0',
-        })
         expect(settingsProblems(draft)).toEqual({})
         expect(settingsInput(draft)).toEqual({
             timeZone: 'Europe/Berlin',
             followUpDays: 10,
             goals: settings.goals,
-            dailyLimits: settings.dailyLimits,
-            weekdayTotal: null,
-            weekendTotal: 10,
         })
     })
 
@@ -231,18 +216,9 @@ describe('the settings form', () => {
             settingsChanges(settings, {
                 ...draft,
                 followUpDays: '7',
-                limits: {
-                    ...draft.limits,
-                    A: '3',
-                },
             }),
         ).toEqual({
             followUpDays: 7,
-            dailyLimits: {
-                A: 3,
-                C: 2,
-                D: 0,
-            },
         })
     })
 
@@ -265,38 +241,23 @@ describe('the settings form', () => {
             settingsProblems({
                 ...draft,
                 timeZone: 'Nowhere/City',
-                followUpDays: '0',
                 goals: {
                     ...draft.goals,
                     hrToTech: '120',
                 },
-                limits: {
-                    ...draft.limits,
-                    A: '1.5',
-                },
-                weekendTotal: 'many',
+                followUpDays: '1.5',
             }),
         ).toEqual({
             timeZone: {
                 kind: 'zone',
             },
             followUpDays: {
-                kind: 'range',
-                min: 1,
-                max: 90,
+                kind: 'whole',
             },
             hrToTech: {
                 kind: 'range',
                 min: 0,
                 max: 100,
-            },
-            limitA: {
-                kind: 'whole',
-            },
-            weekendTotal: {
-                kind: 'range',
-                min: 0,
-                max: 200,
             },
         })
     })

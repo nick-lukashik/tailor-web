@@ -1595,6 +1595,10 @@ export interface components {
                     /** Format: date-time */
                     activityAt: string;
                     cv: components["schemas"]["CvSummary"] | null;
+                    /** @description Null while the generator cannot be asked. */
+                    readiness: components["schemas"]["Readiness"] | null;
+                    /** @description Null when the generator cannot be asked. */
+                    stale: components["schemas"]["Stale"] | null;
                 }[];
                 appliedToday: {
                     A: number;
@@ -1603,14 +1607,6 @@ export interface components {
                     D: number;
                 };
                 appliedTodayTotal: number;
-                left: {
-                    A: number | null;
-                    B: number | null;
-                    C: number | null;
-                    D: number | null;
-                };
-                dayLeft: number | null;
-                overLimit: number;
                 more: number;
                 untriaged: number;
             };
@@ -1923,14 +1919,6 @@ export interface components {
                 hrToTech: number;
                 techPassed: number;
             };
-            dailyLimits: {
-                A?: number;
-                B?: number;
-                C?: number;
-                D?: number;
-            };
-            weekdayTotal: number | null;
-            weekendTotal: number | null;
             revision: number;
         };
         UpdateTrackerSettings: {
@@ -1941,14 +1929,6 @@ export interface components {
                 hrToTech?: number;
                 techPassed?: number;
             };
-            dailyLimits?: {
-                A?: number;
-                B?: number;
-                C?: number;
-                D?: number;
-            };
-            weekdayTotal?: number | null;
-            weekendTotal?: number | null;
         };
         InterviewList: {
             items: components["schemas"]["InterviewItem"][];
@@ -2132,6 +2112,10 @@ export interface components {
                 /** Format: date-time */
                 activityAt: string;
                 cv: components["schemas"]["CvSummary"] | null;
+                /** @description Null while the generator cannot be asked. */
+                readiness: components["schemas"]["Readiness"] | null;
+                /** @description Null when the generator cannot be asked. */
+                stale: components["schemas"]["Stale"] | null;
             }[];
             total: number;
             nextCursor: string | null;
@@ -2176,6 +2160,10 @@ export interface components {
             cv: components["schemas"]["Cv"] | null;
             cvUnderWay: components["schemas"]["Cv"] | null;
             unavailable: "generator"[];
+            /** @description Null while the generator cannot be asked. */
+            readiness: components["schemas"]["Readiness"] | null;
+            /** @description Null when the generator cannot be asked. */
+            stale: components["schemas"]["Stale"] | null;
         };
         ApplicationEvent: {
             /** Format: uuid */
@@ -2220,6 +2208,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             finishedAt: string | null;
+            /** @description Built with older rules than today's: a prompt, the vacancy's parse or the format moved on (D-175). */
+            stale: boolean;
         };
         MatchResult: {
             /** @enum {number} */
@@ -2301,6 +2291,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             finishedAt: string | null;
+            /** @description Built with older rules than today's: a prompt, the vacancy's parse or the format moved on (D-175). */
+            stale: boolean;
         };
         CvInputs: {
             /** Format: uuid */
@@ -2453,6 +2445,8 @@ export interface components {
             finishedAt: string | null;
             /** Format: date-time */
             editedAt: string | null;
+            /** @description Built with older rules than today's: a prompt, the vacancy's parse or the format moved on (D-175). */
+            stale: boolean;
         };
         PackList: {
             items: components["schemas"]["Pack"][];
@@ -2475,6 +2469,24 @@ export interface components {
             version: number;
             /** Format: date-time */
             updatedAt: string;
+        };
+        /** @description What is made for an application (the generator's readiness, D-159): the match, the CV, the form answers and the letters (cover letter and messages) of the materials. */
+        Readiness: {
+            /** @enum {string} */
+            match: "ready" | "running" | "none" | "failed";
+            /** @enum {string} */
+            cv: "ready" | "running" | "none" | "failed";
+            /** @enum {string} */
+            answers: "ready" | "running" | "none" | "failed";
+            /** @enum {string} */
+            letters: "ready" | "running" | "none" | "failed";
+        };
+        /** @description Built by older rules than today's (D-175): a prompt or format version older than the current one; for the vacancy, its parse is older or a newer parse exists. */
+        Stale: {
+            vacancy: boolean;
+            match: boolean;
+            cv: boolean;
+            materials: boolean;
         };
     };
     responses: never;

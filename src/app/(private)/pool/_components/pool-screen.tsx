@@ -34,6 +34,7 @@ import {
 import { cn } from '@/lib/utils'
 import { usePlace } from '../../vacancies/_components/vacancy-facts'
 import { FitBadge, GroupBadge, StatusBadge } from './pool-badges'
+import { ReadinessBadges } from './readiness'
 
 const SEARCH_DELAY_MS = 350
 /** Rows shown before "Show more". */
@@ -747,9 +748,16 @@ function PoolRow({ row, ticked, onTick }: { row: PoolItem; ticked: boolean; onTi
                         </Badge>
                     )}
                     {row.sameAs && <Badge variant="secondary">{t('vacancyStates.same')}</Badge>}
-                    {row.cv && <CvState cv={row.cv} />}
+                    {/* A CV being made says its stage; the readiness below says what is ready to send. */}
+                    {row.cv && (!row.readiness || cvMoving(row.cv)) && <CvState cv={row.cv} />}
                     {!row.vacancyId && !row.sameAs && <Badge variant="info">{t('vacancyStates.waiting')}</Badge>}
                 </div>
+                {row.readiness && (
+                    <ReadinessBadges
+                        readiness={row.readiness}
+                        name={row.vacancy?.company ? `${title}, ${row.vacancy.company}` : title}
+                    />
+                )}
                 {row.match && row.match.missingSkills.length > 0 && (
                     <p className="text-xs text-muted-foreground">
                         {t('missing', {

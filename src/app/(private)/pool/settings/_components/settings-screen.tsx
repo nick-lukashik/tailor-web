@@ -15,14 +15,7 @@ import { poolKeys } from '@/lib/api/pool'
 import { type TrackerSettings } from '@/lib/api/types'
 import { CONTROL, Field } from '../../_components/form-bits'
 
-const GROUPS = [
-    'A',
-    'B',
-    'C',
-    'D',
-] as const
-
-/** The tracker's settings: the zone, when "No answer?" comes, the funnel's goals, the day's limits. */
+/** The tracker's settings: the zone, when "No answer?" comes, the funnel's goals. No daily limits (D-158). */
 export function SettingsScreen() {
     const t = useTranslations('agenda.settings')
     const settings = useQuery(agendaQueries.settings(browserApi))
@@ -180,42 +173,6 @@ function SettingsForm({ settings }: { settings: TrackerSettings }) {
                             )}
                         </div>
                     ))}
-                </div>
-            </fieldset>
-            <fieldset className="grid gap-3">
-                <legend className="display mb-1 text-2xl">{t('limits.title')}</legend>
-                <p className="text-xs text-muted-foreground">{t('limits.help')}</p>
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                    {GROUPS.map(group => (
-                        <div key={group}>
-                            {number(
-                                `limit${group}`,
-                                draft.limits[group],
-                                value =>
-                                    set('limits', {
-                                        ...draft.limits,
-                                        [group]: value,
-                                    }),
-                                t('limits.group', {
-                                    group,
-                                }),
-                            )}
-                        </div>
-                    ))}
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                    {number(
-                        'weekdayTotal',
-                        draft.weekdayTotal,
-                        value => set('weekdayTotal', value),
-                        t('limits.weekday'),
-                    )}
-                    {number(
-                        'weekendTotal',
-                        draft.weekendTotal,
-                        value => set('weekendTotal', value),
-                        t('limits.weekend'),
-                    )}
                 </div>
             </fieldset>
             <div className="flex flex-wrap items-center gap-3">

@@ -42,7 +42,7 @@ Official agent tooling. Optional, and the owner decides. Re-run both commands af
   done on each read of its application; a CV version moves queued → composing → checking → rendering → ready on each
   read of the application, its versions or the pool (Northwind Labs has two ready ones, with texts that differ and a
   report), and `failNextCv()` makes the next one fail (`fit_failed`). Its PDF and page image are small invented files. The agenda (`e2e/mock-api/agenda.ts`): settings in
-  Europe/Berlin (follow-up 10 days, limits C 2 and D 0, weekend 10); Northwind has an HR screen today at 16:00 and a tech
+  Europe/Berlin (follow-up 10 days, no daily limits); Northwind has an HR screen today at 16:00 and a tech
   interview tomorrow, Larkfield a past rejected one; three mail tasks (one done); the funnel is six weeks up to this
   one with a sheet's week (applied 10) and the estimate «Sep–Nov (estimate)»; two links wait for a text (Cobalt's and a
   standalone one). An interview ahead of its application moves its status; `quietNorthwind()` ends Northwind's

@@ -181,7 +181,7 @@ test.describe('the pack', () => {
         await expect(page.getByText(p.started)).toBeVisible()
         await expect(
             page.getByRole('status').filter({
-                hasText: /^Pack version 1: /,
+                hasText: /^Materials, version 1: /,
             }),
         ).toBeVisible()
         await expect(

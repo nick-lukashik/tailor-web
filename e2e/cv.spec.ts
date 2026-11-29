@@ -203,7 +203,8 @@ test.describe('CVs in the pool', () => {
         await page.goto('/pool?hasCv=yes')
         const rows = page.getByRole('main').getByRole('list').last().getByRole('listitem')
         await expect(rows).toHaveCount(1)
-        await expect(rows.first()).toContainText('CV v2: Ready')
+        // A ready CV is said by the row's readiness; its version stage only while it moves.
+        await expect(rows.first()).toContainText('CV: ready')
         await page.goto('/pool')
         await page.getByLabel('Choose AI Product Engineer, Quietloop').check()
         await page.getByLabel('Choose Platform Engineer, Aldercroft').check()
@@ -217,7 +218,7 @@ test.describe('CVs in the pool', () => {
             rows.filter({
                 hasText: 'AI Product Engineer',
             }),
-        ).toContainText('CV v1: Ready', {
+        ).toContainText('CV: ready', {
             // The pool is read again every 5 s while a row's CV moves; the mock moves it one stage per read.
             timeout: 30_000,
         })

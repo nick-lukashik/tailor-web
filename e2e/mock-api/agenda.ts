@@ -137,12 +137,6 @@ const defaults = () => ({
         hrToTech: 0.5,
         techPassed: 0.5,
     },
-    dailyLimits: {
-        C: 2,
-        D: 0,
-    } as Record<string, number>,
-    weekdayTotal: null as number | null,
-    weekendTotal: 10 as number | null,
     revision: 1,
 })
 
@@ -439,10 +433,6 @@ function funnel(pool: PoolAccess) {
 
 function today(pool: PoolAccess, limit: number) {
     const day = dayIn(new Date())
-    const weekend = [
-        0,
-        6,
-    ].includes(new Date(`${day}T12:00:00Z`).getUTCDay())
     const rows = pool.rows()
     const appliedToday: Record<string, number> = {
         A: 0,
@@ -459,22 +449,6 @@ function today(pool: PoolAccess, limit: number) {
                 const group = row.group ?? row.matchGroup
                 if (group) appliedToday[group] = (appliedToday[group] ?? 0) + 1
             }
-    const left: Record<string, number | null> = Object.fromEntries(
-        [
-            'A',
-            'B',
-            'C',
-            'D',
-        ].map(group => {
-            const cap = settings.dailyLimits[group]
-            return [
-                group,
-                cap === undefined ? null : Math.max(0, cap - (appliedToday[group] ?? 0)),
-            ]
-        }),
-    )
-    const cap = weekend ? settings.weekendTotal : settings.weekdayTotal
-    const dayLeft = cap === null ? null : Math.max(0, cap - appliedAll)
     const open = rows.filter(row => (row.status === 'new' || row.status === 'to_apply') && row.vacancyId)
     const grouped = open.filter(row => row.group ?? row.matchGroup)
     const order = 'ABCD'
@@ -485,23 +459,8 @@ function today(pool: PoolAccess, limit: number) {
             || (b.fit ?? 0) - (a.fit ?? 0)
             || a.createdAt.localeCompare(b.createdAt),
     )
-    const taken: Record<string, number> = {}
-    const items: string[] = []
-    let overLimit = 0
-    for (const row of grouped) {
-        const group = (row.group ?? row.matchGroup) as string
-        const room = left[group]
-        if (room !== null && room !== undefined && (taken[group] ?? 0) >= room) {
-            overLimit += 1
-            continue
-        }
-        if (dayLeft !== null && items.length >= dayLeft) {
-            overLimit += 1
-            continue
-        }
-        taken[group] = (taken[group] ?? 0) + 1
-        items.push(row.id)
-    }
+    // No daily limits (D-158): the whole triaged queue, in order.
+    const items = grouped.map(row => row.id)
     const upcoming = new Set(interviews.filter(run => run.day >= day).map(run => run.applicationId))
     const quietSince = Date.now() - settings.followUpDays * 86_400_000
     const followUps = rows
@@ -521,9 +480,6 @@ function today(pool: PoolAccess, limit: number) {
             items: items.slice(0, limit).map(id => pool.view(id)),
             appliedToday,
             appliedTodayTotal: appliedAll,
-            left,
-            dayLeft,
-            overLimit,
             more: Math.max(0, items.length - limit),
             untriaged: open.length - grouped.length,
         },
@@ -841,10 +797,6 @@ export function handleAgenda(
             for (const [key, value] of Object.entries(goals))
                 if (typeof value !== 'number' || value < 0 || value > 1)
                     return invalid(`goals.${key}`, 'Too big: expected number to be <=1')
-            const limits = (input.dailyLimits ?? {}) as Record<string, unknown>
-            for (const [key, value] of Object.entries(limits))
-                if (!Number.isInteger(value) || (value as number) < 0 || (value as number) > 100)
-                    return invalid(`dailyLimits.${key}`, 'Too big: expected number to be <=100')
             settings = {
                 ...settings,
                 ...(typeof input.timeZone === 'string'
@@ -861,14 +813,6 @@ export function handleAgenda(
                     ...settings.goals,
                     ...(goals as Partial<typeof settings.goals>),
                 },
-                dailyLimits:
-                    input.dailyLimits !== undefined
-                        ? (input.dailyLimits as Record<string, number>)
-                        : settings.dailyLimits,
-                weekdayTotal:
-                    input.weekdayTotal !== undefined ? (input.weekdayTotal as number | null) : settings.weekdayTotal,
-                weekendTotal:
-                    input.weekendTotal !== undefined ? (input.weekendTotal as number | null) : settings.weekendTotal,
                 revision: settings.revision + 1,
             }
             return {

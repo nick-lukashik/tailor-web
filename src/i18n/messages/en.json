@@ -1689,21 +1689,36 @@
                 "noFit": "No fit report for this version."
             }
         },
+        "readiness": {
+            "label": "Ready to send: {name}",
+            "item": "{part}: {state}",
+            "parts": {
+                "cv": "CV",
+                "answers": "Answers",
+                "letters": "Letters"
+            },
+            "states": {
+                "ready": "ready",
+                "running": "in progress",
+                "none": "none",
+                "failed": "failed"
+            }
+        },
         "hasCvs": {
             "yes": "Has a CV",
             "no": "No CV yet"
         },
         "pack": {
-            "title": "Pack",
+            "title": "Materials",
             "lead": "Everything to apply with, in one place: copy what you need and send it yourself.",
-            "make": "Make the pack",
+            "make": "Make the materials",
             "again": "Make it again",
-            "started": "The pack is on its way: about a minute.",
-            "startFailed": "Could not start the pack. Try again.",
-            "noVacancy": "The pack comes once the vacancy is in the base.",
+            "started": "The materials are on their way: about a minute.",
+            "startFailed": "Could not start the materials. Try again.",
+            "noVacancy": "The materials come once the vacancy is in the base.",
             "noCv": "No CV yet: the texts will have no CV link. Make the CV first.",
-            "none": "No pack yet: make one to get the form answers and the texts.",
-            "moving": "Pack version {version}: {step}…",
+            "none": "No materials yet: make them to get the form answers and the texts.",
+            "moving": "Materials, version {version}: {step}…",
             "steps": {
                 "queued": "Queued",
                 "queuedNote": "waits for its turn",
@@ -1712,7 +1727,7 @@
                 "checking": "Checking",
                 "checkingNote": "every claim against the CV and the profile"
             },
-            "failed": "Pack version {version} failed: {reason}. Make it again.",
+            "failed": "Materials, version {version}, failed: {reason}. Make them again.",
             "meta": "Version {version} · made {made}",
             "editedAt": "your edits {at}",
             "language": "In {language}",
@@ -1733,7 +1748,7 @@
             "newTab": "(opens in a new tab)",
             "cvLink": "CV link",
             "cvLinkNote": "The texts carry it; the form takes the PDF.",
-            "cvLinkNone": "No CV link: the pack was made before a CV was ready.",
+            "cvLinkNone": "No CV link: the materials were made before a CV was ready.",
             "copyCvLink": "Copy the CV link",
             "check": "{checked, plural, one {# claim checked} other {# claims checked}} against the CV and the profile; {flagged, plural, =0 {nothing flagged} one {# flagged} other {# flagged}}.",
             "outcomes": {
@@ -1743,7 +1758,7 @@
             },
             "warnings": "Check before sending",
             "tabs": {
-                "label": "Parts of the pack",
+                "label": "Parts of the materials",
                 "form": "Form answers · {count}",
                 "texts": "Texts"
             },
@@ -1758,7 +1773,7 @@
                 "listLabel": "The form’s questions with Tailor’s answers",
                 "options": "Options: {options}",
                 "missingTitle": "Your profile lacks {count, plural, one {a fact} other {# facts}} this form asks for",
-                "missingNote": "{count, plural, one {Add it to the profile and make the pack again; until then, answer it on the form yourself.} other {Add them to the profile and make the pack again; until then, answer them on the form yourself.}}",
+                "missingNote": "{count, plural, one {Add it to the profile and make the materials again; until then, answer it on the form yourself.} other {Add them to the profile and make the materials again; until then, answer them on the form yourself.}}",
                 "addFact": "Add {fact} to the profile"
             },
             "facts": {
@@ -1807,12 +1822,12 @@
             "saved": "Saved.",
             "restored": "Tailor’s text is back.",
             "saveFailed": "Could not save. Try again.",
-            "notReady": "The pack is being made again: wait for it, then edit.",
+            "notReady": "The materials are being made again: wait for them, then edit.",
             "editLabel": "Your text for “{what}”",
             "emptyRestores": "Leave it empty to restore Tailor’s text.",
             "keep": "Keep in the answers bank",
             "keepFor": "Keep in the answers bank: {what}",
-            "keepNote": "The next pack takes this answer for a question of this kind, without the model.",
+            "keepNote": "The next materials take this answer for a question of this kind, without the model.",
             "keepKind": "Kind of question",
             "keepKindPick": "Choose…",
             "kept": "Kept in your answers bank (profile v{version}).",
@@ -1848,7 +1863,7 @@
             },
             "jump": {
                 "label": "On this page",
-                "pack": "Pack",
+                "pack": "Materials",
                 "cv": "CV",
                 "match": "Match",
                 "interviews": "Interviews",
@@ -1881,11 +1896,11 @@
         },
         "apply": {
             "title": "Apply today",
-            "lead": "In triage order: group A first, then priority, then fit, each group within its limit.",
-            "empty": "Nothing to apply to now: the limits of the day are reached, or the queue is empty.",
+            "lead": "In triage order: group A first, then priority, then fit. No daily limits: apply to as many as you like.",
+            "empty": "Nothing to apply to now: the queue is empty.",
             "listLabel": "Applications to apply to today",
-            "openPack": "Open the pack",
-            "openPackFor": "Open the pack: {name}",
+            "openPack": "Open the materials",
+            "openPackFor": "Open the materials: {name}",
             "markApplied": "Mark applied",
             "markAppliedFor": "Mark applied: {name}",
             "marked": "{name}: applied at {time}.",
@@ -1894,23 +1909,11 @@
             "failed": "Could not change it. Try again.",
             "conflict": "It was changed elsewhere: the list is read again.",
             "noCv": "No CV yet",
-            "cv": "CV v{version}",
-            "overLimit": "{count, plural, one {# more waits for another day: over the limits.} other {# more wait for another day: over the limits.}}",
             "more": "{count, plural, one {# more in the queue.} other {# more in the queue.}}",
             "toPool": "All applications",
             "untriaged": "{count, plural, one {# application has no group yet:} other {# applications have no group yet:}}",
-            "setGroups": "set their groups"
-        },
-        "limits": {
-            "title": "Today’s limits",
-            "label": "Group {group}",
-            "free": "{count} today, no limit",
-            "of": "{count} of {limit}",
-            "closed": "not today",
-            "full": "limit reached",
-            "day": "{count} applied today in all",
-            "dayLeft": "{left, plural, =0 {the day’s total is reached} one {# more today in all} other {# more today in all}}",
-            "settings": "Change the limits"
+            "setGroups": "set their groups",
+            "appliedToday": "{count, plural, =0 {Nothing applied to today yet} one {# applied today} other {# applied today}}"
         },
         "followUps": {
             "title": "No answer?",
@@ -2178,7 +2181,7 @@
                 "description": "The rules of the day and the goals of the funnel."
             },
             "heading": "Settings",
-            "lead": "The rules of the day: when to remind, the goals of the funnel and how many applications a day.",
+            "lead": "The day’s rules: when to remind and the funnel’s goals.",
             "error": "Could not load the settings.",
             "retry": "Try again",
             "timeZone": "Time zone",
@@ -2188,13 +2191,6 @@
             "goals": {
                 "title": "Goals of the funnel",
                 "help": "In percent, 0 to 100."
-            },
-            "limits": {
-                "title": "Applications a day",
-                "help": "Empty: no limit. 0: none that day.",
-                "group": "Group {group}",
-                "weekday": "All groups, Monday to Friday",
-                "weekend": "All groups, Saturday and Sunday"
             },
             "save": "Save",
             "saved": "The settings are saved.",
