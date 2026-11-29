@@ -262,9 +262,6 @@ function Verdict({
                         >
                             {result.baseCv.coversMusts ? t('baseCv.yes') : t('baseCv.no')}
                         </Badge>
-                        <span className="text-xs text-muted-foreground">
-                            {result.baseCv.withAiOnly ? t('baseCv.withAi') : t('baseCv.withoutAi')}
-                        </span>
                         {result.baseCv.uncovered.length > 0 && (
                             <span className="text-xs text-soft">
                                 {t('baseCv.uncovered', {

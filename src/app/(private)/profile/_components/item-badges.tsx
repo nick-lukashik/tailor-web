@@ -28,7 +28,6 @@ export function ItemBadges({ list, item }: { list: string; item: unknown }) {
             return (
                 <>
                     {period(record) && <Badge variant="ghost">{period(record)}</Badge>}
-                    {record.aiOnly === true && <Badge variant="info">{t('aiOnly')}</Badge>}
                     <Badge variant="outline">
                         {t('bullets', {
                             count: cases,
@@ -38,14 +37,7 @@ export function ItemBadges({ list, item }: { list: string; item: unknown }) {
             )
         }
         case 'skills':
-            return (
-                <>
-                    {record.aiOnly === true && <Badge variant="info">{t('aiOnly')}</Badge>}
-                    <Badge variant="outline">{asArray(record.items).length}</Badge>
-                </>
-            )
-        case 'summary':
-            return record.aiOnly === true ? <Badge variant="info">{t('aiOnly')}</Badge> : null
+            return <Badge variant="outline">{asArray(record.items).length}</Badge>
         case 'answers':
             return <Badge variant="outline">{optionText('locale', asText(record.locale))}</Badge>
         case 'voice.templates':

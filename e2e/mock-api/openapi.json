@@ -6255,10 +6255,6 @@
                             "required": ["general", "ai"],
                             "additionalProperties": false
                         },
-                        "aiOnly": {
-                            "default": false,
-                            "type": "boolean"
-                        },
                         "fixedBullets": {
                             "default": [],
                             "maxItems": 20,
@@ -6307,7 +6303,6 @@
                         "end",
                         "location",
                         "order",
-                        "aiOnly",
                         "fixedBullets",
                         "projects"
                     ],
@@ -6593,10 +6588,6 @@
                             "minLength": 1,
                             "maxLength": 100
                         },
-                        "aiOnly": {
-                            "default": false,
-                            "type": "boolean"
-                        },
                         "items": {
                             "default": [],
                             "maxItems": 100,
@@ -6629,7 +6620,7 @@
                             }
                         }
                     },
-                    "required": ["label", "aiOnly", "items"],
+                    "required": ["label", "items"],
                     "additionalProperties": false
                 }
             },
@@ -6758,13 +6749,9 @@
                             "default": "",
                             "type": "string",
                             "maxLength": 5000
-                        },
-                        "aiOnly": {
-                            "default": false,
-                            "type": "boolean"
                         }
                     },
-                    "required": ["id", "full", "compact", "aiOnly"],
+                    "required": ["id", "full", "compact"],
                     "additionalProperties": false
                 }
             },
@@ -12172,9 +12159,6 @@
                     "baseCv": {
                         "type": "object",
                         "properties": {
-                            "withAiOnly": {
-                                "type": "boolean"
-                            },
                             "coversMusts": {
                                 "type": "boolean"
                             },
@@ -12191,7 +12175,7 @@
                                 }
                             }
                         },
-                        "required": ["withAiOnly", "coversMusts", "uncovered", "missingSkills"],
+                        "required": ["coversMusts", "uncovered", "missingSkills"],
                         "additionalProperties": false
                     },
                     "redFlags": {
@@ -12329,10 +12313,6 @@
                         "nullable": true,
                         "type": "string"
                     },
-                    "withAiOnly": {
-                        "nullable": true,
-                        "type": "boolean"
-                    },
                     "inputs": {
                         "nullable": true,
                         "allOf": [
@@ -12400,7 +12380,6 @@
                     "matchId",
                     "versions",
                     "title",
-                    "withAiOnly",
                     "inputs",
                     "report",
                     "pages",
@@ -12432,9 +12411,6 @@
                         "type": "string"
                     },
                     "aiRole": {
-                        "type": "boolean"
-                    },
-                    "withAiOnly": {
                         "type": "boolean"
                     },
                     "employments": {
@@ -12507,7 +12483,6 @@
                     "general",
                     "title",
                     "aiRole",
-                    "withAiOnly",
                     "employments",
                     "vacancySkills"
                 ],

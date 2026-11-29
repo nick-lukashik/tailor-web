@@ -94,6 +94,8 @@ export type FieldSpec =
           fields: FieldSpec[]
           /** An optional object: a switch adds it (as `blank`) and removes it. */
           blank?: () => Record<string, unknown>
+          /** A part the backend still holds but no longer reads: kept as it is, never shown. */
+          kept?: boolean
       })
     | (Base & {
           kind: 'list'
@@ -263,18 +265,6 @@ const number = (key: string, min: number, max: number, optional = false): FieldS
     max,
     optional,
     width: 2,
-})
-const quota = (key: string): FieldSpec => ({
-    kind: 'group',
-    key,
-    width: 3,
-    fields: [
-        number('min', 0, 20),
-        number('target', 0, 20),
-    ].map(field => ({
-        ...field,
-        width: 3,
-    })),
 })
 const claims = (key: string): FieldSpec => ({
     kind: 'list',
@@ -459,7 +449,6 @@ export const SECTION_FIELDS: Record<Section, FieldSpec[]> = {
                 end: null,
                 location: '',
                 order: 0,
-                aiOnly: false,
                 fixedBullets: [],
                 projects: [],
             }),
@@ -512,10 +501,10 @@ export const SECTION_FIELDS: Record<Section, FieldSpec[]> = {
                     optional: true,
                 }),
                 number('order', 0, 1_000),
-                toggle('aiOnly', 6),
                 {
                     kind: 'group',
                     key: 'quota',
+                    width: 6,
                     blank: () => ({
                         general: {
                             min: 0,
@@ -527,8 +516,25 @@ export const SECTION_FIELDS: Record<Section, FieldSpec[]> = {
                         },
                     }),
                     fields: [
-                        quota('general'),
-                        quota('ai'),
+                        {
+                            kind: 'group',
+                            key: 'general',
+                            width: 6,
+                            fields: [
+                                number('min', 0, 20),
+                                number('target', 0, 20),
+                            ],
+                        },
+                        // The quota for AI vacancies, left from the AI split (D-161): the CV reads `general` only.
+                        {
+                            kind: 'group',
+                            key: 'ai',
+                            kept: true,
+                            fields: [
+                                number('min', 0, 20),
+                                number('target', 0, 20),
+                            ],
+                        },
                     ],
                 },
                 {
@@ -668,7 +674,6 @@ export const SECTION_FIELDS: Record<Section, FieldSpec[]> = {
             ],
             blank: () => ({
                 label: '',
-                aiOnly: false,
                 items: [],
             }),
             fields: [
@@ -676,7 +681,6 @@ export const SECTION_FIELDS: Record<Section, FieldSpec[]> = {
                     maxLength: 100,
                     width: 4,
                 }),
-                toggle('aiOnly'),
                 {
                     kind: 'list',
                     key: 'items',
@@ -811,11 +815,9 @@ export const SECTION_FIELDS: Record<Section, FieldSpec[]> = {
                 id: '',
                 full: '',
                 compact: '',
-                aiOnly: false,
             }),
             fields: [
                 id(),
-                toggle('aiOnly', 4),
                 area('full', PARAGRAPH, 4),
                 area('compact', PARAGRAPH, 3),
             ],

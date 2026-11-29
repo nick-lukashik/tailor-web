@@ -37,15 +37,11 @@ const GROUPS = [
     'C',
     'D',
 ] as const satisfies readonly ApplicationGroup[]
-const CV_VARIANTS = [
-    'with_ai_only',
-    'without_ai_only',
-] as const
 const selectClass = 'w-full [&_select]:h-11 [&_select]:pl-3.5 [&_select]:text-base md:[&_select]:text-sm'
 
 /**
  * One application of the pool: the vacancy it is for (a link to its card), where it stands
- * and how it got there, what the person set (group, priority, CV variant, notes), the earlier
+ * and how it got there, what the person set (group, priority, notes), the earlier
  * applications to the company, and the match of the vacancy with the profile.
  */
 export function ApplicationScreen({ id }: { id: string }) {
@@ -258,7 +254,6 @@ function EditPanel({ application }: { application: Application }) {
     const [status, setStatus] = useState<ApplicationStatus>(application.status)
     const [group, setGroup] = useState<string>(application.group ?? '')
     const [priority, setPriority] = useState(application.priority === null ? '' : String(application.priority))
-    const [cvVariant, setCvVariant] = useState<string>(application.cvVariant ?? '')
     const [notes, setNotes] = useState(application.notes)
     const [problem, setProblem] = useState<string | null>(null)
 
@@ -280,11 +275,6 @@ function EditPanel({ application }: { application: Application }) {
         ...(priorityValue !== application.priority && !priorityBad
             ? {
                   priority: priorityValue,
-              }
-            : {}),
-        ...((cvVariant || null) !== application.cvVariant
-            ? {
-                  cvVariant: (cvVariant || null) as Application['cvVariant'],
               }
             : {}),
         ...(notes !== application.notes
@@ -413,31 +403,6 @@ function EditPanel({ application }: { application: Application }) {
                 >
                     {t('edit.priorityHelp')}
                 </p>
-                <div className="grid gap-2">
-                    <label
-                        htmlFor={`${id}-cv`}
-                        className="label text-muted-foreground"
-                    >
-                        {t('edit.cv')}
-                    </label>
-                    <NativeSelect
-                        id={`${id}-cv`}
-                        name="cvVariant"
-                        value={cvVariant}
-                        onChange={event => setCvVariant(event.target.value)}
-                        className={selectClass}
-                    >
-                        <NativeSelectOption value="">{t('cvVariants.none')}</NativeSelectOption>
-                        {CV_VARIANTS.map(value => (
-                            <NativeSelectOption
-                                key={value}
-                                value={value}
-                            >
-                                {t(`cvVariants.${value}`)}
-                            </NativeSelectOption>
-                        ))}
-                    </NativeSelect>
-                </div>
                 <div className="grid gap-2">
                     <label
                         htmlFor={`${id}-notes`}

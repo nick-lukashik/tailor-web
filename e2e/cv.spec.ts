@@ -127,7 +127,6 @@ test.describe('the CV of an application', () => {
             }),
         ).toBeVisible()
         await expect(page.getByTitle('CV version 1, a preview')).toBeVisible()
-        await expect(page.getByText(c.toggle.yes).first()).toBeVisible()
         await expect(
             page.getByRole('button', {
                 name: c.again,

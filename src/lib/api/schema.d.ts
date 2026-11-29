@@ -1000,8 +1000,6 @@ export interface components {
                     target: number;
                 };
             };
-            /** @default false */
-            aiOnly: boolean;
             /** @default [] */
             fixedBullets: string[];
             /** @default [] */
@@ -1081,8 +1079,6 @@ export interface components {
         /** @default [] */
         ProfileSkills: {
             label: string;
-            /** @default false */
-            aiOnly: boolean;
             /** @default [] */
             items: {
                 name: string;
@@ -1129,8 +1125,6 @@ export interface components {
             full: string;
             /** @default  */
             compact: string;
-            /** @default false */
-            aiOnly: boolean;
         }[];
         ProfileStory: {
             /** @default  */
@@ -2459,7 +2453,6 @@ export interface components {
             missingSkills: string[];
             missingNiceSkills: string[];
             baseCv: {
-                withAiOnly: boolean;
                 coversMusts: boolean;
                 uncovered: string[];
                 missingSkills: string[];
@@ -2501,7 +2494,6 @@ export interface components {
                 vacancy: number | null;
             };
             title: string | null;
-            withAiOnly: boolean | null;
             inputs: components["schemas"]["CvInputs"] | null;
             report: components["schemas"]["CvReport"] | null;
             pages: number | null;
@@ -2524,7 +2516,6 @@ export interface components {
             general: boolean;
             title: string;
             aiRole: boolean;
-            withAiOnly: boolean;
             employments: {
                 employmentId: string;
                 target: number;

@@ -248,7 +248,6 @@ function resultOf(run: MatchRun) {
             'GraphQL',
         ],
         baseCv: {
-            withAiOnly: vacancy?.summary.aiRequirements ?? false,
             coversMusts,
             uncovered,
             missingSkills: run.plan.missingSkills,
@@ -471,7 +470,6 @@ const fileName = (row: Row) =>
 function cvView(row: Row, run: CvRun) {
     const vacancy = row.vacancyId ? vacancyForPool(row.vacancyId) : null
     const ready = run.status === 'ready'
-    const withAiOnly = vacancy?.summary.aiRequirements ?? false
     return {
         id: run.id,
         applicationId: row.id,
@@ -487,7 +485,6 @@ function cvView(row: Row, run: CvRun) {
             vacancy: run.vacancyVersion,
         },
         title: ready ? cvTitle(row) : null,
-        withAiOnly: run.status === 'queued' ? null : withAiOnly,
         inputs:
             run.status === 'queued'
                 ? null
@@ -497,7 +494,6 @@ function cvView(row: Row, run: CvRun) {
                       general: false,
                       title: cvTitle(row),
                       aiRole: vacancy?.summary.role === 'ai',
-                      withAiOnly,
                       employments: [
                           {
                               employmentId: 'acme',
@@ -514,22 +510,18 @@ function cvView(row: Row, run: CvRun) {
                                   'c3',
                               ],
                           },
-                          ...(withAiOnly
-                              ? [
-                                    {
-                                        employmentId: 'botlab',
-                                        target: 2,
-                                        min: 1,
-                                        suggested: [
-                                            'c4',
-                                        ],
-                                        offered: [
-                                            'c4',
-                                            'c5',
-                                        ],
-                                    },
-                                ]
-                              : []),
+                          {
+                              employmentId: 'botlab',
+                              target: 2,
+                              min: 1,
+                              suggested: [
+                                  'c4',
+                              ],
+                              offered: [
+                                  'c4',
+                                  'c5',
+                              ],
+                          },
                       ],
                       vacancySkills: (vacancy?.summary.technologies ?? []).map(name => ({
                           name,

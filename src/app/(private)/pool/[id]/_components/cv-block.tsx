@@ -13,7 +13,7 @@ import { isApiError } from '@/lib/api/errors'
 import { cvFileUrl, cvMoving, cvPreviewUrl, poolApi, poolKeys, poolQueries } from '@/lib/api/pool'
 import { type ApplicationView, type Cv } from '@/lib/api/types'
 import { cn } from '@/lib/utils'
-import { Compare, useToggleText } from './cv-compare'
+import { Compare } from './cv-compare'
 import { CvReport } from './cv-report'
 
 const STEPS = [
@@ -240,7 +240,6 @@ function Newest({
     const t = useTranslations('pool.cv')
     const format = useFormatter()
     const id = useId()
-    const toggle = useToggleText()
     const [copied, setCopied] = useState(false)
     const copy = async () => {
         if (!publicUrl) return
@@ -324,10 +323,6 @@ function Newest({
                               })}`
                             : ''}
                     </dd>
-                </div>
-                <div className="grid gap-0.5">
-                    <dt className="label text-muted-foreground">{t('toggle.label')}</dt>
-                    <dd>{toggle(cv)}</dd>
                 </div>
                 {cv.file && (
                     <div className="grid gap-2">
@@ -426,7 +421,6 @@ function Versions({
 }) {
     const t = useTranslations('pool.cv')
     const format = useFormatter()
-    const toggle = useToggleText()
     const ready = items.filter(item => item.status === 'ready')
     return (
         <div className="grid gap-4">
@@ -484,7 +478,6 @@ function Versions({
                                     .filter(Boolean)
                                     .join(' · ')}
                             </span>
-                            <span className="text-xs text-muted-foreground">{toggle(item)}</span>
                         </div>
                         {item.status === 'ready' && (
                             <div className="flex flex-wrap gap-2 sm:justify-end">

@@ -519,6 +519,7 @@ function Field({ spec, base, textBase, value, quiet, row }: FieldProps) {
                 />
             )
         case 'group':
+            if (spec.kept) return null
             return (
                 <Group
                     spec={spec}

@@ -211,6 +211,73 @@ describe('import', () => {
         })
     })
 
+    it('drops what older exports had: aiOnly', () => {
+        const parsed = parseImport(
+            JSON.stringify({
+                employments: [
+                    {
+                        id: 'a',
+                        aiOnly: true,
+                        quota: {
+                            general: {
+                                min: 2,
+                                target: 4,
+                            },
+                            ai: {
+                                min: 1,
+                                target: 2,
+                            },
+                        },
+                    },
+                ],
+                skills: [
+                    {
+                        label: 'AI',
+                        aiOnly: true,
+                        items: [],
+                    },
+                ],
+                summary: [
+                    {
+                        id: 'profile',
+                        aiOnly: false,
+                    },
+                ],
+            }),
+        )
+        expect(parsed).toEqual({
+            ok: true,
+            value: {
+                employments: [
+                    {
+                        id: 'a',
+                        quota: {
+                            general: {
+                                min: 2,
+                                target: 4,
+                            },
+                            ai: {
+                                min: 1,
+                                target: 2,
+                            },
+                        },
+                    },
+                ],
+                skills: [
+                    {
+                        label: 'AI',
+                        items: [],
+                    },
+                ],
+                summary: [
+                    {
+                        id: 'profile',
+                    },
+                ],
+            },
+        })
+    })
+
     test.for([
         [
             '',
