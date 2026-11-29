@@ -14,6 +14,7 @@ import { packMoving, poolApi, poolKeys, poolQueries } from '@/lib/api/pool'
 import { type ApplicationView, type Pack, type PackContent } from '@/lib/api/types'
 import { vacancyQueries } from '@/lib/api/vacancies'
 import { cn } from '@/lib/utils'
+import { StaleMark } from '../../_components/stale'
 import { CopyButton } from './copy-button'
 import { PackForm } from './pack-form'
 import { PackTexts } from './pack-texts'
@@ -70,12 +71,15 @@ export function PackBlock({ view }: { view: ApplicationView }) {
         >
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="grid gap-1">
-                    <h2
-                        id="pack-title"
-                        className="display text-3xl"
-                    >
-                        {t('title')}
-                    </h2>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h2
+                            id="pack-title"
+                            className="display text-3xl"
+                        >
+                            {t('title')}
+                        </h2>
+                        {view.stale?.materials && <StaleMark />}
+                    </div>
                     <p className="text-sm text-soft">{t('lead')}</p>
                 </div>
                 <Button

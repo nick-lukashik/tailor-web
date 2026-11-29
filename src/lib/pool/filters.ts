@@ -1,4 +1,5 @@
 import { type ApplicationStatus, type PoolItem } from '@/lib/api/types'
+import { staleParts } from './rebuild'
 
 /**
  * The pool's filters, sorting and counts. The whole pool is read once (a person's pool is
@@ -29,6 +30,7 @@ export const SET_KEYS = [
     'baseCv',
     'flags',
     'hasCv',
+    'stale',
     'vacancy',
 ] as const
 export type SetKey = (typeof SET_KEYS)[number]
@@ -76,6 +78,10 @@ export const VALUES: Record<Exclude<SetKey, 'priority'>, readonly string[]> = {
         'yes',
         'no',
     ],
+    stale: [
+        'yes',
+        'no',
+    ],
     vacancy: [
         'ready',
         'waiting',
@@ -108,6 +114,9 @@ export function rowValue(row: PoolItem, key: SetKey): string {
         case 'hasCv':
             // The row's newest CV version: "has a CV" once it is ready.
             return row.cv?.status === 'ready' ? 'yes' : 'no'
+        case 'stale':
+            // Built by older rules than today's (D-175): any part of it.
+            return staleParts(row.stale).length > 0 ? 'yes' : 'no'
         case 'vacancy':
             return row.sameAs ? 'same' : row.vacancyId ? 'ready' : 'waiting'
     }

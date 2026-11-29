@@ -33,6 +33,7 @@ import {
     zoneName,
 } from '../../pool/_components/agenda-bits'
 import { ReadinessBadges } from '../../pool/_components/readiness'
+import { StaleBadge } from '../../pool/_components/stale'
 
 /** Where a "no answer?" application can be set from here. */
 const NEXT_STATUSES: ApplicationStatus[] = [
@@ -310,6 +311,7 @@ function ApplyRow({ item, position, timeZone }: { item: TodayItem; position: num
                     {group && <Badge variant={group === 'A' ? 'default' : 'outline'}>{group}</Badge>}
                     {item.priority !== null && <Badge variant="outline">P{item.priority}</Badge>}
                     <Badge variant="secondary">{statuses(item.status)}</Badge>
+                    <StaleBadge stale={item.stale} />
                 </div>
                 {item.readiness ? (
                     <ReadinessBadges

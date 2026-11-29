@@ -115,6 +115,25 @@ test.describe('accessibility', () => {
                     await expectNoViolations(page)
                 })
 
+                test('the applications after a rebuild of the rows chosen', async ({ page }) => {
+                    await page.goto(`/pool?lang=${lang}&stale=yes`)
+                    await page.getByRole('main').getByRole('checkbox').first().check()
+                    await page
+                        .getByRole('button', {
+                            // The plural's "=0" form is the bare verb every form starts with.
+                            name: new RegExp(`^${/=0 \{([^}]*)\}/.exec(messages.pool.rebuild.bulk)?.[1]}`),
+                        })
+                        .click()
+                    const result = page.getByRole('region', {
+                        name: messages.pool.rebuild.resultLabel,
+                    })
+                    await expect(result).toBeVisible()
+                    // The click scrolled the sticky header over a row; the scan is of the page as it opens.
+                    await result.scrollIntoViewIfNeeded()
+                    await page.evaluate(() => window.scrollTo(0, 0))
+                    await expectNoViolations(page)
+                })
+
                 test('an application with its match', async ({ page }) => {
                     await page.goto(`/pool?lang=${lang}&group=D`)
                     await page
@@ -186,6 +205,8 @@ test.describe('accessibility', () => {
                             name: messages.pool.pack.texts.coverLetter,
                         }),
                     ).toBeVisible()
+                    // The tab's link scrolls to the materials: the sticky header then lies over the jump links.
+                    await page.evaluate(() => window.scrollTo(0, 0))
                     await expectNoViolations(page)
                 })
 

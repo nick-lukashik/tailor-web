@@ -16,6 +16,9 @@ import {
     type PoolItem,
     type PoolQuery,
     type Readiness,
+    type RebuildInput,
+    type RebuildOneInput,
+    type RebuildResult,
     type SavedAnswer,
     type UpdateApplicationInput,
 } from './types'
@@ -41,6 +44,17 @@ export const poolApi = {
     update: (api: ApiClient, id: string, input: UpdateApplicationInput) =>
         api.request<Application>(`${api.prefix}/pool/${encodeURIComponent(id)}`, {
             method: 'PATCH',
+            body: input,
+        }),
+    /** Builds the stale parts (or `parts`) of applications anew; sent ones are skipped (D-175). Up to 100. */
+    rebuild: (api: ApiClient, input: RebuildInput) =>
+        api.request<RebuildResult>(`${api.prefix}/pool/rebuild`, {
+            method: 'POST',
+            body: input,
+        }),
+    rebuildOne: (api: ApiClient, id: string, input: RebuildOneInput) =>
+        api.request<RebuildResult>(`${api.prefix}/pool/${encodeURIComponent(id)}/rebuild`, {
+            method: 'POST',
             body: input,
         }),
     /** A match of the application's vacancy with the current profile; `force` asks the model again. */

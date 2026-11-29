@@ -1405,7 +1405,8 @@
             "search": "Search applications",
             "searchPlaceholder": "A company, a title, a skill or a word of the notes…",
             "reset": "Reset filters",
-            "hasCv": "CV"
+            "hasCv": "CV",
+            "stale": "Rules"
         },
         "sort": {
             "label": "Sort",
@@ -1704,6 +1705,34 @@
                 "failed": "failed"
             }
         },
+        "stale": {
+            "mark": "Old rules",
+            "parts": "Old rules: {list}",
+            "part": {
+                "vacancy": "vacancy",
+                "match": "match",
+                "cv": "CV",
+                "materials": "materials"
+            }
+        },
+        "rebuild": {
+            "title": "Built by older rules",
+            "lead": "The {list} of this application were built by rules older than today’s. Nothing is rebuilt by itself.",
+            "one": "Rebuild by today’s rules",
+            "sentNote": "This application is sent: it is not rebuilt, so what went out stays as it was.",
+            "error": "Could not start the rebuild. Try again.",
+            "started": "{count, plural, =0 {Nothing started.} one {Started for # application.} other {Started for # applications.}}",
+            "later": "{count, plural, one {# application} other {# applications}}: the {parts} will start after the {after}.",
+            "skipped": {
+                "sent": "{count, plural, one {# skipped: already sent.} other {# skipped: already sent.}}",
+                "not_stale": "{count, plural, one {# skipped: nothing built by older rules.} other {# skipped: nothing built by older rules.}}",
+                "no_vacancy": "{count, plural, one {# skipped: no vacancy yet.} other {# skipped: no vacancy yet.}}"
+            },
+            "failed": "{count, plural, one {# application} other {# applications}}: the {part} could not be started ({code}).",
+            "bulk": "{count, plural, =0 {Rebuild} one {Rebuild # by today’s rules} other {Rebuild # by today’s rules}}",
+            "resultLabel": "What the rebuild did",
+            "dismiss": "Close"
+        },
         "hasCvs": {
             "yes": "Has a CV",
             "no": "No CV yet"
@@ -1879,7 +1908,11 @@
             "needsText": "Needs text",
             "settings": "Settings"
         },
-        "listLabel": "Applications"
+        "listLabel": "Applications",
+        "staleValues": {
+            "yes": "Older rules",
+            "no": "Today’s rules"
+        }
     },
     "today": {
         "meta": {

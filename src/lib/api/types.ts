@@ -63,6 +63,10 @@ export type Readiness = NonNullable<PoolItem['readiness']>
 export type ReadinessState = Readiness['cv']
 /** What of an application was built by older rules than today's (D-175). */
 export type Stale = NonNullable<PoolItem['stale']>
+export type RebuildInput = JsonOf<paths['/api/v1/pool/rebuild']['post']['requestBody']>
+export type RebuildOneInput = JsonOf<paths['/api/v1/pool/{id}/rebuild']['post']['requestBody']>
+export type RebuildResult = JsonOf<paths['/api/v1/pool/rebuild']['post']['responses'][200]>
+export type RebuildPart = RebuildInput['parts'][number]
 export type ApplicationStatus = Application['status']
 export type ApplicationGroup = NonNullable<Application['group']>
 export type PoolQuery = NonNullable<paths['/api/v1/pool']['get']['parameters']['query']>
