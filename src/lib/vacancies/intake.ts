@@ -13,9 +13,28 @@ const isLink = (line: string) => {
     }
 }
 
+const ipHost = /^(\d{1,3}(\.\d{1,3}){3}|\[[0-9a-f:.]+\])$/i
+
+/**
+ * An `http://` link as `https://` (port 80 dropped): Tailor reads links on https only.
+ * A link to an IP address or `localhost` stays as it is (local stands).
+ */
+export function httpsLink(link: string): string {
+    if (!/^http:/i.test(link)) return link
+    try {
+        const url = new URL(link)
+        if (url.hostname === 'localhost' || ipHost.test(url.hostname)) return link
+        url.protocol = 'https:'
+        if (url.port === '80') url.port = ''
+        return url.href
+    } catch {
+        return link
+    }
+}
+
 /**
  * Links pasted one per line (or several on a line, separated by spaces): the links in
- * their order, each once, and the lines that are not links, to say so instead of
+ * their order, each once (`http` taken as `https`), and the lines that are not links, to say so instead of
  * refusing all of them.
  */
 export function parseLinks(text: string): {
@@ -32,7 +51,7 @@ export function parseLinks(text: string): {
             rejected.push(line)
             continue
         }
-        for (const part of parts) if (!links.includes(part)) links.push(part)
+        for (const part of parts.map(httpsLink)) if (!links.includes(part)) links.push(part)
     }
     return {
         links,
@@ -46,7 +65,7 @@ export function quickEntry(value: string): IntakeEntry | null {
     if (!trimmed) return null
     return isLink(trimmed)
         ? {
-              url: trimmed,
+              url: httpsLink(trimmed),
           }
         : {
               text: trimmed,

@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from 'vitest'
 import { type IntakeItem, type IntakeStage } from '@/lib/api/types'
-import { parseLinks, quickEntry, shortLink, stageGroup, steps } from './intake'
+import { httpsLink, parseLinks, quickEntry, shortLink, stageGroup, steps } from './intake'
 
 const item = (stage: IntakeStage) =>
     ({
@@ -117,5 +117,18 @@ describe('intake', () => {
     it('shortens a link to host and path', () => {
         expect(shortLink('https://www.example.com/jobs/1/')).toBe('example.com/jobs/1')
         expect(shortLink('not a url')).toBe('not a url')
+    })
+
+    it('takes http links as https before they are sent', () => {
+        expect(httpsLink('http://jobs.example.com/a?b=1')).toBe('https://jobs.example.com/a?b=1')
+        expect(httpsLink('HTTP://jobs.example.com:80/a')).toBe('https://jobs.example.com/a')
+        expect(httpsLink('https://jobs.example.com/a')).toBe('https://jobs.example.com/a')
+        expect(httpsLink('http://127.0.0.1:3000/a')).toBe('http://127.0.0.1:3000/a')
+        expect(parseLinks('http://jobs.example.com/a\nhttps://jobs.example.com/a').links).toEqual([
+            'https://jobs.example.com/a',
+        ])
+        expect(quickEntry('http://jobs.example.com/b')).toEqual({
+            url: 'https://jobs.example.com/b',
+        })
     })
 })
